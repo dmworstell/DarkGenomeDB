@@ -1,19 +1,30 @@
 #!/usr/bin/env python3
 """
-Build docs/data/provirus_expr_mech.json.gz: systematic empirical + literature
-expression/transcription mechanism profiles across ALL 2,818 GRCh38 HERV proviruses
-(84 HML-2 + 2,734 non-HML-2 HERVs).
+Build docs/data/provirus_expr_mech.json.gz: comprehensive empirical + literature
+expression mechanism, host-gene exonization (strictly separating genuine host
+exonization from self-annotated TE/provirus transcripts), and healthy-vs-cancer
+context-switching profiles across ALL 9,941 GRCh38 catalog TEs:
+  - HML-2 proviruses, fragments, and solo-LTRs (hml2_322.json)
+  - Non-HML-2 HERV proviruses, fragments, solo-LTRs, and LINE-1s (te_loci.json.gz)
+  - Reference polymorphic Alu, SVA, and LINE-1 MEIs (mei_alu_sva.json.gz)
+  - Polymorphic solo-LTRs (sololtr_217.json)
+  - GRCh38 tandem HERV arrays (tandem_754hap_locus_summary.json.gz)
 
-Combines 5 independent evidence layers:
-  1. RepeatMasker 4.2.4 5'/3' LTR architecture (rm_ltr_flags.json.gz)
-  2. GENCODE v50 host-gene intronic/exonic orientation + exonized TSS/TES roles
-  3. 24-cohort recount3 6-window RNA-seq coverage (up2, up1, ltr5, body, ltr3, dn1)
-  4. 28,858-sample recount3 GTEx+TCGA splice junctions (upstream host/LTR in,
-     internal viral splicing, downstream splice-out, antisense splicing)
-  5. Published literature mechanisms (Burn et al. 2022 PLOS Biology Table S1 +
-     peer-reviewed HML-2 and landmark non-HML-2 HERV citations with DOIs/PMIDs)
+Combines 6 independent evidence layers:
+  1. GENCODE v50 full transcript-level exonization audit (strictly separating
+     host protein-coding exonization, host lncRNA/pseudogene exonization, and
+     self-annotated TE/provirus transcripts)
+  2. 28,858-sample recount3 GTEx v8 + TCGA splice junctions & paired cassette
+     exons (comparing healthy somatic vs testis/pituitary vs specific cancers)
+  3. 24-cohort recount3 directional 6-window BigWig RNA-seq profiles across all
+     2,767 GRCh38 HERV proviruses (comparing healthy somatic vs testis/pituitary
+     vs 12 TCGA cancers)
+  4. 111-group recount3 GTEx v8 + TCGA TPM atlas
+  5. RepeatMasker 4.2.4 5'/3' LTR architecture
+  6. Burn et al. 2022 (PLOS Biology) Table S1 + curated peer-reviewed literature
+     mechanisms with verified DOIs
 """
-import bisect, csv, gzip, json, re, zipfile
+import csv, gzip, json, re, zipfile
 import xml.etree.ElementTree as ET
 from collections import Counter, defaultdict
 from pathlib import Path
@@ -41,7 +52,6 @@ if BURN_XLSX.exists():
                     val = ss[int(val)]
                 vals.append(val.strip())
             rows.append(vals)
-        # Header at row index 1
         for r in rows[2:]:
             if len(r) < 14 or not r[0] or r[0].startswith("*"):
                 continue
@@ -58,7 +68,7 @@ if BURN_XLSX.exists():
 print(f"Loaded Burn et al. 2022 Table S1: {len(burn_by_name)} HML-2 proviruses")
 
 # ---------------------------------------------------------------------
-# 2. Verified peer-reviewed literature mechanism table (from Agent dec53fcc)
+# 2. Verified peer-reviewed literature mechanism table
 # ---------------------------------------------------------------------
 LIT_CURATED = {
     "3q12.3": {
@@ -86,7 +96,7 @@ LIT_CURATED = {
     },
     "22q11.23": {
         "cls": "CHIMERIC_UPSTREAM",
-        "partner": "Upstream solo LTR5Hs (551 bp upstream of proviral 5' LTR5B); sense overlap with prostate lncRNA PCAT14",
+        "partner": "Upstream solo LTR5Hs (551 bp upstream of proviral 5' LTR5B); sense overlap with self-annotated prostate lncRNA PCAT14",
         "tfs": "Androgen receptor (AR) in prostate/PRAD; 48 unique predicted TFBS in upstream diverged LTR5Hs",
         "summary": "Carries an older LTR5B 5' LTR, but transcription in normal prostate, prostate adenocarcinoma (PRAD, annotated as PCAT14), and Tera-1 cells is driven by a diverged human-specific solo LTR5Hs 551 bp upstream.",
         "cites": [
@@ -100,7 +110,7 @@ LIT_CURATED = {
         "cls": "BIDIRECTIONAL_3LTR",
         "partner": "Native 5' LTR5Hs bidirectional enhancer/promoter paired head-to-head (2.2 kb) with PRODH",
         "tfs": "SOX2 (brain/hippocampus enhancer for PRODH), OCT4/YY1/Sp1-Sp3, CpG hypomethylation",
-        "summary": "Its human-specific 5' LTR5Hs functions both as an autonomous sense promoter in germ-cell tumors (Tera-1, NCCIT) and as a SOX2-dependent, methylation-regulated bidirectional enhancer for the divergently oriented PRODH gene in human brain.",
+        "summary": "Its human-specific 5' LTR5Hs functions both as an autonomous sense promoter in germ-cell tumors (Tera-1, NCCIT, TGCT) and as a SOX2-dependent, methylation-regulated bidirectional enhancer for the divergently oriented PRODH gene in human brain.",
         "cites": [
             ["Suntsova et al. 2013 (PNAS)", "10.1073/pnas.1318172110"],
             ["Bhardwaj et al. 2015 (Viruses)", "10.3390/v7030939"],
@@ -236,7 +246,7 @@ LIT_CURATED = {
     },
     "19q11": {
         "cls": "CHIMERIC_UPSTREAM",
-        "partner": "Lacks functional 5' LTR; overlaps pericentromeric lncRNA ERVK-28",
+        "partner": "Lacks functional 5' LTR; overlaps pericentromeric self-annotated lncRNA ERVK-28",
         "tfs": "Cancer/teratocarcinoma lines via external upstream initiation",
         "summary": "Pericentromeric provirus lacking an intact 5' LTR; transcripts observed in germ-cell and cancer cell lines depend on external upstream transcriptional initiation.",
         "cites": [
@@ -244,7 +254,6 @@ LIT_CURATED = {
             ["Bhardwaj et al. 2015 (Viruses)", "10.3390/v7030939"],
         ],
     },
-    # Landmark non-HML-2 HERV proviruses (matched by ID or coordinate)
     "CURATED_ERVW-1": {
         "cls": "5LTR_DRIVEN",
         "partner": "Bipartite 5' LTR core promoter + upstream MaLR Trophoblast-Specific Enhancer (URE/TSE)",
@@ -275,11 +284,12 @@ LIT_CURATED = {
             ["Bustamante Rivera et al. 2018 (Front Microbiol)", "10.3389/fmicb.2017.02691"],
         ],
     },
-    "CURATED_ERVK3-1": {
+    "COORD::ERVK3-1": {
+        "coord": ("chr19", 58304000, 58317000),
         "cls": "MIXED_LTR_HOST",
         "partner": "Upstream ZNF8 forming readthrough ZNF8-ERVK3-1 + proviral HML-6 LTR",
         "tfs": "19q13.43 KRAB-ZNF cluster; broadly expressed across normal tissues and tumors",
-        "summary": "HML-6 provirus immediately downstream of ZNF8 on 19q13.43; expressed both through annotated ZNF8-ERVK3-1 host readthrough splicing and proviral transcripts retaining an HML-6 Rec domain.",
+        "summary": "HML-6 provirus immediately downstream of ZNF8 on 19q13.43 (ERVK3-1); expressed both through annotated ZNF8-ERVK3-1 host readthrough splicing and proviral transcripts retaining an HML-6 Rec domain.",
         "cites": [["Pisano et al. 2019 (J Virol)", "10.1128/JVI.00110-19"]],
     },
     "CURATED_ERVMER34-1": {
@@ -340,7 +350,7 @@ LIT_CURATED = {
     "COORD::ESRG_3p14.3": {
         "coord": ("chr3", 54630000, 54659000),
         "cls": "5LTR_DRIVEN",
-        "partner": "Native 5' LTR7 (provides TSS and exon 1 of pluripotency lncRNA ESRG)",
+        "partner": "Native 5' LTR7 (provides TSS and exon 1 of self-annotated pluripotency lncRNA ESRG)",
         "tfs": "OCT4 (POU5F1), NANOG, KLF4, LBP9 (TFCP2L1); naive pluripotency / hESCs",
         "summary": "Landmark HERV-H / LTR7 locus (ESRG) initiating directly within its 5' LTR7 under OCT4/KLF4/LBP9 control to maintain human pluripotent stem cell identity.",
         "cites": [
@@ -363,160 +373,185 @@ LIT_CURATED = {
 }
 
 # ---------------------------------------------------------------------
-# 3. Load Pax empirical datasets + local GENCODE v50 tx_models & TPM
+# 3. Load all empirical datasets (9,941 GRCh38 TEs + 2,767 provirus bw6)
 # ---------------------------------------------------------------------
-jg = json.loads(gzip.decompress((MECH_DIR / "provirus_junc_cage_gencode.json.gz").read_bytes()))
-rm = json.loads(gzip.decompress((MECH_DIR / "rm_ltr_flags.json.gz").read_bytes()))
+targets = []
+with open(MECH_DIR / "all_grch38_te_targets.tsv") as f:
+    for r in csv.DictReader(f, delimiter="\t"):
+        r["s"], r["e"] = int(r["s"]), int(r["e"])
+        targets.append(r)
+
+loc_raw = json.loads(gzip.decompress((MECH_DIR / "local_gc50_and_tpm_9676.json.gz").read_bytes()))
+gc50_all = loc_raw["gc50"]
+tpm_all = loc_raw["tpm"]
+
+pax_raw = json.loads(gzip.decompress((MECH_DIR / "all_9676_te_juncs_cass_rm.json.gz").read_bytes()))
+juncs_all = pax_raw["juncs"]
+cass_all = pax_raw["cass"]
+rm_all = pax_raw["rm"]
+
+prov_jg = json.loads(gzip.decompress((MECH_DIR / "provirus_junc_cage_gencode.json.gz").read_bytes()))
+prov_rm = json.loads(gzip.decompress((MECH_DIR / "rm_ltr_flags.json.gz").read_bytes()))
 bw = {}
 for p in sorted((MECH_DIR / "bw6win").glob("*.json.gz")):
     d = json.loads(gzip.decompress(p.read_bytes()))
     bw[d["group"]] = d["means"]
 
-# Load exact GENCODE v50 gene spans per chromosome directly from GENCODE v50 GTF (takes ~1.5s)
-genes_by_chr = defaultdict(list)
-GENCODE_GTF = Path("/Users/Daniel/Documents/HML-2 manuscript work/HML2_ProjectResources/data/ref/gencode/v50/gencode.v50.primary_assembly.annotation.gtf.gz")
-if GENCODE_GTF.exists():
-    re_gn = re.compile(r'gene_name "([^"]+)"')
-    re_gt = re.compile(r'gene_type "([^"]+)"')
-    with gzip.open(GENCODE_GTF, "rt") as f:
-        for ln in f:
-            if not ln or ln[0] == "#":
-                continue
-            p = ln.split("\t", 9)
-            if len(p) < 9 or p[2] != "gene":
-                continue
-            c, gs, ge, gst, attr = p[0], int(p[3]), int(p[4]), p[6], p[8]
-            m1 = re_gn.search(attr)
-            m2 = re_gt.search(attr)
-            sym = m1.group(1) if m1 else ""
-            bt = m2.group(1) if m2 else "gene"
-            if sym:
-                genes_by_chr[c].append([gs, ge, gst, sym, bt])
-    for c in genes_by_chr:
-        genes_by_chr[c].sort(key=lambda x: x[0])
-print(f"Loaded GENCODE v50 gene spans from GTF: {sum(len(v) for v in genes_by_chr.values())}")
+SOM_GROUPS = [g for g in bw if g.startswith("GTEX::") and not any(k in g for k in ("Testis", "Pituitary"))]
+GERM_GROUPS = [g for g in bw if g.startswith("GTEX::") and any(k in g for k in ("Testis", "Pituitary"))]
+CANCER_GROUPS = [g for g in bw if g.startswith("TCGA_TUM::")]
 
-g_starts = {c: [x[0] for x in arr] for c, arr in genes_by_chr.items()}
-
-def find_host_gene(c, s, e, st):
-    arr = genes_by_chr.get(c)
-    if not arr: return None
-    sts = g_starts[c]
-    i0 = bisect.bisect_left(sts, s - 2_500_000)
-    hits = []
-    for i in range(max(0, i0), len(arr)):
-        gs, ge, gst, sym, bt = arr[i]
-        if gs > e: break
-        if ge >= s and gs <= e:
-            # Skip self-annotated ERV genes matching the provirus span itself
-            if abs(gs - s) < 1500 and abs(ge - e) < 1500 and re.match(r"^(ERV|HERV|ENSG0000)", sym):
-                continue
-            ov = min(ge, e) - max(gs, s)
-            if ov <= 0: continue
-            is_pc = ("protein" in str(bt).lower())
-            # Prefer protein_coding spanning host gene, then longest overlapping gene
-            hits.append((1 if is_pc else 0, 1 if (gs <= s and ge >= e) else 0, ov, sym, bt, "sense" if gst == st else "antisense"))
-    if not hits: return None
-    hits.sort(reverse=True)
-    _, full_in, _, sym, bt, orient = hits[0]
-    return {"gene": sym, "bt": bt, "orient": orient, "in_intron": bool(full_in)}
-
-# Load HML-2 111-group max TPM + Fiber-seq FIRE for extra signal
-h111 = json.loads(gzip.decompress((PAN_DATA / "expr/hml2_1259_full_111grp.json.gz").read_bytes()))
-h111_by_chr = defaultdict(list)
-for loc in h111["loci"]:
-    med = loc.get("med") or []
-    mx = max(med) if med else 0.0
-    h111_by_chr[loc["chrom"]].append((loc["start"], loc["end"], mx, loc.get("tier", "")))
-
-def max_hml2_tpm(c, s, e):
-    best = (0.0, "")
-    for a, b, mx, tr in h111_by_chr.get(c, ()):
-        if b >= s and a <= e and mx > best[0]:
-            best = (mx, tr)
-    return best
-
-# Also load te_loci / hml2 to get exact canonical names and Fiber-seq / cCRE
 hml2_raw = {r["id"]: r for r in json.loads((PAN_DATA / "hml2_322.json").read_text())}
 te_raw = {r["id"]: r for r in json.loads(gzip.decompress((PAN_DATA / "te_loci.json.gz").read_bytes()))}
 
-# Helper to check if a junction pte is same-family internal HERV (fixes sub-span artifacts like 22q11.23)
+# Also index provirus bw6 by coordinate for tandem_herv arrays that overlap a profiled provirus
+prov_by_chr = defaultdict(list)
+for pid, pd in prov_jg.items():
+    prov_by_chr[pd["c"]].append((pd["s"], pd["e"], pid, pd["idx"]))
+
+def classify_w6(w, has_l5):
+    up2, up1, l5, body, l3, dn1 = w
+    sig = max(body, l5 * 0.85)
+    if sig < 0.35:
+        return "SILENT", round(sig, 2), 0.0
+    step5 = min(99.9, max(body, l5) / max(up1, 0.05))
+    if step5 >= 2.5 and sig >= 0.6 and (has_l5 is not False):
+        return "5LTR", round(sig, 2), round(step5, 1)
+    if body >= 0.4 and up1 >= 0.45 * body and step5 < 2.2:
+        return "READTHROUGH", round(sig, 2), round(step5, 1)
+    if dn1 >= 2.0 * max(body, 0.1) and l3 >= 2.2 * max(l5, 0.2):
+        return "3LTR", round(sig, 2), round(step5, 1)
+    return "ACTIVE_MIX", round(sig, 2), round(step5, 1)
+
 def clean_junc_route(j, fam, sub, s, e):
-    rt = j["route"]
+    rt = j["rt"]
     if rt == "UPSTREAM_TE_LTR_SPLICE_IN":
         pte = (j.get("pte") or "").upper()
-        # If donor is same-family internal (e.g. HERVK-int inside an HML-2 provirus within 6 kb), it's internal!
-        if ("HERVK-INT" in pte and ("HML-2" in sub or "HERV-K" in fam)) or (sub and sub.upper() in pte and j["len"] < 7500):
+        jlen = abs(j["e"] - j["s"])
+        if ("HERVK-INT" in pte and ("HML-2" in sub or "HERV-K" in fam)) or (sub and len(sub) >= 4 and sub.upper() in pte and jlen < 7500):
             if abs(j["s"] - s) < 7000 and abs(j["e"] - e) < 7000:
-                return "INTERNAL_VIRAL_SPLICE"
+                return "INTERNAL_SPLICE"
     return rt
 
+def short_cohort_lbl(g):
+    if not g: return ""
+    if g.startswith("TCGA_TUM::"): return g[10:]
+    return g.replace("GTEX::", "").replace(" (Lower leg)", "").replace(" (Suprapubic)", "")
+
+def fmt_j_route(rt):
+    return {
+        "UPSTREAM_HOST_SPLICE_IN": "upstream host splice",
+        "UPSTREAM_TE_LTR_SPLICE_IN": "upstream TE/LTR splice",
+        "INTERNAL_SPLICE": "internal splice",
+        "DOWNSTREAM_SPLICE_OUT": "downstream splice-out",
+        "ANTISENSE_SPLICE": "antisense splice",
+    }.get(rt, rt.lower().replace("_", " "))
+
 # ---------------------------------------------------------------------
-# 4. Classify EVERY GRCh38 HERV provirus (2,818 loci!)
+# 4. Classify EVERY GRCh38 TE (9,941 loci!)
 # ---------------------------------------------------------------------
 out_loci = {}
 cls_ctr = Counter()
+ex_ctr = Counter()
+sw_ctr = Counter()
 lit_matched = 0
 burn_matched = 0
 
-for pid, d in jg.items():
-    idx = d["idx"]
-    c, s, e, st = d["c"], d["s"], d["e"], d["st"]
-    fam, sub, loc_nm = d["fam"], d["sub"], d["loc"]
-    rflag = rm.get(pid, {})
-    has_l5 = rflag.get("l5")
-    has_l3 = rflag.get("l3")
-    rm_st = rflag.get("st") or ""
+for t in targets:
+    tid = t["id"]
+    kind = t["kind"]
+    c, s, e, st = t["c"], t["s"], t["e"], t["st"]
+    fam, sub, loc_nm = t["fam"], t["sub"], t["loc"]
 
-    # Best empirical 6-window BigWig profile across all 24 GTEx + TCGA cohorts
-    best_g, best_w = None, [0.0] * 6
-    best_gtex_g, best_gtex_w = None, [0.0] * 6
-    best_tcga_g, best_tcga_w = None, [0.0] * 6
-    for g, mat in bw.items():
-        w = mat[idx]
-        sig = max(w[3], w[2] * 0.8)  # body or 5'LTR
-        if sig > max(best_w[3], best_w[2] * 0.8):
-            best_g, best_w = g, w
-        if g.startswith("GTEX::") and sig > max(best_gtex_w[3], best_gtex_w[2] * 0.8):
-            best_gtex_g, best_gtex_w = g, w
-        if g.startswith("TCGA_TUM::") and sig > max(best_tcga_w[3], best_tcga_w[2] * 0.8):
-            best_tcga_g, best_tcga_w = g, w
+    # GENCODE v50 host vs self-annotated breakdown
+    gc = gc50_all.get(tid, {"pc": [], "nc": [], "self": [], "host": None})
+    host_pc = gc.get("pc") or []
+    host_nc = gc.get("nc") or []
+    self_tx = gc.get("self") or []
+    host = gc.get("host")
 
-    up2, up1, ltr5, body, ltr3, dn1 = best_w
-    step5 = round(body / max(up1, 0.05), 2)
-    step5_ltr = round(max(body, ltr5) / max(up1, 0.05), 2)
-    dn3_ratio = round(dn1 / max(body, 0.05), 2)
+    # 111-group recount3 TPM
+    tpm = tpm_all.get(tid)  # {tum, tc, som, ts, tes, pit, tier}
 
-    # Host gene overlap from GENCODE v50
-    host = find_host_gene(c, s, e, st)
+    # RM LTR architecture (ONLY for actual proviruses / >=2.2 kb HERV spans; NEVER falsely call a <2.2 kb solo-LTR a 2-LTR provirus!)
+    rflag = prov_rm.get(tid) or rm_all.get(tid) or {}
+    is_solo_ltr = (
+        kind == "sololtr"
+        or tid.startswith("POLYLTR_")
+        or (hml2_raw.get(tid, {}).get("et") in ("solo_ltr", "HML2_SOLO_LTR"))
+        or ((e - s) < 2200)
+    )
+    has_l5 = None if is_solo_ltr else rflag.get("l5")
+    has_l3 = None if is_solo_ltr else rflag.get("l3")
 
-    # Clean & summarize empirical recount3 junctions
+    # Provirus 24-cohort BigWig index (direct or overlapping provirus for tandem arrays)
+    pinfo = prov_jg.get(tid)
+    pidx = pinfo["idx"] if pinfo else None
+    if pidx is None and kind == "tandem_herv":
+        best_ov = 0
+        for ps, pe, ppid, pi in prov_by_chr.get(c, ()):
+            ov = min(e, pe) - max(s, ps)
+            if ov > best_ov:
+                best_ov = ov; pidx = pi; pinfo = prov_jg[ppid]
+
+    # Empirical recount3 splice junctions + paired cassette exons
+    raw_j = juncs_all.get(tid) or []
     juncs_clean = []
     up_host_n, up_te_n, int_n, dn_out_n, as_n = 0, 0, 0, 0, 0
-    for j in d.get("juncs", []):
+    tot_j_samples = 0
+    for j in raw_j:
         rt = clean_junc_route(j, fam, sub, s, e)
-        jj = dict(j, route=rt)
+        jj = dict(j, rt=rt)
         juncs_clean.append(jj)
+        tot_j_samples += j["tot"]
         if rt == "UPSTREAM_HOST_SPLICE_IN": up_host_n += j["tot"]
         elif rt == "UPSTREAM_TE_LTR_SPLICE_IN": up_te_n += j["tot"]
-        elif rt == "INTERNAL_VIRAL_SPLICE": int_n += j["tot"]
+        elif rt == "INTERNAL_SPLICE": int_n += j["tot"]
         elif rt == "DOWNSTREAM_SPLICE_OUT": dn_out_n += j["tot"]
         elif rt == "ANTISENSE_SPLICE": as_n += j["tot"]
+    raw_cass_in = cass_all.get(tid) or []
+    cass_dedup = {}
+    for ce in raw_cass_in:
+        ck = (ce["s"], ce["e"], ce["st"])
+        prev = cass_dedup.get(ck)
+        if prev is None or (ce["tum"] + ce["som"]) > (prev["tum"] + prev["som"]):
+            bp = max(0, ce["e"] - ce["s"])
+            cass_dedup[ck] = {
+                "s": ce["s"], "e": ce["e"], "st": ce["st"], "bp": bp,
+                "inf": (bp > 0 and bp % 3 == 0), "g": ce.get("g") or "",
+                "tum": ce["tum"], "som": ce["som"], "tc": ce.get("tc") or "",
+                "tier": ce.get("tier") or "",
+            }
+    raw_cass = sorted(cass_dedup.values(), key=lambda x: -(x["tum"] + x["som"]))
 
-    # GENCODE v50 TSS & exonization flags
-    gc_roles = d.get("gc50_roles", [])
-    has_5ltr_tss = any(g["tss"] and g["orient"] == "sense" and g["reg"] == "ltr5" for g in gc_roles)
-    has_3ltr_tss = any(g["tss"] and g["reg"] == "ltr3" for g in gc_roles)
-    has_sense_exon = any(g["orient"] == "sense" for g in gc_roles)
-    ccre = d.get("ccre") or ""
-    has_pls = "PLS" in ccre or "pELS" in ccre
+    # -----------------------------------------------------------------
+    # A. Strict Host-Gene Exonization Status (NEVER counts self_tx!)
+    # -----------------------------------------------------------------
+    has_emp_splice = (tot_j_samples >= 3) or (len(raw_cass) > 0)
+    if host_pc and host_nc:
+        ex_st = "HOST_BOTH"
+    elif host_pc:
+        ex_st = "HOST_PC"
+    elif host_nc:
+        ex_st = "HOST_LNCRNA"
+    elif self_tx:
+        ex_st = "SELF_ONLY"
+    elif has_emp_splice:
+        ex_st = "NOVEL_SPLICE"
+    else:
+        ex_st = "NEVER_EXON"
+    ex_ctr[ex_st] += 1
 
-    # Match Burn et al. 2022 Table S1 (HML-2 only — by canonical name OR GRCh38 coordinate overlap!)
-    is_hml2 = (pid in hml2_raw) or (d["kind"] == "hml2")
-    hml2_loc_str = (hml2_raw[pid].get("loc") if pid in hml2_raw else None) or loc_nm
+    # -----------------------------------------------------------------
+    # B. Match Burn et al. 2022 & Peer-reviewed Curated Literature
+    # -----------------------------------------------------------------
+    is_hml2 = (tid in hml2_raw) or (kind == "hml2")
+    hml2_loc_str = (hml2_raw[tid].get("loc") if tid in hml2_raw else None) or loc_nm
     short_hml2 = re.sub(r"^HML-2[_\s]+", "", str(hml2_loc_str)).replace("_new", "").strip()
+    is_hml2_prov = is_hml2 and (pinfo is not None or (hml2_raw.get(tid, {}).get("et") in ("provirus", "HML2_PROVIRUS", "tandem_array")))
+
     burn = None
-    if is_hml2:
+    if is_hml2_prov:
         burn = burn_by_name.get(short_hml2) or burn_by_name.get(short_hml2 + "a") or burn_by_name.get(short_hml2.rstrip("ab"))
         if not burn:
             for bv in burn_by_name.values():
@@ -526,13 +561,12 @@ for pid, d in jg.items():
     if burn:
         burn_matched += 1
 
-    # Match peer-reviewed literature table (by canonical HML-2 name, Burn name, ID, or GRCh38 coords!)
     lit = None
-    if is_hml2:
+    if is_hml2_prov:
         lit = LIT_CURATED.get(short_hml2) or (LIT_CURATED.get(burn["name"].rstrip("a") if burn["name"] == "7p22.1a" else burn["name"]) if burn else None)
     if not lit:
-        lit = LIT_CURATED.get(pid)
-    if not lit:
+        lit = LIT_CURATED.get(tid)
+    if not lit and (pinfo is not None or kind == "tandem_herv"):
         for lk, lv in LIT_CURATED.items():
             if lk.startswith("COORD::"):
                 cc, cs, ce = lv["coord"]
@@ -544,42 +578,223 @@ for pid, d in jg.items():
     if lit:
         lit_matched += 1
 
-    # Empirical mechanism classifier
-    h_tpm, h_tier = max_hml2_tpm(c, s, e) if is_hml2 else (0.0, "")
-    active_cov = (body >= 0.4 or ltr5 >= 0.6 or h_tpm >= 0.15 or (up_host_n + up_te_n + int_n + dn_out_n) >= 5)
+    # -----------------------------------------------------------------
+    # C. 24-Cohort BigWig Directional Context Analysis (for Proviruses)
+    # -----------------------------------------------------------------
+    best_g, best_w = None, [0.0] * 6
+    som_g, som_w, som_m, som_sig, som_st = None, [0.0] * 6, "SILENT", 0.0, 0.0
+    germ_g, germ_w, germ_m, germ_sig, germ_st = None, [0.0] * 6, "SILENT", 0.0, 0.0
+    tum_g, tum_w, tum_m, tum_sig, tum_st = None, [0.0] * 6, "SILENT", 0.0, 0.0
+    alt_cancer_bw = None  # detect distinct mechanism across 2 active TCGA cancers
+
+    if pidx is not None:
+        def best_in(grps):
+            bg, bw6, bsig = None, [0.0] * 6, -1.0
+            for g in grps:
+                w = bw[g][pidx]
+                sig = max(w[3], w[2] * 0.85)
+                if sig > bsig:
+                    bg, bw6, bsig = g, w, sig
+            m, s_val, st_val = classify_w6(bw6, has_l5)
+            return bg, bw6, m, s_val, st_val
+
+        som_g, som_w, som_m, som_sig, som_st = best_in(SOM_GROUPS)
+        germ_g, germ_w, germ_m, germ_sig, germ_st = best_in(GERM_GROUPS)
+        tum_g, tum_w, tum_m, tum_sig, tum_st = best_in(CANCER_GROUPS)
+
+        # Overall peak cohort
+        cands = [(som_sig, som_g, som_w), (germ_sig, germ_g, germ_w), (tum_sig, tum_g, tum_w)]
+        cands.sort(key=lambda x: -x[0])
+        _, best_g, best_w = cands[0]
+
+        # Inter-cancer mechanism divergence (e.g. 5LTR in one cancer vs READTHROUGH in another)
+        if tum_sig >= 1.5 and tum_m in ("5LTR", "READTHROUGH"):
+            opp_want = "READTHROUGH" if tum_m == "5LTR" else "5LTR"
+            best_opp = None
+            for cg in CANCER_GROUPS:
+                if cg == tum_g: continue
+                cw = bw[cg][pidx]
+                cm, csig, cst = classify_w6(cw, has_l5)
+                if cm == opp_want and csig >= 1.5:
+                    if (opp_want == "5LTR" and cst >= 2.8) or (opp_want == "READTHROUGH" and cst < 1.8):
+                        if best_opp is None or csig > best_opp[2]:
+                            best_opp = (cg, cm, csig, cst)
+            if best_opp:
+                alt_cancer_bw = best_opp
+
+    up2, up1, ltr5, body, ltr3, dn1 = best_w
+    step5 = round(min(99.9, body / max(up1, 0.05)), 1) if max(body, ltr5) >= 0.15 else 0.0
+    step5_ltr = round(min(99.9, max(body, ltr5) / max(up1, 0.05)), 1) if max(body, ltr5) >= 0.15 else 0.0
+    dn3_ratio = round(min(99.9, dn1 / max(body, 0.05)), 1) if body >= 0.15 else 0.0
+    fmt_st = lambda v: ">=100x" if v >= 99.9 else f"{v:.1f}x"
+
+    # -----------------------------------------------------------------
+    # D. Cross-Context Switching Detection (Healthy GTEx vs TCGA Cancers)
+    # -----------------------------------------------------------------
+    sw_code = None
+    sw_txt = None
+    alt_j_note = None
+
+    # 1. Proviral 6-window BigWig mechanism switches (highest precision!)
+    if pidx is not None:
+        if som_m == "READTHROUGH" and tum_m == "5LTR" and tum_sig >= 1.0 and tum_st >= 2.8 and som_st < 1.8:
+            sw_code = "RT_TO_5LTR"
+            sw_txt = f"Readthrough in healthy somatic ({short_cohort_lbl(som_g)}, body/up {fmt_st(som_st)}) switches to 5' LTR-driven activation in {short_cohort_lbl(tum_g)} (body/up {fmt_st(tum_st)})"
+        elif som_m == "SILENT" and tum_m == "5LTR" and tum_sig >= 1.0 and tum_sig >= 3.0 * max(som_sig, 0.1):
+            sw_code = "SILENT_TO_5LTR"
+            sw_txt = f"Silent across healthy somatic GTEx (<= {som_sig:.2f}) -> autonomous 5' LTR promoter activation in {short_cohort_lbl(tum_g)} (cov {tum_sig:.1f}, {fmt_st(tum_st)} step)"
+        elif som_m == "5LTR" and tum_m == "READTHROUGH" and tum_sig >= 1.0 and som_sig >= 1.0 and som_st >= 2.8 and tum_st < 1.8:
+            sw_code = "5LTR_TO_RT"
+            sw_txt = f"5' LTR-driven in healthy {short_cohort_lbl(som_g)} ({fmt_st(som_st)}) -> host/flanking readthrough in {short_cohort_lbl(tum_g)} ({fmt_st(tum_st)})"
+        elif som_m == "5LTR" and tum_m == "SILENT" and som_sig >= 1.2 and som_sig >= 3.0 * max(tum_sig, 0.1):
+            sw_code = "5LTR_TO_SILENT"
+            sw_txt = f"5' LTR-driven in healthy {short_cohort_lbl(som_g)} (cov {som_sig:.1f}) -> silenced across profiled TCGA tumors (<= {tum_sig:.2f})"
+
+    # 2. Splice-form / isoform switching & cancer-specific/enriched splicing (ALL 9,941 TEs!)
+    j_cancer_strict = [
+        j for j in juncs_clean
+        if (j["tum"] >= 10 and j["som"] <= 2 and j["tum"] >= 5 * max(j["som"], 1))
+        or (j["tum"] >= 50 and j["tcp"] >= 10.0 and j["tum"] >= 10 * max(j["som"], 1))
+    ]
+    j_healthy_dom = [j for j in juncs_clean if (j["som"] + j["tes"]) >= 15 and j["tum"] <= 0.4 * (j["som"] + j["tes"])]
+    j_som_top = max(juncs_clean, key=lambda j: j["som"]) if juncs_clean else None
+    j_tum_top = max(juncs_clean, key=lambda j: j["tum"]) if juncs_clean else None
+
+    # Check if two different splice forms diverge sharply between healthy & cancer OR between two cancers!
+    has_splice_switch = False
+    if j_cancer_strict and j_healthy_dom:
+        jc = max(j_cancer_strict, key=lambda j: j["tum"])
+        jh = max(j_healthy_dom, key=lambda j: j["som"] + j["tes"])
+        if (jc["s"], jc["e"], jc["st"]) != (jh["s"], jh["e"], jh["st"]):
+            has_splice_switch = True
+            h_where = (f"testis ({jh['tes']})" if jh["tes"] > jh["som"] else f"{jh['ts'] or 'GTEx somatic'} ({jh['som']})")
+            c_where = f"{jc['tc']} ({jc['tcn']} tumors, {jc['tcp']:.1f}%)" if jc["tc"] else f"{jc['tum']} tumors"
+            alt_j_note = f"Isoform switch: healthy {h_where} uses {fmt_j_route(jh['rt'])} vs cancer-enriched {fmt_j_route(jc['rt'])} in {c_where} ({jc['som']} healthy som)"
+    elif j_som_top and j_tum_top and j_som_top["som"] >= 20 and j_tum_top["tum"] >= 20:
+        if (j_som_top["s"], j_som_top["e"]) != (j_tum_top["s"], j_tum_top["e"]) and j_som_top["rt"] != j_tum_top["rt"]:
+            # Distinct dominant splice route in healthy somatic vs TCGA tumor!
+            r_som_on_tum = j_tum_top["tum"] / max(j_tum_top["som"], 1)
+            r_som_on_som = j_som_top["tum"] / max(j_som_top["som"], 1)
+            if r_som_on_tum >= 2.5 * max(r_som_on_som, 0.1):
+                has_splice_switch = True
+                alt_j_note = f"Dominant splice route shifts from {fmt_j_route(j_som_top['rt'])} in healthy {j_som_top['ts'] or 'somatic'} ({j_som_top['som']}) to {fmt_j_route(j_tum_top['rt'])} in {j_tum_top['tc']} ({j_tum_top['tcn']} tumors, {j_tum_top['tcp']:.1f}%)"
+
+    # Also check cancer-vs-cancer distinct splice isoforms (e.g. BRCA vs OV or THYM vs TGCT)
+    j_cancer_div = None
+    if len(juncs_clean) >= 2:
+        by_tc = {}
+        for j in juncs_clean:
+            if j["tcn"] >= 15 and j["tcp"] >= 5.0 and j["tc"]:
+                prev = by_tc.get(j["tc"])
+                if prev is None or j["tcp"] > prev["tcp"]:
+                    by_tc[j["tc"]] = j
+        if len(by_tc) >= 2:
+            # Find two cancers whose top junctions differ in splice route!
+            tc_list = sorted(by_tc.values(), key=lambda x: -x["tcp"])
+            for j2 in tc_list[1:]:
+                if j2["rt"] != tc_list[0]["rt"]:
+                    j_cancer_div = (tc_list[0], j2)
+                    break
+
+    # Cass-exon cancer-specific check
+    cass_cancer_strict = [ce for ce in raw_cass if ce["tum"] >= 10 and ce["som"] <= 2]
+
+    if not sw_code:
+        if has_splice_switch:
+            sw_code = "SPLICE_SWITCH"
+            sw_txt = alt_j_note
+        elif j_cancer_strict:
+            jc = max(j_cancer_strict, key=lambda j: j["tum"])
+            sw_code = "CANCER_SPLICE"
+            sw_txt = f"Cancer-restricted {fmt_j_route(jc['rt'])} in {jc['tum']:,} TCGA tumors (peak {jc['tc']} {jc['tcp']:.1f}%, {jc['tcn']} cases) vs {jc['som']} healthy somatic GTEx"
+        elif cass_cancer_strict:
+            ce = max(cass_cancer_strict, key=lambda x: x["tum"])
+            sw_code = "CANCER_SPLICE"
+            sw_txt = f"Cancer-restricted TE cassette exon ({ce['bp']} bp{', in-frame' if ce['inf'] else ''}) in {ce['tum']:,} tumors (peak {ce['tc']}) vs {ce['som']} healthy somatic"
+        elif alt_cancer_bw:
+            cg, cm, csig, cst = alt_cancer_bw
+            sw_code = "CANCER_DIV"
+            sw_txt = f"Cancer-type mechanism divergence: {tum_m} in {short_cohort_lbl(tum_g)} ({tum_st:.1f}x) vs {cm} in {short_cohort_lbl(cg)} ({cst:.1f}x)"
+        elif j_cancer_div:
+            j1, j2 = j_cancer_div
+            sw_code = "CANCER_DIV"
+            sw_txt = f"Cancer-specific splice routes: {j1['tc']} ({j1['tcp']:.1f}%) uses {fmt_j_route(j1['rt'])} while {j2['tc']} ({j2['tcp']:.1f}%) uses {fmt_j_route(j2['rt'])}"
+        elif tpm and tpm["tum"] >= 0.5 and tpm["som"] < 0.1 and tpm["tum"] >= 5.0 * max(tpm["som"], 0.02):
+            sw_code = "CANCER_ACTIVATED"
+            sw_txt = f"Cancer-activated expression: {tpm['tc']} median {tpm['tum']:.2f} TPM vs healthy somatic <= {tpm['som']:.2f} TPM"
+        elif j_healthy_dom and max(j["som"] for j in j_healthy_dom) >= 40 and max(j["tum"] for j in juncs_clean) <= 2:
+            jh = max(j_healthy_dom, key=lambda j: j["som"])
+            sw_code = "HEALTHY_ONLY_SPLICE"
+            sw_txt = f"Healthy-tissue splicing ({jh['som']:,} GTEx somatic, peak {jh['ts']}) lost/absent in TCGA tumors ({jh['tum']})"
+
+    if sw_code:
+        sw_ctr[sw_code] += 1
+
+    # -----------------------------------------------------------------
+    # E. Primary Mechanism Class (Unified across all 9,941 GRCh38 TEs)
+    # -----------------------------------------------------------------
+    gc_roles = pinfo.get("gc50_roles", []) if pinfo else []
+    has_5ltr_tss = any(g["tss"] and g["orient"] == "sense" and g["reg"] == "ltr5" for g in gc_roles)
+    has_3ltr_tss = any(g["tss"] and g["reg"] == "ltr3" for g in gc_roles)
+    ccre = (pinfo.get("ccre") or "") if pinfo else ""
+    has_pls = "PLS" in ccre or "pELS" in ccre
+
+    tpm_max = max(tpm["tum"], tpm["som"], tpm["tes"], tpm["pit"]) if tpm else 0.0
+    active_cov = (body >= 0.4 or ltr5 >= 0.6 or tpm_max >= 0.15 or tot_j_samples >= 3 or len(raw_cass) > 0)
 
     has_strong_up_junc = (up_host_n + up_te_n) >= 15
     has_sharp_5ltr = (step5_ltr >= 2.5 and max(body, ltr5) >= 0.8 and (has_l5 is not False)) or (has_5ltr_tss and max(body, ltr5) >= 0.4)
     has_readthrough_cov = (body >= 0.5 and up1 >= 0.45 * body and step5_ltr < 2.2)
 
-    if not active_cov and not burn and not lit:
-        emp_cls = "SILENT_LOW"
-    elif has_strong_up_junc and has_sharp_5ltr:
-        emp_cls = "MIXED_LTR_HOST"
-    elif has_strong_up_junc:
-        emp_cls = "CHIMERIC_UPSTREAM"
-    elif has_sharp_5ltr and not has_readthrough_cov:
-        emp_cls = "5LTR_DRIVEN"
-    elif (has_3ltr_tss or (dn3_ratio >= 2.0 and ltr3 >= 2.5 * max(ltr5, 0.2) and body >= 0.5)) and not has_sharp_5ltr:
-        emp_cls = "BIDIRECTIONAL_3LTR"
-    elif has_readthrough_cov and host:
-        emp_cls = "HOST_READTHROUGH"
-    elif has_readthrough_cov and has_l5 is False:
-        emp_cls = "HOST_READTHROUGH"
-    elif (int_n >= 10 or dn_out_n >= 15) and has_l5 is not False and step5_ltr >= 1.5:
-        emp_cls = "5LTR_DRIVEN"
-    elif as_n >= 15 and (int_n + up_host_n + up_te_n) < 5:
-        emp_cls = "BIDIRECTIONAL_3LTR"
-    elif host and (body >= 0.4 or has_sense_exon):
-        emp_cls = "HOST_READTHROUGH"
-    elif body >= 0.4 and has_l5:
-        emp_cls = "5LTR_DRIVEN"
-    elif active_cov:
-        emp_cls = "HOST_READTHROUGH" if has_l5 is False else "MIXED_LTR_HOST"
+    if pidx is not None:
+        # Provirus classifier (with directional 6-window BigWigs!)
+        if not active_cov and not burn and not lit and ex_st in ("NEVER_EXON", "SELF_ONLY"):
+            emp_cls = "SELF_TE_TX" if ex_st == "SELF_ONLY" else "SILENT_NEVER_EXON"
+        elif has_strong_up_junc and has_sharp_5ltr:
+            emp_cls = "MIXED_LTR_HOST"
+        elif has_strong_up_junc:
+            emp_cls = "CHIMERIC_UPSTREAM"
+        elif has_sharp_5ltr and not has_readthrough_cov:
+            emp_cls = "5LTR_DRIVEN"
+        elif (has_3ltr_tss or (dn3_ratio >= 2.0 and ltr3 >= 2.5 * max(ltr5, 0.2) and body >= 0.5)) and not has_sharp_5ltr:
+            emp_cls = "BIDIRECTIONAL_3LTR"
+        elif has_readthrough_cov and (host or has_l5 is False):
+            emp_cls = "HOST_READTHROUGH"
+        elif ex_st in ("HOST_PC", "HOST_BOTH"):
+            emp_cls = "HOST_PC_EXON"
+        elif ex_st == "HOST_LNCRNA":
+            emp_cls = "HOST_NC_EXON"
+        elif (int_n >= 10 or dn_out_n >= 15) and has_l5 is not False and step5_ltr >= 1.5:
+            emp_cls = "5LTR_DRIVEN"
+        elif as_n >= 15 and (int_n + up_host_n + up_te_n) < 5:
+            emp_cls = "BIDIRECTIONAL_3LTR"
+        elif host and body >= 0.4:
+            emp_cls = "HOST_READTHROUGH"
+        elif body >= 0.4 and has_l5:
+            emp_cls = "5LTR_DRIVEN"
+        elif active_cov:
+            emp_cls = "HOST_READTHROUGH" if has_l5 is False else ("SELF_TE_TX" if ex_st == "SELF_ONLY" else "MIXED_LTR_HOST")
+        elif ex_st == "SELF_ONLY":
+            emp_cls = "SELF_TE_TX"
+        else:
+            emp_cls = "SILENT_NEVER_EXON"
     else:
-        emp_cls = "SILENT_LOW"
+        # Fragments, solo-LTRs, LINE-1s, Alus, SVAs, non-provirus tandem HERVs
+        if ex_st in ("HOST_PC", "HOST_BOTH"):
+            emp_cls = "HOST_PC_EXON"
+        elif ex_st == "HOST_LNCRNA":
+            emp_cls = "HOST_NC_EXON"
+        elif has_strong_up_junc:
+            emp_cls = "CHIMERIC_UPSTREAM"
+        elif ex_st == "NOVEL_SPLICE" or tot_j_samples >= 3 or len(raw_cass) > 0:
+            emp_cls = "NOVEL_SPLICE"
+        elif ex_st == "SELF_ONLY":
+            emp_cls = "SELF_TE_TX"
+        elif tpm_max >= 0.15:
+            emp_cls = "HOST_READTHROUGH" if host else "EXPRESSED_OTHER"
+        else:
+            emp_cls = "SILENT_NEVER_EXON"
 
-    # Reconcile with curated literature & Burn et al. 2022 where directly documented
     final_cls = emp_cls
     if lit:
         final_cls = lit["cls"]
@@ -594,56 +809,167 @@ for pid, d in jg.items():
 
     cls_ctr[final_cls] += 1
 
-    # Build concise, plain-English empirical evidence summary
+    # -----------------------------------------------------------------
+    # F. Assemble Compact Payload (tiny ~70B for silent/never-exonized TEs!)
+    # -----------------------------------------------------------------
+    is_quiet = (
+        final_cls == "SILENT_NEVER_EXON" and ex_st == "NEVER_EXON"
+        and not sw_code and not juncs_clean and not raw_cass
+        and not burn and not lit and not self_tx and tpm_max < 0.15
+        and max(best_w) < 0.15
+    )
+
+    if is_quiet:
+        rec = {"cls": "SILENT_NEVER_EXON", "ex": "NEVER_EXON"}
+        if host: rec["host"] = host
+        if has_l5 is not None: rec["l5"] = has_l5
+        if has_l3 is not None: rec["l3"] = has_l3
+        out_loci[tid] = rec
+        continue
+
+    # Build concise empirical evidence string
     ev_bits = []
-    if has_l5 is True and has_l3 is True: ev_bits.append("2-LTR provirus")
-    elif has_l5 is True: ev_bits.append("5' LTR intact (3' truncated)")
+    if is_solo_ltr and ("LTR" in fam.upper() or "LTR" in sub.upper() or "HERV" in fam.upper() or "HML" in fam.upper() or tid.startswith("POLYLTR_")):
+        ev_bits.append("solo-LTR")
+    elif has_l5 is True and has_l3 is True: ev_bits.append("2-LTR provirus")
+    elif has_l5 is True: ev_bits.append("5' LTR intact (3' absent)")
     elif has_l3 is True: ev_bits.append("lacks 5' LTR (3' LTR only)")
-    elif has_l5 is False: ev_bits.append("internal only (no intact LTRs)")
+    elif has_l5 is False and pidx is not None: ev_bits.append("internal only (no intact LTRs)")
 
     if host:
-        ev_bits.append(f"{host['orient']} inside {host['gene']} ({host['bt'].replace('_', ' ')})")
+        ev_bits.append(f"{host['o']} inside {host['g']} ({host['bt'].replace('_', ' ')})")
     else:
         ev_bits.append("intergenic")
 
     if best_g and max(body, ltr5) >= 0.25:
-        bg_lbl = best_g.replace("GTEX::", "GTEx ").replace("TCGA_TUM::", "TCGA ")
-        ev_bits.append(f"peak RNA in {bg_lbl} (body/up1kb = {step5:.1f}x)")
+        ev_bits.append(f"peak BigWig RNA in {short_cohort_lbl(best_g)} (body/up1kb = {fmt_st(step5)})")
+    elif tpm and tpm_max >= 0.15:
+        t_bits = []
+        if tpm["tum"] >= 0.1: t_bits.append(f"TCGA {tpm['tc']} {tpm['tum']:.2f} TPM")
+        if tpm["som"] >= 0.1: t_bits.append(f"GTEx som {tpm['som']:.2f} TPM")
+        if tpm["tes"] >= 0.1: t_bits.append(f"Testis {tpm['tes']:.2f} TPM")
+        if t_bits: ev_bits.append("recount3 TPM: " + ", ".join(t_bits))
+
     if up_host_n + up_te_n >= 3:
-        ev_bits.append(f"{up_host_n + up_te_n:,} upstream-to-provirus splice samples")
+        ev_bits.append(f"{up_host_n + up_te_n:,} upstream-to-TE splice samples")
     if int_n >= 3:
-        ev_bits.append(f"{int_n:,} internal viral splice samples")
+        ev_bits.append(f"{int_n:,} internal splice samples")
     if dn_out_n >= 3:
         ev_bits.append(f"{dn_out_n:,} downstream splice-out samples")
+    if as_n >= 3:
+        ev_bits.append(f"{as_n:,} antisense splice samples")
+    if raw_cass:
+        ev_bits.append(f"{len(raw_cass)} paired cassette exon(s)")
     if has_5ltr_tss:
         ev_bits.append("GENCODE v50 5' LTR TSS")
     if has_pls:
         ev_bits.append(f"ENCODE {ccre.split(';')[0].strip()}")
 
-    # Keep top 5 junctions compactly
+    # Context breakdown object (Healthy somatic vs Testis/Pituitary vs TCGA cancers)
+    ctx = {}
+    if pidx is not None or tpm or juncs_clean:
+        # Healthy somatic summary
+        j_som_tot = sum(j["som"] for j in juncs_clean)
+        ctx_som = {}
+        if pidx is not None and som_sig >= 0.05:
+            ctx_som.update({"m": som_m, "g": short_cohort_lbl(som_g), "sig": som_sig, "st": som_st})
+        if tpm and (tpm["som"] > 0 or tpm["ts"]):
+            ctx_som["tpm"] = tpm["som"]
+            if tpm["ts"]: ctx_som["ts"] = tpm["ts"]
+        if j_som_tot > 0 and j_som_top:
+            ctx_som["jn"] = j_som_tot
+            ctx_som["jrt"] = j_som_top["rt"]
+            if j_som_top["ts"]: ctx_som["jts"] = j_som_top["ts"]
+        if ctx_som: ctx["som"] = ctx_som
+
+        # Testis / Pituitary summary
+        j_tes_tot = sum(j["tes"] for j in juncs_clean)
+        j_pit_tot = sum(j["pit"] for j in juncs_clean)
+        ctx_germ = {}
+        if pidx is not None and germ_sig >= 0.05:
+            ctx_germ.update({"m": germ_m, "g": short_cohort_lbl(germ_g), "sig": germ_sig, "st": germ_st})
+        if tpm and (tpm["tes"] > 0 or tpm["pit"] > 0):
+            ctx_germ["tes"] = tpm["tes"]
+            ctx_germ["pit"] = tpm["pit"]
+        if j_tes_tot > 0 or j_pit_tot > 0:
+            ctx_germ["jn"] = j_tes_tot + j_pit_tot
+            ctx_germ["tes_j"] = j_tes_tot
+            ctx_germ["pit_j"] = j_pit_tot
+        if ctx_germ: ctx["germ"] = ctx_germ
+
+        # TCGA tumor summary
+        j_tum_tot = sum(j["tum"] for j in juncs_clean)
+        ctx_tum = {}
+        if pidx is not None and tum_sig >= 0.05:
+            ctx_tum.update({"m": tum_m, "g": short_cohort_lbl(tum_g), "sig": tum_sig, "st": tum_st})
+        if tpm and tpm["tum"] > 0:
+            ctx_tum["tpm"] = tpm["tum"]
+            if tpm["tc"]: ctx_tum["tc"] = tpm["tc"]
+        if j_tum_tot > 0 and j_tum_top:
+            ctx_tum["jn"] = j_tum_tot
+            ctx_tum["jrt"] = j_tum_top["rt"]
+            if j_tum_top["tc"]:
+                ctx_tum["jtc"] = j_tum_top["tc"]
+                ctx_tum["jtcp"] = j_tum_top["tcp"]
+        if ctx_tum: ctx["tum"] = ctx_tum
+
+        # Secondary distinct cancer if inter-cancer divergence detected
+        if alt_cancer_bw:
+            cg, cm, csig, cst = alt_cancer_bw
+            ctx["alt_c"] = {"m": cm, "g": short_cohort_lbl(cg), "sig": csig, "st": cst}
+        elif j_cancer_div:
+            j1, j2 = j_cancer_div
+            ctx["alt_c"] = {"g": j2["tc"], "jrt": j2["rt"], "jn": j2["tcn"], "jtcp": j2["tcp"], "vs_g": j1["tc"], "vs_rt": j1["rt"], "vs_tcp": j1["tcp"]}
+
+    # Keep top 5 junctions compactly (making sure any cancer-strict or healthy-dominant switch junction is preserved!)
+    top_j_raw = sorted(juncs_clean, key=lambda x: -x["tot"])[:5]
+    seen_jc = {(j["s"], j["e"], j["st"]) for j in top_j_raw}
+    for extra in (j_cancer_strict[:1] + j_healthy_dom[:1]):
+        if (extra["s"], extra["e"], extra["st"]) not in seen_jc:
+            top_j_raw.append(extra)
+            seen_jc.add((extra["s"], extra["e"], extra["st"]))
     top_j = []
-    for j in sorted(juncs_clean, key=lambda x: -x["tot"])[:5]:
+    for j in top_j_raw[:6]:
         top_j.append({
-            "rt": j["route"], "coord": f"{c}:{j['s']:,}-{j['e']:,}({j['st']})",
+            "rt": j["rt"], "coord": f"{c}:{j['s']:,}-{j['e']:,}({j['st']})",
+            "ann": j["ann"], "tier": j["tier"],
             "pg": j["pg"], "pte": j["pte"], "tot": j["tot"],
-            "tum": j["tum"], "top_c": j["top_c"], "som": j["som"],
-            "top_s": j["top_s"], "tes": j["tes"], "tx": j["tx"],
+            "tum": j["tum"], "tc": j["tc"], "tcn": j["tcn"], "tcp": j["tcp"],
+            "som": j["som"], "ts": j["ts"], "tes": j["tes"], "pit": j["pit"], "tx": j["tx"],
         })
 
     rec_out = {
         "cls": final_cls,
-        "emp": emp_cls,
-        "l5": has_l5, "l3": has_l3,
-        "host": host,
-        "bg": best_g if max(body, ltr5) >= 0.15 else None,
-        "w6": [round(v, 2) for v in best_w] if max(best_w) >= 0.1 else None,
-        "step5": step5 if max(body, ltr5) >= 0.15 else None,
+        "ex": ex_st,
         "ev": "; ".join(ev_bits),
     }
+    if emp_cls != final_cls: rec_out["emp"] = emp_cls
+    if has_l5 is not None: rec_out["l5"] = has_l5
+    if has_l3 is not None: rec_out["l3"] = has_l3
+    if host: rec_out["host"] = host
+    if host_pc: rec_out["pc"] = host_pc
+    if host_nc: rec_out["nc"] = host_nc
+    if self_tx: rec_out["self"] = self_tx
+    if tpm: rec_out["tpm"] = tpm
+    if ctx: rec_out["ctx"] = ctx
+    if sw_code:
+        rec_out["sw"] = sw_code
+        rec_out["sw_txt"] = sw_txt
+    if alt_j_note and sw_txt != alt_j_note:
+        rec_out["sw_j"] = alt_j_note
+    if pidx is not None and max(best_w) >= 0.1:
+        rec_out["bg"] = best_g
+        rec_out["w6"] = [round(v, 2) for v in best_w]
+        if max(body, ltr5) >= 0.15:
+            rec_out["step5"] = step5
+        # When healthy somatic vs cancer switches in BigWig, include BOTH directional strips!
+        if sw_code in ("RT_TO_5LTR", "SILENT_TO_5LTR", "5LTR_TO_RT", "5LTR_TO_SILENT"):
+            rec_out["w6_som"] = {"g": som_g, "m": som_m, "st": som_st, "w": [round(v, 2) for v in som_w]}
+            rec_out["w6_tum"] = {"g": tum_g, "m": tum_m, "st": tum_st, "w": [round(v, 2) for v in tum_w]}
     if top_j:
         rec_out["juncs"] = top_j
-    if gc_roles:
-        rec_out["gc50"] = gc_roles[:4]
+    if raw_cass:
+        rec_out["cass"] = raw_cass[:3]
     if burn:
         rec_out["burn"] = {
             "mode": burn["mode"], "n_tis": burn["n_tis"],
@@ -655,22 +981,25 @@ for pid, d in jg.items():
             "summary": lit["summary"], "cites": lit["cites"],
         }
 
-    out_loci[pid] = rec_out
+    out_loci[tid] = rec_out
 
-print("Mechanism classification across all 2,818 GRCh38 HERV proviruses:", dict(cls_ctr))
-print(f"Matched Burn et al. 2022 Table S1: {burn_matched} | Peer-reviewed curated literature: {lit_matched}")
-hml2_cls = Counter(out_loci[pid]["cls"] for pid in out_loci if pid in hml2_raw)
-print(f"HML-2 provirus (n={sum(hml2_cls.values())}) breakdown:", dict(hml2_cls))
+print(f"Total GRCh38 TEs profiled: {len(out_loci)}")
+print("Exonization status (strict host vs self):", dict(ex_ctr))
+print("Primary mechanism classes:", dict(cls_ctr))
+print("Healthy-vs-cancer context switches:", dict(sw_ctr), f"(total={sum(sw_ctr.values())})")
+print(f"Matched Burn et al. 2022: {burn_matched} | Curated literature: {lit_matched}")
 
 payload = {
     "_meta": {
         "build_date": "2026-12-27",
-        "n_proviruses": len(out_loci),
-        "n_hml2": sum(1 for pid in out_loci if pid in hml2_raw),
-        "n_non_hml2": sum(1 for pid in out_loci if pid not in hml2_raw),
+        "n_loci": len(out_loci),
+        "n_proviruses_bw6": len(prov_jg),
         "n_lit_curated": lit_matched,
         "n_burn2022": burn_matched,
         "counts_by_class": dict(cls_ctr),
+        "counts_by_exonization": dict(ex_ctr),
+        "counts_by_switch": dict(sw_ctr),
+        "n_context_switching": sum(sw_ctr.values()),
         "cohorts_bw6": len(bw),
         "n_samples_junctions": 28858,
     },

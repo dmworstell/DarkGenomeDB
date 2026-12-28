@@ -1089,11 +1089,34 @@ table.hide-col-reg th.col-reg, table.hide-col-reg td.col-reg { display: none; }
   border: 1px solid transparent; vertical-align: middle;
 }
 .mech-5ltr { background: #ecfdf5; border-color: #a7f3d0; color: #065f46; }
+.mech-pc   { background: #e0f2fe; border-color: #7dd3fc; color: #075985; }
+.mech-nc   { background: #eef2ff; border-color: #c7d2fe; color: #3730a3; }
+.mech-self { background: #fdf4ff; border-color: #e9d5ff; color: #6b21a8; }
 .mech-chim { background: #eff6ff; border-color: #93c5fd; color: #1d4ed8; }
 .mech-host { background: #fffbeb; border-color: #fde68a; color: #92400e; }
 .mech-3ltr { background: #f5f3ff; border-color: #c4b5fd; color: #5b21b6; }
 .mech-mix  { background: #f0fdfa; border-color: #99f6e4; color: #115e59; }
 .mech-sil  { background: #f8fafc; border-color: #cbd5e1; color: #475569; }
+.mech-sw   { background: #fef3c7; border-color: #f59e0b; color: #92400e; }
+.mech-badge-row { display: flex; flex-wrap: wrap; align-items: center; gap: 5px 6px; }
+.mech-switch-box {
+  margin: 8px 0 6px; padding: 7px 10px; border-radius: 4px;
+  background: #fffbeb; border: 1px solid #fcd34d; color: #78350f; font-size: 12px; line-height: 1.45;
+}
+.mech-cov-dual {
+  display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-top: 8px;
+}
+@media (max-width: 720px) { .mech-cov-dual { grid-template-columns: 1fr; } }
+.mech-cov-panel {
+  border: 1px solid var(--line-soft); border-radius: 4px; padding: 6px 8px; background: #f8fafc;
+}
+.mech-tag {
+  display: inline-block; padding: 0 5px; border-radius: 2px; font-size: 10px; font-weight: 700;
+  vertical-align: middle; margin-left: 4px; line-height: 1.5; border: 1px solid transparent;
+}
+.mech-tag-ann { background: #f1f5f9; border-color: #cbd5e1; color: #334155; }
+.mech-tag-nov { background: #eff6ff; border-color: #bfdbfe; color: #1d4ed8; }
+.mech-tag-cs  { background: #fef2f2; border-color: #fecaca; color: #b91c1c; }
 .mech-cov-strip {
   display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 4px; margin: 6px 0;
 }

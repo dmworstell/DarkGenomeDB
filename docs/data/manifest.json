@@ -1,8 +1,8 @@
 {
   "resource": "PanDarkDB",
   "build_date": "2026-12-27",
-  "release_id": "2026-12-27-5f7ea4b9",
-  "release_short_id": "5f7ea4b9",
+  "release_id": "2026-12-27-e45f259a",
+  "release_short_id": "e45f259a",
   "status": "Pre-alpha research build",
   "license": {
     "code": "MIT",
@@ -1546,20 +1546,20 @@
   },
   "assets": {
     "index.html": {
-      "bytes": 74150,
-      "sha256": "d5bda8424af4d3316ba3d9428cba855855b570c7c5c5864dee41094c58a1fa8d"
+      "bytes": 78995,
+      "sha256": "0d245c4291fe9654bbc6f0a7971e4020c67f9bbf366ddd443c05814826e93aae"
     },
     "css/style.css": {
-      "bytes": 54798,
-      "sha256": "e7f101029055150d277ecfee495b3442c1f0c0a35d584349e20a87bf5dff90c2"
+      "bytes": 56113,
+      "sha256": "0dfa7d4b0bb6b8e160b2055602ec2c260c0a1ead1f875352579518737a40ddfb"
     },
     "js/app.js": {
-      "bytes": 796850,
-      "sha256": "7ae8f50c04e08ff19020ec910f243dc9b236ea856d74a847ebf4cdf0b82773d3"
+      "bytes": 812774,
+      "sha256": "aac00e0efd3d8e25aeb0ebb8de23fc84e6335a25cc8e5321d4454171217ec1db"
     },
     "js/expr.js": {
       "bytes": 253217,
-      "sha256": "616579cb9db417cd3c41567f4dcbd8dca4e3f33228e0fdeb877f8b2bf525d054"
+      "sha256": "81d385fcfa91697d4dca69d5a41771b470297cdf1c52f4090c2fdf922cb0b8a2"
     }
   },
   "files": {
@@ -1567,8 +1567,8 @@
       "record_unit": "record",
       "count": null,
       "source_and_release": "PanDarkDB data bundle",
-      "bytes": 12013,
-      "sha256": "ee0cb7c2880fc1292528fcf0718e49fcf32436a06c91018690ebd4dee1e12d89"
+      "bytes": 12091,
+      "sha256": "6b2c99555e9550e3245811afbb2b3dbe295bfe66dde8d9acc75554a6fffd704a"
     },
     "cytobands_hg38.json": {
       "record_unit": "GRCh38 cytoband interval",
@@ -1726,10 +1726,10 @@
     },
     "provirus_expr_mech.json.gz": {
       "record_unit": "GRCh38 HERV provirus expression & transcription mechanism profile",
-      "count": 2767,
+      "count": 9941,
       "source_and_release": "Empirical 28,858-sample recount3 splice junctions, 24-cohort 6-window RNA-seq profiles, GENCODE v50 host/exon roles, RepeatMasker 4.2.4 5'/3' LTR structure, Burn et al. 2022 Table S1, and curated literature mechanisms",
-      "bytes": 285393,
-      "sha256": "d040ac6cead75190542d4e647ab36d5c2432402283be2aa91bc71aecb651c649"
+      "bytes": 797614,
+      "sha256": "76037295ea1dff021c71635951e526c2554508c6be24e077d88fa4dde1d1eca2"
     },
     "pseudogenes_te.json.gz": {
       "record_unit": "pseudogene",
@@ -1792,7 +1792,7 @@
       "count": 1,
       "source_and_release": "PanDarkDB build 2026-12-27 (generated from live docs/data/)",
       "bytes": 11950,
-      "sha256": "881e45a2a5a042d254399d81b71f6ae6cc7a315da03b19de387f939c9cf471e4"
+      "sha256": "71967bafc3db9e538f3f36bd9eb8252236103ec498258f531d624bc2a172a518"
     },
     "tandem_754hap_allele_catalog.tsv.gz": {
       "record_unit": "754-haplotype tandem HERV structural allele",

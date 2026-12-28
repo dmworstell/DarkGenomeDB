@@ -1475,20 +1475,44 @@ console.log(JSON.stringify({ k1p: run(p.k1p), k11: run(p.k11) }));
         self.assertEqual(len(hm["poly"]), 2098)
         self.assertEqual(len(hm["tandem"]), 228)
 
-        # 7. Proviral expression & transcription mechanism dataset (provirus_expr_mech.json.gz)
+        # 7. All-TE expression, host-vs-self exonization & context-switching dataset (provirus_expr_mech.json.gz)
         pm = load_json("provirus_expr_mech.json.gz")
-        self.assertGreaterEqual(len(pm["loci"]), 2700)
-        self.assertGreaterEqual(pm["_meta"]["n_hml2"], 80)
+        self.assertGreaterEqual(len(pm["loci"]), 9900)
+        self.assertGreaterEqual(pm["_meta"]["n_proviruses_bw6"], 2700)
         self.assertGreaterEqual(pm["_meta"]["n_burn2022"], 35)
         self.assertGreaterEqual(pm["_meta"]["n_lit_curated"], 25)
-        # Spot-check landmark HML-2 and non-HML-2 proviruses
+        self.assertGreaterEqual(pm["_meta"]["n_context_switching"], 1200)
+        # Strict guardrail: ZERO self-annotated ERV/HERV/PCAT14/ESRG/RTL genes leak into host pc/nc!
+        import re as _re
+        self_re = _re.compile(r"^(ERV|HERV|PCAT14|ESRG|SCHLAP1|LINC-ROR|RTL\d|PEG10)", _re.I)
+        for tid, rec in pm["loci"].items():
+            for grp in ("pc", "nc"):
+                for g in rec.get(grp) or []:
+                    self.assertIsNone(self_re.match(g["g"]), f"Self-annotated TE gene {g['g']} leaked into {grp} on {tid}")
+        # Self-annotated TE transcripts strictly isolated from host-gene exonization
+        for tid in ("CURATED_ERVW-1", "CURATED_ERVFRD-1", "GEVE_HML-2_chr22_23543191", "GEVE_HML-2_chr7_4591854", "GEVE_HML-2_chr3_101696709", "POLYLTR_LTR7_chr3_54634483"):
+            self.assertEqual(pm["loci"][tid]["ex"], "SELF_ONLY", f"{tid} should be SELF_ONLY, got {pm['loci'][tid]['ex']}")
+        # Genuine host-gene exonizations preserved
+        self.assertEqual(pm["loci"]["CURATED_ERV3-1"]["ex"], "HOST_PC")
+        self.assertTrue(any(g["g"] == "ZNF117" for g in pm["loci"]["CURATED_ERV3-1"]["pc"]))
+        self.assertEqual(pm["loci"]["POLYLTR_LTR5_Hs_chr1_54636120"]["ex"], "HOST_PC")
+        self.assertTrue(any(g["g"] == "ACOT11" for g in pm["loci"]["POLYLTR_LTR5_Hs_chr1_54636120"]["pc"]))
+        self.assertIsNone(pm["loci"]["POLYLTR_LTR5_Hs_chr1_54636120"].get("l5"), "Solo-LTR must never be tagged 2-LTR provirus")
+        self.assertNotIn("2-LTR provirus", pm["loci"]["POLYLTR_LTR5_Hs_chr1_54636120"].get("ev", ""))
+        # Landmark mechanisms & healthy-vs-cancer context switches
         self.assertEqual(pm["loci"]["GEVE_HML-2_chr1_155627590"]["cls"], "CHIMERIC_UPSTREAM")
         self.assertEqual(pm["loci"]["GEVE_HML-2_chr22_23543191"]["cls"], "CHIMERIC_UPSTREAM")
         self.assertEqual(pm["loci"]["GEVE_HML-2_chr7_4591854"]["cls"], "5LTR_DRIVEN")
         self.assertEqual(pm["loci"]["CURATED_ERVW-1"]["cls"], "5LTR_DRIVEN")
+        self.assertEqual(pm["loci"]["CURATED_ERVW-1"]["sw"], "RT_TO_5LTR")
+        self.assertEqual(pm["loci"]["HERVH_17q25.1c"]["sw"], "RT_TO_5LTR")
+        self.assertEqual(pm["loci"]["HERV9_10p11.21"]["sw"], "SILENT_TO_5LTR")
+        self.assertEqual(pm["loci"]["LINE1_L1PA2_chrX_155299575"]["sw"], "CANCER_SPLICE")
         self.assertEqual(pm["loci"]["CURATED_ERV3-1"]["cls"], "MIXED_LTR_HOST")
         self.assertIn("lit", pm["loci"]["CURATED_ERVW-1"])
+        self.assertIn("lit", pm["loci"]["HML6_19q13.43b"])
         self.assertIn("burn", pm["loci"]["GEVE_HML-2_chr3_101696709"])
+        self.assertGreaterEqual(pm["_meta"]["counts_by_exonization"]["NEVER_EXON"], 6000)
 
 
 if __name__ == "__main__":

@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>PanDarkDB — Human Dark-Genome Pangenome Atlas</title>
   <link rel="icon" type="image/svg+xml" href="img/favicon.svg" />
-  <link rel="stylesheet" href="css/style.css?r=5f7ea4b9" />
+  <link rel="stylesheet" href="css/style.css?r=e45f259a" />
 </head>
 <body>
 <svg xmlns="http://www.w3.org/2000/svg" style="display:none" aria-hidden="true">
@@ -193,6 +193,22 @@
             <label class="facet-row"><span class="facet-row-left"><input type="checkbox" class="b-feat-box" value="gwas" onchange="onFacetChange()" /> GWAS / eQTL</span><span class="facet-cnt" id="cnt-feat-gwas"></span></label>
           </details>
 
+          <details class="facet-group" id="facet-grp-mech">
+            <summary>
+              <span class="facet-title">Expression &amp; exonization <span id="mech-active-cnt" class="note-line" style="font-weight:400;"></span></span>
+              <label class="facet-all" onclick="event.stopPropagation()"><input type="checkbox" id="b-mech-all" onchange="toggleFacetGroup('.b-mech-box', this.checked)" /> All</label>
+            </summary>
+            <label class="facet-row" data-tip="Healthy tissue vs TCGA cancer switch||TEs switching expression mechanism (e.g. readthrough/silent in healthy somatic to 5' LTR-driven in cancer) or splice isoform between healthy GTEx tissues and TCGA cancers."><span class="facet-row-left"><input type="checkbox" class="b-mech-box" value="ctx_switch" onchange="onFacetChange()" /> Context-switching (healthy vs cancer)</span><span class="facet-cnt" id="cnt-mech-ctx_switch"></span></label>
+            <label class="facet-row" data-tip="Genuine host protein-coding exonization||Exonized inside a GENCODE v50 host protein-coding gene (<50% TE exonic length, ≥200 bp non-TE exons). Excludes self-annotated ERV/TE genes (ERVW-1, ERVFRD-1, etc.)."><span class="facet-row-left"><input type="checkbox" class="b-mech-box" value="host_pc" onchange="onFacetChange()" /> Exonized in host protein-coding</span><span class="facet-cnt" id="cnt-mech-host_pc"></span></label>
+            <label class="facet-row" data-tip="Genuine host lncRNA / pseudogene exonization||Exonized inside a GENCODE v50 host lncRNA or pseudogene (<50% TE exonic length, ≥200 bp non-TE exons). Excludes self-annotated ERV lncRNAs (PCAT14, ESRG, etc.)."><span class="facet-row-left"><input type="checkbox" class="b-mech-box" value="host_nc" onchange="onFacetChange()" /> Exonized in host lncRNA</span><span class="facet-cnt" id="cnt-mech-host_nc"></span></label>
+            <label class="facet-row" data-tip="Self-annotated TE / provirus transcript||GENCODE v50 gene annotating the TE or provirus transcript itself (e.g. ERVW-1, PCAT14, ESRG, ENSG00000293573); kept separate from host-gene exonization."><span class="facet-row-left"><input type="checkbox" class="b-mech-box" value="self_tx" onchange="onFacetChange()" /> Self-annotated TE transcript</span><span class="facet-cnt" id="cnt-mech-self_tx"></span></label>
+            <label class="facet-row" data-tip="Autonomous 5' LTR promoter activity||Supported by directional RNA-seq 5' step-up across 24 GTEx/TCGA BigWig cohorts, GENCODE 5' LTR TSS, Burn et al. 2022, or published functional data."><span class="facet-row-left"><input type="checkbox" class="b-mech-box" value="ltr5" onchange="onFacetChange()" /> 5&prime; LTR-driven (autonomous)</span><span class="facet-cnt" id="cnt-mech-ltr5"></span></label>
+            <label class="facet-row" data-tip="Upstream host / LTR chimeric splicing||Transcribed via empirical recount3 splice junctions from an upstream host gene or solo-LTR into the element (e.g. HML-2 1q22, 22q11.23, 6q25.1)."><span class="facet-row-left"><input type="checkbox" class="b-mech-box" value="chimeric" onchange="onFacetChange()" /> Upstream host / LTR chimeric</span><span class="facet-cnt" id="cnt-mech-chimeric"></span></label>
+            <label class="facet-row" data-tip="Host-gene or flanking readthrough||Continuous upstream-to-body RNA-seq coverage without a sharp 5' LTR step-up."><span class="facet-row-left"><input type="checkbox" class="b-mech-box" value="readthrough" onchange="onFacetChange()" /> Host-gene / flanking readthrough</span><span class="facet-cnt" id="cnt-mech-readthrough"></span></label>
+            <label class="facet-row" data-tip="Unannotated recount3 splicing||Empirical splice junctions or paired cassette exons in ≥3 GTEx v8 + TCGA samples (28,858 samples) not annotated in GENCODE v50 host genes."><span class="facet-row-left"><input type="checkbox" class="b-mech-box" value="novel_splice" onchange="onFacetChange()" /> Unannotated recount3 splicing</span><span class="facet-cnt" id="cnt-mech-novel_splice"></span></label>
+            <label class="facet-row" data-tip="Never observed exonized or expressed||GRCh38 TE with zero GENCODE v50 host exonization, zero self-annotated transcripts, zero recount3 splice junctions (≥3 samples), and silent RNA-seq coverage."><span class="facet-row-left"><input type="checkbox" class="b-mech-box" value="never_exon" onchange="onFacetChange()" /> Never exonized or expressed</span><span class="facet-cnt" id="cnt-mech-never_exon"></span></label>
+          </details>
+
           <details class="facet-group" open>
             <summary>
               <span class="facet-title">Population variability</span>
@@ -219,6 +235,8 @@
                     <summary>More examples &#9662;</summary>
                     <div class="inline-menu-pop">
                       <button type="button" onclick="loadExampleSet('hml2_1q22');closeInlineMenus()">HML-2 1q22 (single locus)</button>
+                      <button type="button" onclick="loadExampleSet('ctx_switch');closeInlineMenus()">Context-switching TEs (healthy vs cancer)</button>
+                      <button type="button" onclick="loadExampleSet('host_pc_exon');closeInlineMenus()">Host protein-coding exonized TEs (non-self)</button>
                       <button type="button" onclick="loadExampleSet('fiberseq_open');closeInlineMenus()">HPRC Fiber-seq FIRE open HERVs</button>
                       <button type="button" onclick="loadExampleSet('tandem_herv');closeInlineMenus()">Polymorphic tandem HERVs (all clades, 754 haps)</button>
                       <button type="button" onclick="window.openNonhervRepeatsBrowser&&window.openNonhervRepeatsBrowser();closeInlineMenus()">Non-HERV TE repeats &amp; SVA VNTRs (22,928)</button>
@@ -716,7 +734,7 @@ curl "http://127.0.0.1:8010/api/ncorfs?q=ERVV-2"</div>
   </footer>
 
   <div id="pan-tip" class="pan-tip" role="tooltip" aria-hidden="true"></div>
-  <script src="js/app.js?r=5f7ea4b9"></script>
-  <script src="js/expr.js?r=5f7ea4b9"></script>
+  <script src="js/app.js?r=e45f259a"></script>
+  <script src="js/expr.js?r=e45f259a"></script>
 </body>
 </html>
