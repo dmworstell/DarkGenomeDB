@@ -304,7 +304,7 @@ function trimText(s, max = 50) {
 }
 
 const PAN_BUILD_DATE = '2026-12-27';
-const PAN_RELEASE_ID = '2026-12-27-aedff201';
+const PAN_RELEASE_ID = '2026-12-27-02f0ec33';
 const PAN_UNLOC_MSG = 'Unlocalized group. Locus frequency unavailable.';
 
 function isChm13OnlyRec(r) {
@@ -3160,7 +3160,7 @@ function applyBrowseBootstrap(boot) {
 function ensureBrowseBootstrapIfEmpty() {
   if (fullCatalogLoaded || catalogBootstrapOnly || DB.unified.length) return Promise.resolve(false);
   if (_bootstrapFetchPromise) return _bootstrapFetchPromise;
-  _bootstrapFetchPromise = fetchJsonMaybeGz('data/browse_bootstrap.json.gz?r=aedff201', { immediate: true })
+  _bootstrapFetchPromise = fetchJsonMaybeGz('data/browse_bootstrap.json.gz?r=02f0ec33', { immediate: true })
     .then(boot => {
       if (!fullCatalogLoaded && !DB.unified.length && getActiveTabId() === 'browse' && browseView === 'elements' && !activeLookupMode) {
         return applyBrowseBootstrap(boot);
@@ -3175,17 +3175,17 @@ function ensureDetailData() {
   if (detailDataLoaded) return Promise.resolve();
   if (detailDataPromise) return detailDataPromise;
   detailDataPromise = Promise.all([
-    fetchJsonMaybeGz('data/donors_377.json?r=aedff201'),
-    fetchJsonMaybeGz('data/fasta_catalog.json?r=aedff201'),
-    fetchJsonMaybeGz('data/hap_diversity.json.gz?r=aedff201'),
-    fetchJsonMaybeGz('data/hml2_gtex_burn2022.json.gz?r=aedff201').catch(() => null),
-    fetchJsonMaybeGz('data/hml2_depth_cnv.json?r=aedff201').catch(() => ({})),
-    fetchJsonMaybeGz('data/segdup_depth_cnv.json.gz?r=aedff201').catch(() => ({ _meta: {}, loci: {} })),
-    fetchJsonMaybeGz('data/te_cons_profiles.json.gz?r=aedff201').catch(() => ({ cons: {}, loci: {} })),
-    fetchJsonMaybeGz('data/te_evolution_age.json.gz?r=aedff201').catch(() => ({ _meta: {}, loci: {}, by_id: {} })),
-    fetchJsonMaybeGz('data/te_sunburst_nets.json.gz?r=aedff201').catch(() => ({ _meta: {}, loci: {}, by_id: {} })),
-    fetchJsonMaybeGz('data/hap_members.json.gz?r=aedff201').catch(() => null),
-    fetchJsonMaybeGz('data/provirus_expr_mech.json.gz?r=aedff201').catch(() => ({ _meta: {}, loci: {} })),
+    fetchJsonMaybeGz('data/donors_377.json?r=02f0ec33'),
+    fetchJsonMaybeGz('data/fasta_catalog.json?r=02f0ec33'),
+    fetchJsonMaybeGz('data/hap_diversity.json.gz?r=02f0ec33'),
+    fetchJsonMaybeGz('data/hml2_gtex_burn2022.json.gz?r=02f0ec33').catch(() => null),
+    fetchJsonMaybeGz('data/hml2_depth_cnv.json?r=02f0ec33').catch(() => ({})),
+    fetchJsonMaybeGz('data/segdup_depth_cnv.json.gz?r=02f0ec33').catch(() => ({ _meta: {}, loci: {} })),
+    fetchJsonMaybeGz('data/te_cons_profiles.json.gz?r=02f0ec33').catch(() => ({ cons: {}, loci: {} })),
+    fetchJsonMaybeGz('data/te_evolution_age.json.gz?r=02f0ec33').catch(() => ({ _meta: {}, loci: {}, by_id: {} })),
+    fetchJsonMaybeGz('data/te_sunburst_nets.json.gz?r=02f0ec33').catch(() => ({ _meta: {}, loci: {}, by_id: {} })),
+    fetchJsonMaybeGz('data/hap_members.json.gz?r=02f0ec33').catch(() => null),
+    fetchJsonMaybeGz('data/provirus_expr_mech.json.gz?r=02f0ec33').catch(() => ({ _meta: {}, loci: {} })),
   ]).then(([donors, fasta, hapDiv, hml2Gtex, hml2DepthCnv, segdupDepthCnv, consProfiles, teEvo, teSunburst, hapMembers, provMech]) => {
     DB.donors = donors;
     DB.fasta = fasta;
@@ -3250,22 +3250,22 @@ function ensureFullCatalog(isBackgroundExpr = false) {
   fullCatalogPromise = (async () => {
     try {
       const [cytobands, ncorfs, noncoding, loci, teorfs, traits, epigenome, gwas, hml2, line1, meis, mirnas, lncrnas, pseudos, fiberFire, tandemDoc] = await Promise.all([
-        fetchJsonMaybeGz('data/cytobands_hg38.json?r=aedff201', fOpts),
-        fetchJsonMaybeGz('data/ncorfs.json.gz?r=aedff201', fOpts),
-        fetchJsonMaybeGz('data/noncoding_1992.json.gz?r=aedff201', fOpts),
-        fetchJsonMaybeGz('data/te_loci.json.gz?r=aedff201', fOpts),
-        fetchJsonMaybeGz('data/te_orfs_16013.json.gz?r=aedff201', fOpts),
-        fetchJsonMaybeGz('data/poly_traits.json.gz?r=aedff201', fOpts),
-        fetchJsonMaybeGz('data/epigenome_76.json?r=aedff201', fOpts),
-        fetchJsonMaybeGz('data/gwas_qtl_441.json?r=aedff201', fOpts),
-        fetchJsonMaybeGz('data/hml2_322.json?r=aedff201', fOpts),
-        fetchJsonMaybeGz('data/line1_catalog.json.gz?r=aedff201', fOpts),
-        fetchJsonMaybeGz('data/mei_alu_sva.json.gz?r=aedff201', fOpts),
-        fetchJsonMaybeGz('data/mirnas_1918.json.gz?r=aedff201', fOpts),
-        fetchJsonMaybeGz('data/lncrna_te_exons.json.gz?r=aedff201', fOpts),
-        fetchJsonMaybeGz('data/pseudogenes_te.json.gz?r=aedff201', fOpts),
-        fetchJsonMaybeGz('data/fiberseq_fire.json.gz?r=aedff201', fOpts).catch(() => ({ _meta: {}, loci: {} })),
-        fetchJsonMaybeGz('data/tandem_754hap_locus_summary.json.gz?r=aedff201', fOpts).catch(() => ({ loci: [] })),
+        fetchJsonMaybeGz('data/cytobands_hg38.json?r=02f0ec33', fOpts),
+        fetchJsonMaybeGz('data/ncorfs.json.gz?r=02f0ec33', fOpts),
+        fetchJsonMaybeGz('data/noncoding_1992.json.gz?r=02f0ec33', fOpts),
+        fetchJsonMaybeGz('data/te_loci.json.gz?r=02f0ec33', fOpts),
+        fetchJsonMaybeGz('data/te_orfs_16013.json.gz?r=02f0ec33', fOpts),
+        fetchJsonMaybeGz('data/poly_traits.json.gz?r=02f0ec33', fOpts),
+        fetchJsonMaybeGz('data/epigenome_76.json?r=02f0ec33', fOpts),
+        fetchJsonMaybeGz('data/gwas_qtl_441.json?r=02f0ec33', fOpts),
+        fetchJsonMaybeGz('data/hml2_322.json?r=02f0ec33', fOpts),
+        fetchJsonMaybeGz('data/line1_catalog.json.gz?r=02f0ec33', fOpts),
+        fetchJsonMaybeGz('data/mei_alu_sva.json.gz?r=02f0ec33', fOpts),
+        fetchJsonMaybeGz('data/mirnas_1918.json.gz?r=02f0ec33', fOpts),
+        fetchJsonMaybeGz('data/lncrna_te_exons.json.gz?r=02f0ec33', fOpts),
+        fetchJsonMaybeGz('data/pseudogenes_te.json.gz?r=02f0ec33', fOpts),
+        fetchJsonMaybeGz('data/fiberseq_fire.json.gz?r=02f0ec33', fOpts).catch(() => ({ _meta: {}, loci: {} })),
+        fetchJsonMaybeGz('data/tandem_754hap_locus_summary.json.gz?r=02f0ec33', fOpts).catch(() => ({ loci: [] })),
       ]);
       const cytoIdx = buildCytobandIndex(cytobands);
       const yc = makeYieldCtrl(() => (catalogYieldUrgent ? { budgetMs: 12, delayMs: 0 } : { budgetMs: 8, delayMs: 8 }));
@@ -3416,7 +3416,7 @@ async function init() {
 
   if (isPlainBrowseLanding) {
     try {
-      const boot = await fetchJsonMaybeGz('data/browse_bootstrap.json.gz?r=aedff201', { immediate: true });
+      const boot = await fetchJsonMaybeGz('data/browse_bootstrap.json.gz?r=02f0ec33', { immediate: true });
       if (applyBrowseBootstrap(boot)) {
         // Yield a frame so Chrome paints the exact first 50 rows and facet totals before starting background load
         await new Promise(r => (typeof requestAnimationFrame === 'function' ? requestAnimationFrame(() => setTimeout(r, 0)) : setTimeout(r, 0)));
@@ -4712,7 +4712,13 @@ function lookupRecordMech(r) {
   const pm = DB.provMech?.loci;
   if (!pm || !r) return null;
   const x = r.raw || {};
-  return pm[x.id] || (x.lid ? pm[x.lid] : null) || (x.locus_id ? pm[x.locus_id] : null) || (x.loc ? pm[x.loc] : null) || null;
+  let hit = pm[x.id] || (x.lid ? pm[x.lid] : null) || (x.locus_id ? pm[x.locus_id] : null) || (x.loc ? pm[x.loc] : null) || (r.tandem?.locus_id ? pm[r.tandem.locus_id] : null) || null;
+  if (!hit && Array.isArray(x.leg)) {
+    for (const lid of x.leg) {
+      if (lid && pm[lid]) { hit = pm[lid]; break; }
+    }
+  }
+  return hit;
 }
 
 function getRecordMechFlags(r) {
@@ -8159,7 +8165,7 @@ function initHapMembers(raw) {
 function ensureMeiHapMembers() {
   if (DB.hapMembersMei) return Promise.resolve(DB.hapMembersMei);
   if (meiHapPromise) return meiHapPromise;
-  meiHapPromise = fetchJsonMaybeGz('data/hap_members_mei.json.gz?r=aedff201')
+  meiHapPromise = fetchJsonMaybeGz('data/hap_members_mei.json.gz?r=02f0ec33')
     .then(raw => {
       DB.hapMembersMei = initHapMembers(raw);
       return DB.hapMembersMei;
@@ -11454,40 +11460,42 @@ function renderLocalLocusTrackInto() {
     curY += Math.max(1, gLanes.length) * 21 + 4;
   }
 
-  // 2a. Empirical recount3 Splice Isoforms track (coordinate-anchored exons, introns, and red-dashed skipped exons)
+  // 2a. Empirical recount3 Splice Isoforms track (current locus + nearby spliced elements in viewport!)
   if (LOCUS_TRACKS.splices && DB.provMech?.loci) {
     const spliceEntries = [];
     const seenSpliceUid = new Set();
-    const pushSpliceFor = (rec, isPrimary) => {
+    const pushSpliceFor = (rec, isPrimary, maxTake) => {
       if (!rec || seenSpliceUid.has(rec.uid)) return;
       const mRec = lookupRecordMech(rec);
       if (!mRec || !Array.isArray(mRec.juncs) || !mRec.juncs.length) return;
       const mod = buildSpliceIsoformModel(rec, mRec);
       if (!mod || !mod.isoforms.length) return;
       seenSpliceUid.add(rec.uid);
+      let added = 0;
       mod.isoforms.forEach(iso => {
+        if (added >= maxTake) return;
         if (iso.gEnd < winStart || iso.gStart > winEnd) return;
         spliceEntries.push({ rec, mRec, mod, iso, isPrimary });
+        added++;
       });
     };
-    pushSpliceFor(curItem, true);
-    if (!spliceEntries.length) {
-      nearPan.slice(0, 8).forEach(n => {
-        if (spliceEntries.length < 4) pushSpliceFor(n, false);
-      });
-    }
+    pushSpliceFor(curItem, true, 5);
+    nearPan.slice(0, 12).forEach(n => {
+      if (spliceEntries.length < 9) pushSpliceFor(n, false, 2);
+    });
     if (spliceEntries.length) {
-      const shownIso = spliceEntries.slice(0, 7);
+      const shownIso = spliceEntries.slice(0, 8);
+      const nLociShown = new Set(shownIso.map(x => x.rec.uid)).size;
       const anyExtendsOut = shownIso.some(({ iso }) => iso.gStart < winStart || iso.gEnd > winEnd);
-      const outNote = anyExtendsOut ? ' · arrows show exons beyond window (zoom out)' : '';
+      const outNote = anyExtendsOut ? ' · arrows show exons beyond window' : '';
       bodySvg += `<line x1="20" y1="${curY - 4}" x2="520" y2="${curY - 4}" stroke="#e5e9ef" stroke-width="0.9"/>`;
-      bodySvg += `<text x="20" y="${curY + 5}" font-size="7.6" font-weight="700" fill="#6d28d9">recount3 Splice Isoforms (${shownIso.length} isoform${shownIso.length === 1 ? '' : 's'} · dashed red = skipped exon${outNote})</text>`;
-      curY += 13;
-      const rowStep = 22;
+      bodySvg += `<text x="20" y="${curY + 5}" font-size="7.6" font-weight="700" fill="#6d28d9">recount3 Splice Isoforms (${shownIso.length} across ${nLociShown} element${nLociShown === 1 ? '' : 's'} · dashed red = skipped exon${outNote})</text>`;
+      curY += 14;
+      const rowStep = 24;
       shownIso.forEach(({ rec, mRec, mod, iso, isPrimary }, idx) => {
-        const yMid = curY + idx * rowStep + 10;
+        const yMid = curY + idx * rowStep + 12;
         const isCancerOnly = iso.isCancerOnly;
-        const baseCol = isCancerOnly ? '#be123c' : (iso.isAnti ? '#c2410c' : '#6d28d9');
+        const baseCol = isCancerOnly ? '#be123c' : (iso.isAnti ? '#c2410c' : (isPrimary ? '#6d28d9' : '#4338ca'));
         const tipKey = registerTipHtml(buildSpliceIsoformHoverHtml(rec, mRec, mod, iso));
         let isoSvg = '';
         // Draw introns first (peaked carets + strand ticks + skipped-exon ghost boxes)
@@ -11499,11 +11507,11 @@ function renderLocalLocusTrackInto() {
           const rightClip = intr.gE > winEnd;
           if (x2 > x1 + 1) {
             const mx = (x1 + x2) / 2;
-            const yPeak = iso.strand === '+' ? (yMid - 5.2) : (yMid + 5.2);
+            const yPeak = iso.strand === '+' ? (yMid - 4.8) : (yMid + 4.8);
             isoSvg += `<path d="M${x1.toFixed(1)},${yMid.toFixed(1)} L${mx.toFixed(1)},${yPeak.toFixed(1)} L${x2.toFixed(1)},${yMid.toFixed(1)}" fill="none" stroke="${baseCol}" stroke-width="1.2" opacity="0.88"/>`;
             if (x2 - x1 >= 34) {
               const arr = iso.strand === '+' ? '›' : '‹';
-              isoSvg += `<text x="${mx.toFixed(1)}" y="${(iso.strand === '+' ? yMid - 0.5 : yMid + 4.5).toFixed(1)}" text-anchor="middle" font-size="7" font-weight="700" fill="${baseCol}">${arr}</text>`;
+              isoSvg += `<text x="${mx.toFixed(1)}" y="${(iso.strand === '+' ? yMid - 0.5 : yMid + 4.3).toFixed(1)}" text-anchor="middle" font-size="6.8" font-weight="700" fill="${baseCol}">${arr}</text>`;
             }
           }
           if (leftClip) isoSvg += `<polygon points="20,${yMid.toFixed(1)} 25,${(yMid - 3).toFixed(1)} 25,${(yMid + 3).toFixed(1)}" fill="${baseCol}"/>`;
@@ -11513,7 +11521,7 @@ function renderLocalLocusTrackInto() {
             if (sk.gE < winStart || sk.gS > winEnd) return;
             const sx1 = Math.max(20, Math.min(517, xOf(Math.max(winStart, sk.gS))));
             const sx2 = Math.max(sx1 + 4, Math.min(520, xOf(Math.min(winEnd, sk.gE))));
-            isoSvg += `<rect x="${sx1.toFixed(1)}" y="${(yMid - 3.3).toFixed(1)}" width="${(sx2 - sx1).toFixed(1)}" height="6.6" rx="0.8" fill="rgba(220,38,38,0.10)" stroke="#dc2626" stroke-width="0.95" stroke-dasharray="2,1.5"/>`;
+            isoSvg += `<rect x="${sx1.toFixed(1)}" y="${(yMid - 3.2).toFixed(1)}" width="${(sx2 - sx1).toFixed(1)}" height="6.4" rx="0.8" fill="rgba(220,38,38,0.10)" stroke="#dc2626" stroke-width="0.95" stroke-dasharray="2,1.5"/>`;
           });
         });
         // Draw retained exon blocks
@@ -11525,7 +11533,7 @@ function renderLocalLocusTrackInto() {
           const bw = Math.max(4.2, rawX2 - rawX1);
           const x1 = Math.max(20, Math.min(520 - bw, rawX2 - rawX1 < 4.2 ? cx - bw / 2 : rawX1));
           const exFill = ex.kind === 'host' ? '#1e3a5f' : (ex.kind === 'up_te' || ex.kind === 'dn_te' ? '#b45309' : baseCol);
-          isoSvg += `<rect x="${x1.toFixed(1)}" y="${(yMid - 3.4).toFixed(1)}" width="${bw.toFixed(1)}" height="6.8" rx="1" fill="${exFill}"/>`;
+          isoSvg += `<rect x="${x1.toFixed(1)}" y="${(yMid - 3.3).toFixed(1)}" width="${bw.toFixed(1)}" height="6.6" rx="1" fill="${exFill}"/>`;
         });
         const rawLeft = xOf(Math.max(winStart, iso.gStart));
         const srcPrefix = isPrimary ? '' : `${trimText(rec.name, 14)}: `;
@@ -11536,8 +11544,9 @@ function renderLocalLocusTrackInto() {
         const visLeft = Math.max(20, Math.min(rawLeft, 520 - Math.min(280, fullLbl.length * 4.4)));
         const maxCh = Math.max(18, Math.floor((520 - visLeft) / 4.4));
         const lblTxt = trimText(fullLbl, maxCh);
-        bodySvg += `<g style="cursor:help" data-tip-html-key="${tipKey}">
-          <text x="${visLeft.toFixed(1)}" y="${(yMid - 5.5).toFixed(1)}" font-size="7.5" font-weight="600" font-family="Menlo,Consolas,monospace" fill="${baseCol}">${esc(lblTxt)}</text>
+        const clickAttr = isPrimary ? '' : ` onclick="openRecordSheet(DB.byUid['${esc(rec.uid)}'])"`;
+        bodySvg += `<g style="cursor:${isPrimary ? 'help' : 'pointer'}" data-tip-html-key="${tipKey}"${clickAttr}>
+          <text x="${visLeft.toFixed(1)}" y="${(yMid - 6.2).toFixed(1)}" font-size="7.4" font-weight="600" font-family="Menlo,Consolas,monospace" fill="${baseCol}">${esc(lblTxt)}</text>
           ${isoSvg}
         </g>`;
       });
@@ -13572,17 +13581,33 @@ function renderDomainTrackSvg(model, axis, yTop, barH, opts = {}) {
   // Element body background
   parts.push(`<rect x="${x0.toFixed(1)}" y="${yTop}" width="${Math.max(4, x1 - x0).toFixed(1)}" height="${barH}" rx="2" fill="#e2e8f0" stroke="#94a3b8" stroke-width="0.8"/>`);
   if (domains.length) {
-    // Draw domains cleanly (avoid overlapping label collisions)
+    // Partition overlapping internal domains cleanly for visual display (e.g. Pro/Pol overlap on ERV3-1) so bars and labels never collide
+    const visDoms = [];
+    const sortedD = [...domains].sort((a, b) => a.uS - b.uS || a.uE - b.uE);
+    sortedD.forEach(d => {
+      let uS = d.uS, uE = d.uE;
+      if (!d.isLtr && visDoms.length) {
+        const prev = visDoms[visDoms.length - 1];
+        if (!prev.isLtr && uS < prev.uE) {
+          if (uE <= prev.uE) return; // completely enclosed inside previous domain
+          const mid = Math.round((uS + prev.uE) / 2);
+          prev.uE = Math.max(prev.uS + 60, mid);
+          uS = prev.uE;
+        }
+      }
+      if (uE > uS) visDoms.push({ ...d, uS, uE });
+    });
     let lastLblX = -999;
-    domains.forEach(d => {
+    visDoms.forEach(d => {
       const dx1 = xOf(d.uS), dx2 = xOf(d.uE);
       const dw = Math.max(3, dx2 - dx1);
-      parts.push(`<rect x="${dx1.toFixed(1)}" y="${yTop}" width="${dw.toFixed(1)}" height="${barH}" rx="1.5" fill="${d.col}" opacity="${d.isLtr ? '0.92' : '0.84'}" stroke="#ffffff" stroke-width="0.6"/>`);
+      parts.push(`<rect x="${dx1.toFixed(1)}" y="${yTop}" width="${dw.toFixed(1)}" height="${barH}" rx="1.5" fill="${d.col}" opacity="${d.isLtr ? '0.92' : '0.86'}" stroke="#ffffff" stroke-width="0.7"/>`);
       const cx = dx1 + dw / 2;
       const lbl = dw >= 32 ? d.name : (dw >= 18 ? d.name.replace("' LTR", "'") : '');
-      if (lbl && cx - (lbl.length * 2.2) > lastLblX + 2) {
-        parts.push(`<text x="${cx.toFixed(1)}" y="${(yTop + barH / 2 + 2.8).toFixed(1)}" text-anchor="middle" font-size="7.2" font-weight="700" fill="#ffffff">${esc(lbl)}</text>`);
-        lastLblX = cx + lbl.length * 2.2;
+      const halfW = lbl.length * 2.4;
+      if (lbl && (cx - halfW) >= dx1 + 1 && (cx + halfW) <= dx2 - 1 && (cx - halfW) > lastLblX + 5) {
+        parts.push(`<text x="${cx.toFixed(1)}" y="${(yTop + barH / 2 + 2.8).toFixed(1)}" text-anchor="middle" font-size="7.1" font-weight="700" fill="#ffffff">${esc(lbl)}</text>`);
+        lastLblX = cx + halfW;
       }
     });
   } else {
@@ -13597,13 +13622,23 @@ function renderSingleIsoformLaneSvg(iso, axis, yMid, opts = {}) {
   const focusJIdx = opts.focusJIdx;
   const baseCol = iso.isCancerOnly ? '#be123c' : (iso.isAnti ? '#c2410c' : '#0f766e');
   const parts = [];
+  const usedTopLbls = [];
   const usedBottomLbls = [];
-  const placeBottomLbl = (cx, txt, col, yOff = 12) => {
-    const hw = Math.max(14, txt.length * 2.1);
-    if (usedBottomLbls.some(([a, b]) => cx - hw < b + 4 && cx + hw > a - 4)) return;
-    usedBottomLbls.push([cx - hw, cx + hw]);
-    parts.push(`<text x="${cx.toFixed(1)}" y="${(yMid + yOff).toFixed(1)}" text-anchor="middle" font-size="6.2" font-weight="700" fill="${col}">${esc(txt)}</text>`);
+  const tryPlaceLbl = (bucket, cx, txt, col, yPos, fontSize = 6.2, op = '1') => {
+    const hw = Math.max(12, txt.length * (fontSize * 0.34));
+    const xMin = Math.max(axis.xLeft + hw, Math.min(axis.xRight - hw, cx));
+    if (bucket.some(([a, b]) => (xMin - hw) < b + 5 && (xMin + hw) > a - 5)) return false;
+    bucket.push([xMin - hw, xMin + hw]);
+    parts.push(`<text x="${xMin.toFixed(1)}" y="${yPos.toFixed(1)}" text-anchor="middle" font-size="${fontSize}" font-weight="700" fill="${col}"${op !== '1' ? ` opacity="${op}"` : ''}>${esc(txt)}</text>`);
+    return true;
   };
+  // Opposite-side placement guarantee:
+  //   Sense (!isAnti): intron carets & intron sizes ABOVE yMid; exon/skipped-exon labels BELOW yMid
+  //   Antisense (isAnti): intron carets & intron sizes BELOW yMid; exon/skipped-exon labels ABOVE yMid
+  const exonBucket = iso.isAnti ? usedTopLbls : usedBottomLbls;
+  const exonLblY = iso.isAnti ? (yMid - 8.2) : (yMid + 12.6);
+  const intrBucket = iso.isAnti ? usedBottomLbls : usedTopLbls;
+
   // Draw introns with peaked carets & red-dashed skipped exon boxes
   iso.introns.forEach(intr => {
     const x1 = xOf(intr.a53), x2 = xOf(intr.b53);
@@ -13612,12 +13647,12 @@ function renderSingleIsoformLaneSvg(iso, axis, yMid, opts = {}) {
     const op = isFocus ? '0.95' : '0.45';
     const sw = (focusJIdx != null && isFocus) ? '2.0' : '1.45';
     const mx = (x1 + x2) / 2;
-    const yPeak = iso.isAnti ? (yMid + 10.5) : (yMid - 10.5);
+    const yPeak = iso.isAnti ? (yMid + 10) : (yMid - 10);
     parts.push(`<path d="M${x1.toFixed(1)},${yMid.toFixed(1)} L${mx.toFixed(1)},${yPeak.toFixed(1)} L${x2.toFixed(1)},${yMid.toFixed(1)}" fill="none" stroke="${strokeCol}" stroke-width="${sw}" opacity="${op}"/>`);
-    // Direction arrowhead at intron peak
-    if (x2 - x1 >= 22) {
+    if (x2 - x1 >= 26) {
       const dir = iso.isAnti ? '‹' : '›';
-      parts.push(`<text x="${mx.toFixed(1)}" y="${(iso.isAnti ? yPeak + 6.5 : yPeak - 1.8).toFixed(1)}" text-anchor="middle" font-size="6.8" font-weight="700" fill="${strokeCol}" opacity="${op}">${fmtSpliceBp(intr.bp)} ${dir}</text>`);
+      const lblY = iso.isAnti ? (yPeak + 7.0) : (yPeak - 2.0);
+      tryPlaceLbl(intrBucket, mx, `${fmtSpliceBp(intr.bp)} ${dir}`, strokeCol, lblY, 6.6, op);
     }
     // Red-dashed skipped exon boxes (the key visual indicator of isoform variation!)
     (intr.skippedExons || []).forEach(sk => {
@@ -13626,10 +13661,10 @@ function renderSingleIsoformLaneSvg(iso, axis, yMid, opts = {}) {
       const bw = Math.max(7, rawW);
       const rx = rawW < 7 ? (sx1 + sx2) / 2 - bw / 2 : sx1;
       parts.push(`<rect x="${rx.toFixed(1)}" y="${(yMid - 4.8).toFixed(1)}" width="${bw.toFixed(1)}" height="9.6" rx="1.2" fill="rgba(220,38,38,0.10)" stroke="#dc2626" stroke-width="1.15" stroke-dasharray="2.5,1.8"/>`);
-      if (bw >= 38) {
-        parts.push(`<text x="${(rx + bw / 2).toFixed(1)}" y="${(yMid + 2.5).toFixed(1)}" text-anchor="middle" font-size="6.3" font-weight="700" fill="#b91c1c">skip ${fmtSpliceBp(sk.bp)}</text>`);
+      if (bw >= 42) {
+        parts.push(`<text x="${(rx + bw / 2).toFixed(1)}" y="${(yMid + 2.4).toFixed(1)}" text-anchor="middle" font-size="6.2" font-weight="700" fill="#b91c1c">skip ${fmtSpliceBp(sk.bp)}</text>`);
       } else if (opts.showTinySkipLabels && (x2 - x1) >= 44) {
-        placeBottomLbl(rx + bw / 2, `✕ ${fmtSpliceBp(sk.bp)}`, '#b91c1c', 11.5);
+        tryPlaceLbl(exonBucket, rx + bw / 2, `✕ ${fmtSpliceBp(sk.bp)}`, '#b91c1c', exonLblY, 6.1);
       }
     });
   });
@@ -13644,13 +13679,13 @@ function renderSingleIsoformLaneSvg(iso, axis, yMid, opts = {}) {
     else if (rawW < 7 && (ex.kind === 'host' || ex.kind === 'dn_te') && ex.uS >= iso.introns[iso.introns.length - 1].b53) x1 = Math.min(axis.xRight - bw, rx1);
     const fill = ex.kind === 'host' ? '#1e3a5f' : (ex.kind === 'up_te' || ex.kind === 'dn_te' ? '#b45309' : baseCol);
     parts.push(`<rect x="${x1.toFixed(1)}" y="${(yMid - 5).toFixed(1)}" width="${bw.toFixed(1)}" height="10" rx="1.5" fill="${fill}"/>`);
-    if (ex.isInternal && bw >= 36) {
-      parts.push(`<text x="${(x1 + bw / 2).toFixed(1)}" y="${(yMid + 2.5).toFixed(1)}" text-anchor="middle" font-size="6.3" font-weight="700" fill="#ffffff">${fmtSpliceBp(ex.bp)}</text>`);
+    if (ex.isInternal && bw >= 38) {
+      parts.push(`<text x="${(x1 + bw / 2).toFixed(1)}" y="${(yMid + 2.4).toFixed(1)}" text-anchor="middle" font-size="6.2" font-weight="700" fill="#ffffff">${fmtSpliceBp(ex.bp)}</text>`);
     } else if (ex.isInternal && opts.showTinySkipLabels) {
-      placeBottomLbl(x1 + bw / 2, fmtSpliceBp(ex.bp), fill, 12);
-    } else if ((ex.kind === 'host' || ex.kind === 'up_te' || ex.kind === 'dn_te') && ex.distBp) {
+      tryPlaceLbl(exonBucket, x1 + bw / 2, fmtSpliceBp(ex.bp), fill, exonLblY, 6.1);
+    } else if (opts.showTinySkipLabels && (ex.kind === 'host' || ex.kind === 'up_te' || ex.kind === 'dn_te') && ex.distBp) {
       const sideSign = ex.uE <= 0 ? '−' : '+';
-      placeBottomLbl(x1 + bw / 2, `${sideSign}${fmtSpliceBp(ex.distBp)}`, fill, 12);
+      tryPlaceLbl(exonBucket, x1 + bw / 2, `${sideSign}${fmtSpliceBp(ex.distBp)}`, fill, exonLblY, 6.0);
     }
   });
   return parts.join('');
@@ -13662,20 +13697,6 @@ function buildSpliceIsoformHoverHtml(r, m, model, iso, focusJIdx = null) {
   const maxU = Math.max(model.elLen, iso.uMax, ...model.isoforms.map(x => x.uMax));
   const axis = makeSpliceAxis(model.elLen, minU, maxU, 14, 402);
 
-  // Faint vertical guides for element boundaries and skipped exons
-  const guides = [];
-  const x0 = axis.xOf(0), x1 = axis.xOf(model.elLen);
-  guides.push(`<line x1="${x0.toFixed(1)}" y1="22" x2="${x0.toFixed(1)}" y2="122" stroke="#e2e8f0" stroke-width="0.9" stroke-dasharray="2,2"/>`);
-  guides.push(`<line x1="${x1.toFixed(1)}" y1="22" x2="${x1.toFixed(1)}" y2="122" stroke="#e2e8f0" stroke-width="0.9" stroke-dasharray="2,2"/>`);
-  model.domains.forEach(d => {
-    if (!d.isLtr) return;
-    const lx = axis.xOf(d.uS === 0 ? d.uE : d.uS);
-    guides.push(`<line x1="${lx.toFixed(1)}" y1="22" x2="${lx.toFixed(1)}" y2="122" stroke="#e2e8f0" stroke-width="0.8" stroke-dasharray="2,2"/>`);
-  });
-
-  // Lane 1: Reference element domains (5'->3')
-  const lane1 = renderDomainTrackSvg(model, axis, 25, 16, { elemLbl: trimText(r.name || 'TE', 22), flankLabels: true });
-
   // Lane 2 (if competing isoform exists on same strand): pick the peer that directly retains an exon skipped here (or skips an exon retained here)!
   const focusSkips = (focusIntr?.skippedExons || iso.introns.flatMap(i => i.skippedExons || []));
   const sameStrandPeers = model.isoforms.filter(o => o.key !== iso.key && o.isAnti === iso.isAnti);
@@ -13684,16 +13705,36 @@ function buildSpliceIsoformHoverHtml(r, m, model, iso, focusJIdx = null) {
     || sameStrandPeers.find(o => o.exons.some(e => e.isInternal) || o.introns.some(i => i.skippedExons.length))
     || sameStrandPeers[0];
 
-  const svgH = peer ? 136 : 104;
+  // Generous lane heights so section headers, peaked carets, and exon labels NEVER touch
+  const yPeerLbl = 54;
+  const yPeer = 80;
+  const yMainLbl = peer ? 116 : 54;
+  const yMain = peer ? 142 : 80;
+  const svgH = peer ? 170 : 108;
+
+  // Faint vertical guides spanning full SVG height
+  const guides = [];
+  const x0 = axis.xOf(0), x1 = axis.xOf(model.elLen);
+  guides.push(`<line x1="${x0.toFixed(1)}" y1="22" x2="${x0.toFixed(1)}" y2="${svgH - 6}" stroke="#e2e8f0" stroke-width="0.9" stroke-dasharray="2,2"/>`);
+  guides.push(`<line x1="${x1.toFixed(1)}" y1="22" x2="${x1.toFixed(1)}" y2="${svgH - 6}" stroke="#e2e8f0" stroke-width="0.9" stroke-dasharray="2,2"/>`);
+  model.domains.forEach(d => {
+    if (!d.isLtr) return;
+    const lx = axis.xOf(d.uS === 0 ? d.uE : d.uS);
+    guides.push(`<line x1="${lx.toFixed(1)}" y1="22" x2="${lx.toFixed(1)}" y2="${svgH - 6}" stroke="#e2e8f0" stroke-width="0.8" stroke-dasharray="2,2"/>`);
+  });
+
+  // Lane 1: Reference element domains (5'->3')
+  const lane1 = renderDomainTrackSvg(model, axis, 22, 16, { elemLbl: trimText(r.name || 'TE', 22), flankLabels: true });
+
   let lanePeer = '';
-  let yMain = 76;
   if (peer) {
-    lanePeer = `<text x="14" y="55" font-size="7" font-weight="600" fill="#64748b">Competing form (${esc(trimText(peer.shortTitle, 26))}${peer.cohortShort ? ' · ' + esc(peer.cohortShort) : ''}):</text>
-      <g opacity="0.52">${renderSingleIsoformLaneSvg(peer, axis, 68, {})}</g>`;
-    yMain = 108;
+    lanePeer = `<line x1="12" y1="44" x2="404" y2="44" stroke="#eef2f6" stroke-width="0.8"/>
+      <text x="14" y="${yPeerLbl}" font-size="7.1" font-weight="600" fill="#64748b">Competing form (${esc(trimText(peer.shortTitle, 28))}${peer.cohortShort ? ' · ' + esc(peer.cohortShort) : ''}):</text>
+      <g opacity="0.58">${renderSingleIsoformLaneSvg(peer, axis, yPeer, { showTinySkipLabels: false })}</g>`;
   }
 
-  const laneMain = `<text x="14" y="${(yMain - 14).toFixed(1)}" font-size="7.3" font-weight="700" fill="${iso.isCancerOnly ? '#be123c' : (iso.isAnti ? '#c2410c' : '#0b57a4')}">This ${focusJIdx != null ? 'splice / isoform' : 'isoform'} (${esc(iso.shortTitle)} · ${esc(iso.strand)} strand):</text>
+  const laneMain = `<line x1="12" y1="${yMainLbl - 10}" x2="404" y2="${yMainLbl - 10}" stroke="#eef2f6" stroke-width="0.8"/>
+    <text x="14" y="${yMainLbl}" font-size="7.3" font-weight="700" fill="${iso.isCancerOnly ? '#be123c' : (iso.isAnti ? '#c2410c' : '#0b57a4')}">This ${focusJIdx != null ? 'splice / isoform' : 'isoform'} (${esc(iso.shortTitle)} · ${esc(iso.strand)} strand):</text>
     ${renderSingleIsoformLaneSvg(iso, axis, yMain, { focusJIdx, showTinySkipLabels: true })}`;
 
   const titleTxt = focusJIdx != null && focusIntr
@@ -13736,22 +13777,22 @@ function renderSpliceIsoformComparisonSvg(r, m, model) {
   const shown = model.isoforms.slice(0, 7);
   const minU = Math.min(0, ...shown.map(i => i.uMin));
   const maxU = Math.max(model.elLen, ...shown.map(i => i.uMax));
-  const X_L = 178, X_R = 608;
+  const X_L = 186, X_R = 608;
   const axis = makeSpliceAxis(model.elLen, minU, maxU, X_L, X_R);
 
   const hasSense = shown.some(i => !i.isAnti);
   const hasAnti = shown.some(i => i.isAnti);
   const hasSplit = hasSense && hasAnti;
-  const rowH = 34;
-  let yCur = 54;
+  const rowH = 40;
+  let yCur = 52;
   const rowLayouts = [];
   let antiDividerY = null;
   shown.forEach(iso => {
     if (hasSplit && iso.isAnti && antiDividerY == null) {
       antiDividerY = yCur + 4;
-      yCur += 15;
+      yCur += 18;
     }
-    rowLayouts.push({ iso, yMid: yCur + 15 });
+    rowLayouts.push({ iso, yMid: yCur + 20 });
     yCur += rowH;
   });
   const svgH = yCur + 8;
@@ -13771,21 +13812,21 @@ function renderSpliceIsoformComparisonSvg(r, m, model) {
   const refBand = renderDomainTrackSvg(model, axis, 22, 16, { elemLbl: trimText(r.name || 'TE', 22), flankLabels: true });
   const dividerSvg = antiDividerY != null
     ? `<line x1="6" y1="${antiDividerY}" x2="${X_R}" y2="${antiDividerY}" stroke="#fed7aa" stroke-width="0.9" stroke-dasharray="3,2"/>
-       <text x="6" y="${antiDividerY + 10}" font-size="7.2" font-weight="700" fill="#c2410c">Antisense strand (${esc(model.elStrand === '+' ? '−' : '+')} strand, transcribed &larr; 3&prime;..5&prime;)</text>`
+       <text x="6" y="${antiDividerY + 11}" font-size="7.2" font-weight="700" fill="#c2410c">Antisense strand (${esc(model.elStrand === '+' ? '−' : '+')} strand, transcribed &larr; 3&prime;..5&prime;)</text>`
     : '';
 
   const rowsSvg = rowLayouts.map(({ iso, yMid }, idx) => {
     const tipKey = registerTipHtml(buildSpliceIsoformHoverHtml(r, m, model, iso));
     const jCsv = iso.jIdxs.join(',');
     const titleCol = iso.isCancerOnly ? '#be123c' : (iso.isAnti ? '#c2410c' : '#0f172a');
-    const rowBg = idx % 2 === 1 ? `<rect x="2" y="${(yMid - 15).toFixed(1)}" width="612" height="${rowH - 2}" rx="2" fill="#f1f5f9" opacity="0.55"/>` : '';
-    const subTxt = trimText(iso.shortDiff || iso.cohortShort || '', 31);
+    const rowBg = idx % 2 === 1 ? `<rect x="2" y="${(yMid - 19).toFixed(1)}" width="612" height="${rowH - 2}" rx="2" fill="#f1f5f9" opacity="0.55"/>` : '';
+    const subTxt = trimText(iso.shortDiff || iso.cohortShort || '', 32);
     const topRightBadge = iso.cohortShort ? ` · ${trimText(iso.cohortShort, 16)}` : '';
-    const mainLbl = trimText(`${iso.shortTitle}${topRightBadge}`, 30);
+    const mainLbl = trimText(`${iso.shortTitle}${topRightBadge}`, 31);
     return `<g class="splice-iso-row" data-jidxs="${esc(jCsv)}" data-tip-html-key="${tipKey}"
         onmouseenter="highlightSpliceIso(this,'${esc(jCsv)}')" onmouseleave="highlightSpliceIso(this,'')">
       ${rowBg}
-      <text x="6" y="${(yMid - 2).toFixed(1)}" font-size="7.9" font-weight="700" fill="${titleCol}">${esc(mainLbl)}</text>
+      <text x="6" y="${(yMid - 2.5).toFixed(1)}" font-size="7.9" font-weight="700" fill="${titleCol}">${esc(mainLbl)}</text>
       <text x="6" y="${(yMid + 8.5).toFixed(1)}" font-size="7.0" fill="${iso.shortDiff.startsWith('Skips') ? '#b91c1c' : '#475569'}">${esc(subTxt)}</text>
       ${renderSingleIsoformLaneSvg(iso, axis, yMid, { showTinySkipLabels: true })}
     </g>`;

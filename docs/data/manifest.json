@@ -1,8 +1,8 @@
 {
   "resource": "DarkGenomeDB",
   "build_date": "2026-12-27",
-  "release_id": "2026-12-27-aedff201",
-  "release_short_id": "aedff201",
+  "release_id": "2026-12-27-02f0ec33",
+  "release_short_id": "02f0ec33",
   "status": "Pre-alpha research build",
   "license": {
     "code": "MIT",
@@ -1547,19 +1547,19 @@
   "assets": {
     "index.html": {
       "bytes": 79013,
-      "sha256": "bc7a07ecc1d662a5818298f0f1b7acc5ace522860d001795eb56d9cb096ff527"
+      "sha256": "5990ec2190b366c03decbe4b9c15dfc69e6302ff66def680fd2ccb43df156434"
     },
     "css/style.css": {
       "bytes": 57330,
       "sha256": "a1aeb147ce3945073e409ae387aaceb0cba425daefdf7d6e057f59c3844416e9"
     },
     "js/app.js": {
-      "bytes": 882900,
-      "sha256": "c99b2e00bbefbd1a382166a85377f2665396000c6090882263b89609ec8648bf"
+      "bytes": 885101,
+      "sha256": "8881bda27c7835f7021c45b1bfd23a247d787e0447918b3b874df2ba0a4a03b9"
     },
     "js/expr.js": {
       "bytes": 253253,
-      "sha256": "6f0d03e42e4181f2756f1cd7d1d36f0b28c7c992d02a6186ee8612ecb616e620"
+      "sha256": "7be6af839afcf841e8b744bab11a946fa41c0609d16de7747875e36c95b7a5ee"
     }
   },
   "files": {
@@ -1799,7 +1799,7 @@
       "count": 1,
       "source_and_release": "DarkGenomeDB build 2026-12-27 (generated from live docs/data/)",
       "bytes": 11950,
-      "sha256": "cadb31202550048448937423329201fdf61a8f79ef22c425f25e9884603a984f"
+      "sha256": "1779fc107c8d60f645f091ead98b52528e198f4d7432cfcfc0e771693420d4c7"
     },
     "tandem_754hap_allele_catalog.tsv.gz": {
       "record_unit": "754-haplotype tandem HERV structural allele",
