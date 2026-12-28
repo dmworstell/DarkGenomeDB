@@ -1,8 +1,8 @@
 {
   "resource": "PanDarkDB",
   "build_date": "2026-12-27",
-  "release_id": "2026-12-27-e45f259a",
-  "release_short_id": "e45f259a",
+  "release_id": "2026-12-27-c7125fba",
+  "release_short_id": "c7125fba",
   "status": "Pre-alpha research build",
   "license": {
     "code": "MIT",
@@ -1547,19 +1547,19 @@
   "assets": {
     "index.html": {
       "bytes": 78995,
-      "sha256": "0d245c4291fe9654bbc6f0a7971e4020c67f9bbf366ddd443c05814826e93aae"
+      "sha256": "b9cad1b5dca91566ed3b13355f11a2ff2da6f98f291842605f59dce8d6633db0"
     },
     "css/style.css": {
-      "bytes": 56113,
-      "sha256": "0dfa7d4b0bb6b8e160b2055602ec2c260c0a1ead1f875352579518737a40ddfb"
+      "bytes": 56557,
+      "sha256": "093de87f23407c3f3a5b2f6644464ed063e838f4f01d65c8e7f491e92fb6ca08"
     },
     "js/app.js": {
-      "bytes": 812774,
-      "sha256": "aac00e0efd3d8e25aeb0ebb8de23fc84e6335a25cc8e5321d4454171217ec1db"
+      "bytes": 840398,
+      "sha256": "1b445ccb419e90b716428bef542a885c6a99354a38c1c6bc427e24b3720fd06a"
     },
     "js/expr.js": {
       "bytes": 253217,
-      "sha256": "81d385fcfa91697d4dca69d5a41771b470297cdf1c52f4090c2fdf922cb0b8a2"
+      "sha256": "e1f7fcc4a88a8b62342ebe6ea4986af46b500979fa2bfa2f418630d31557bbc2"
     }
   },
   "files": {
@@ -1621,10 +1621,17 @@
     },
     "hap_members.json.gz": {
       "record_unit": "exact per-haplotype sample membership index",
-      "count": 878,
-      "source_and_release": "Per-haplotype carrier/state sample lists across HML-2 (584-hap Table S5 + 754-hap rebuild), 2,098 polymorphic non-HML-2 HERV/LINE-1 loci, and 228 tandem HERV arrays",
-      "bytes": 339034,
-      "sha256": "0ebb067e68ac839b6faf836edb54ac97853c696cf68ab1e5b7d7c30d89a4fce5"
+      "count": 879,
+      "source_and_release": "Per-haplotype carrier/state/SV/ORF sample lists across HML-2 (584-hap Table S5 + 754-hap rebuild), 9,375 GRCh38 TE loci, 13,578 Pfam ORFs, 1,004 HPRC Rel. 2 SV loci, 2,098 polymorphic trait loci, and 228 tandem HERV arrays",
+      "bytes": 1548934,
+      "sha256": "b7c506b8dec3194cc8c580b4caa6629e0c7db77b71406e68d3507416162c30aa"
+    },
+    "hap_members_mei.json.gz": {
+      "record_unit": "exact per-haplotype HGSVC3 MEI membership index",
+      "count": 14790,
+      "source_and_release": "Lazy-loaded per-haplotype carrier/empty sample lists across all 14,790 HGSVC3 Alu, SVA, and LINE-1 MEIs",
+      "bytes": 280526,
+      "sha256": "de41b15378c5a07bb3c8f0cd1ed4f82b3c8b01031c07ced2fca2f6255030312b"
     },
     "hml2_322.json": {
       "record_unit": "HML-2 catalog record",
@@ -1792,7 +1799,7 @@
       "count": 1,
       "source_and_release": "PanDarkDB build 2026-12-27 (generated from live docs/data/)",
       "bytes": 11950,
-      "sha256": "71967bafc3db9e538f3f36bd9eb8252236103ec498258f531d624bc2a172a518"
+      "sha256": "18e46332ee911df7a501f3a880ff7c22cd59474f6cc85603a889f24a101757bb"
     },
     "tandem_754hap_allele_catalog.tsv.gz": {
       "record_unit": "754-haplotype tandem HERV structural allele",

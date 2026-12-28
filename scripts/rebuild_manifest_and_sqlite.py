@@ -330,6 +330,7 @@ def main():
     evo_doc = load_json("te_evolution_age.json.gz") if os.path.isfile(os.path.join(DATA, "te_evolution_age.json.gz")) else {}
     sb_doc = load_json("te_sunburst_nets.json.gz") if os.path.isfile(os.path.join(DATA, "te_sunburst_nets.json.gz")) else {}
     hm_doc = load_json("hap_members.json.gz") if os.path.isfile(os.path.join(DATA, "hap_members.json.gz")) else {}
+    hm_mei_doc = load_json("hap_members_mei.json.gz") if os.path.isfile(os.path.join(DATA, "hap_members_mei.json.gz")) else {}
     pm_doc = load_json("provirus_expr_mech.json.gz") if os.path.isfile(os.path.join(DATA, "provirus_expr_mech.json.gz")) else {}
     old_summary = load_json("summary.json")
 
@@ -640,7 +641,8 @@ def main():
         "public_kidney_medulla_herv_tpm.json.gz": ("public kidney medulla vs cortex HERV TPM profile", f"Public normal human kidney RNA-seq (PRJNA638927 + PRJNA878298, n={kidney_doc.get('n_samples_done', 0)}/{kidney_doc.get('n_samples_total', 12)}) quantified with {kidney_doc.get('metric', 'EM TPM')} over unified 602,056-feature catalog (v2 clades)", len(kidney_doc.get("herv_rows", [])) if isinstance(kidney_doc, dict) else 0),
         "te_evolution_age.json.gz": ("TE evolutionary age, orthology, archaic & 1k-ONT record", "16-species UCSC v2 + 8 T2T-Primate assemblies, 4-genome archaic hominins (Altai/Vindija/Chagyrskaya/Denisova), 5'-3' LTR K2P divergence, Bayesian HML-2 dating v8, and 1k-ONT 932/976 validation", len(evo_doc.get("loci", {})) if isinstance(evo_doc, dict) else 0),
         "te_sunburst_nets.json.gz": ("TE sequence diversity & superpopulation sunburst network", "HPRC long-read KCON MSAs + HPRC Rel. 2 phased wave VCF haplotype diversity, TMRCA, Tajima's D & radial MST sunburst networks (strictly long-read)", len(sb_doc.get("loci", {})) if isinstance(sb_doc, dict) else 0),
-        "hap_members.json.gz": ("exact per-haplotype sample membership index", "Per-haplotype carrier/state sample lists across HML-2 (584-hap Table S5 + 754-hap rebuild), 2,098 polymorphic non-HML-2 HERV/LINE-1 loci, and 228 tandem HERV arrays", len(hm_doc.get("haps", [])) if isinstance(hm_doc, dict) else 0),
+        "hap_members.json.gz": ("exact per-haplotype sample membership index", "Per-haplotype carrier/state/SV/ORF sample lists across HML-2 (584-hap Table S5 + 754-hap rebuild), 9,375 GRCh38 TE loci, 13,578 Pfam ORFs, 1,004 HPRC Rel. 2 SV loci, 2,098 polymorphic trait loci, and 228 tandem HERV arrays", len(hm_doc.get("haps", [])) if isinstance(hm_doc, dict) else 0),
+        "hap_members_mei.json.gz": ("exact per-haplotype HGSVC3 MEI membership index", "Lazy-loaded per-haplotype carrier/empty sample lists across all 14,790 HGSVC3 Alu, SVA, and LINE-1 MEIs", len(hm_mei_doc.get("mei", {})) if isinstance(hm_mei_doc, dict) else 0),
         "provirus_expr_mech.json.gz": ("GRCh38 HERV provirus expression & transcription mechanism profile", "Empirical 28,858-sample recount3 splice junctions, 24-cohort 6-window RNA-seq profiles, GENCODE v50 host/exon roles, RepeatMasker 4.2.4 5'/3' LTR structure, Burn et al. 2022 Table S1, and curated literature mechanisms", len(pm_doc.get("loci", {})) if isinstance(pm_doc, dict) else 0),
         "fasta_catalog.json": ("proteomics FASTA entry (JSON)", "HPRC non-ref & polymorphic dark-ORF proteomics FASTA", len(fasta_cat)),
         "pandark_hprc_proteomics.fasta": ("proteomics FASTA sequence", "HPRC non-ref & polymorphic dark-ORF proteomics FASTA", count_fasta(os.path.join(DATA, "pandark_hprc_proteomics.fasta"))),

@@ -1464,16 +1464,54 @@ console.log(JSON.stringify({ k1p: run(p.k1p), k11: run(p.k11) }));
         self.assertNotIn("≥1", expr_txt)
         self.assertNotIn("&ge;1 TPM", expr_txt)
 
-        # 6. Per-haplotype sample membership index (hap_members.json.gz)
+        # 6. Per-haplotype sample membership index across ALL TE classes (hap_members.json.gz + hap_members_mei.json.gz)
         hm = load_json("hap_members.json.gz")
-        self.assertGreater(len(hm["haps"]), 700)
+        self.assertGreater(len(hm["haps"]), 800)
         self.assertIn("HML-2_1q22", hm["hml2"])
         q22_rows = hm["hml2"]["HML-2_1q22"]["r"]
         q22_sltr = [hm["haps"][i] for st, _, _, idxs in q22_rows if st == "S" for i in idxs]
         self.assertEqual(len(q22_sltr), 3)
         self.assertEqual(sum(len(idxs) for _, _, _, idxs in q22_rows), 584)
+        # HML-2_Yq11.23b exact Table S5 state parity (S=88, A=20, M=6) + 100% physical HML-2 state parity
+        hd = load_json("hap_diversity.json.gz")
+        for loc_k, hd_ent in hd["hml2"].items():
+            if isinstance(hd_ent, str) or hd_ent.get("scope") != "physical_locus":
+                continue
+            self.assertIn(loc_k, hm["hml2"], f"Missing physical HML-2 locus in hap_members: {loc_k}")
+            hd_st = Counter()
+            for rw in hd_ent.get("rows", []):
+                hd_st[rw[1]] += rw[-1]
+            hm_st = Counter()
+            for st_c, _, _, idxs in hm["hml2"][loc_k]["r"]:
+                hm_st[st_c] += len(idxs)
+            self.assertEqual(hd_st, hm_st, f"State mismatch on {loc_k}: {dict(hd_st)} vs {dict(hm_st)}")
+        yq_st = {st_c: len(idxs) for st_c, _, _, idxs in hm["hml2"]["HML-2_Yq11.23b"]["r"]}
+        self.assertEqual(yq_st, {"S": 88, "A": 20, "M": 6})
         self.assertEqual(len(hm["poly"]), 2098)
         self.assertEqual(len(hm["tandem"]), 228)
+        self.assertGreaterEqual(len(hm["pres"]), 9300)
+        self.assertGreaterEqual(len(hm["orfs"]), 13500)
+        self.assertGreaterEqual(len(hm["hp2"]), 1000)
+        # HERVH_17p12 exact presence, hp2 SV alleles, and Pol ORF membership
+        self.assertIn("HERVH_17p12", hm["pres"])
+        h17_abs = [hm["haps"][i].split("|")[0] for i in hm["pres"]["HERVH_17p12"][1]]
+        self.assertEqual(sorted(h17_abs), ["HG00597#2", "HG04160#1"])
+        self.assertEqual(len(hm["hp2"]["HERVH_17p12"]["sl"]), 2)
+        self.assertEqual(len(hm["hp2"]["HERVH_17p12"]["in"]), 185)
+        self.assertEqual([len(a) for a in hm["hp2"]["HERVH_17p12"]["sv"]], [179, 5, 2])
+        self.assertIn("HERVH_17p12|pol", hm["orfs"])
+        # Lazy-loaded HGSVC3 MEI haplotype index (all 14,790 Alus/SVAs/L1s)
+        mm = load_json("hap_members_mei.json.gz")
+        self.assertEqual(len(mm["mei"]), 14790)
+        self.assertEqual(len(mm["haps"]), 130)
+        # Verify POP_FULL_NAME (all 26 1kGP/HPRC codes), rich splice SVG tooltip, and 3'-bias note
+        self.assertIn("window.POP_FULL_NAME = POP_FULL_NAME;", app_txt)
+        for pop_code in ("YRI", "LWK", "GWD", "MSL", "ESN", "ACB", "ASW", "MXL", "PUR", "CLM", "PEL", "CHB", "JPT", "CHS", "CDX", "KHV", "CEU", "TSI", "FIN", "GBR", "IBS", "GIH", "PJL", "BEB", "STU", "ITU"):
+            self.assertIn(f"  {pop_code}: '", app_txt, f"Missing POP_FULL_NAME for {pop_code}")
+        self.assertIn("buildSpliceHoverHtml", app_txt)
+        self.assertIn("data-tip-html-key", app_txt)
+        self.assertIn("Poly(A)-selected RNA-seq carries 3&prime; transcript bias", app_txt)
+        self.assertIn("Identical LTRs (upper bound &le;", app_txt)
 
         # 7. All-TE expression, host-vs-self exonization & context-switching dataset (provirus_expr_mech.json.gz)
         pm = load_json("provirus_expr_mech.json.gz")

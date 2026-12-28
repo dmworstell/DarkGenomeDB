@@ -463,6 +463,15 @@ table.hide-col-reg th.col-reg, table.hide-col-reg td.col-reg { display: none; }
   transition: opacity 0.08s ease;
 }
 .pan-tip.open { opacity: 1; visibility: visible; }
+.pan-tip.is-rich {
+  max-width: 415px; width: 405px; padding: 9px 11px;
+  background: #ffffff; color: #0f172a; border: 1px solid #94a3b8;
+  box-shadow: 0 12px 30px rgba(15, 23, 42, 0.24);
+}
+.pan-tip.is-rich .pt-title { color: #0f172a; font-size: 12px; margin-bottom: 4px; }
+.pan-tip.is-rich .pt-line { color: #334155; font-size: 11px; margin-top: 4px; }
+.junc-hover-cell { cursor: help; }
+.junc-hover-lbl { border-bottom: 1px dotted #64748b; }
 .pan-tip .pt-title {
   font-size: 12px;
   font-weight: 700;
