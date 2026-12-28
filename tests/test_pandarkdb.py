@@ -1455,12 +1455,40 @@ console.log(JSON.stringify({ k1p: run(p.k1p), k11: run(p.k11) }));
         self.assertIn("function renderEvolutionaryAgeSection(", app_txt)
         self.assertIn("function renderHaplotypeSunburstSection(", app_txt)
         self.assertIn("function renderOnt932Section(", app_txt)
+        self.assertIn("function renderProvirusExprMechSection(", app_txt)
+        self.assertIn("function openHapPick(", app_txt)
         self.assertIn("function tcgaAbbr(", expr_txt)
         tcga_codes = {"ACC","BLCA","BRCA","CESC","CHOL","COAD","DLBC","ESCA","GBM","HNSC","KICH","KIRC","KIRP","LAML","LGG","LIHC","LUAD","LUSC","MESO","OV","PAAD","PCPG","PRAD","READ","SARC","SKCM","STAD","TGCT","THCA","THYM","UCEC","UCS","UVM"}
         for code in tcga_codes:
             self.assertIn(f"  {code}: '", app_txt, f"Missing TCGA_FULL_NAME for {code}")
         self.assertNotIn("≥1", expr_txt)
         self.assertNotIn("&ge;1 TPM", expr_txt)
+
+        # 6. Per-haplotype sample membership index (hap_members.json.gz)
+        hm = load_json("hap_members.json.gz")
+        self.assertGreater(len(hm["haps"]), 700)
+        self.assertIn("HML-2_1q22", hm["hml2"])
+        q22_rows = hm["hml2"]["HML-2_1q22"]["r"]
+        q22_sltr = [hm["haps"][i] for st, _, _, idxs in q22_rows if st == "S" for i in idxs]
+        self.assertEqual(len(q22_sltr), 3)
+        self.assertEqual(sum(len(idxs) for _, _, _, idxs in q22_rows), 584)
+        self.assertEqual(len(hm["poly"]), 2098)
+        self.assertEqual(len(hm["tandem"]), 228)
+
+        # 7. Proviral expression & transcription mechanism dataset (provirus_expr_mech.json.gz)
+        pm = load_json("provirus_expr_mech.json.gz")
+        self.assertGreaterEqual(len(pm["loci"]), 2700)
+        self.assertGreaterEqual(pm["_meta"]["n_hml2"], 80)
+        self.assertGreaterEqual(pm["_meta"]["n_burn2022"], 35)
+        self.assertGreaterEqual(pm["_meta"]["n_lit_curated"], 25)
+        # Spot-check landmark HML-2 and non-HML-2 proviruses
+        self.assertEqual(pm["loci"]["GEVE_HML-2_chr1_155627590"]["cls"], "CHIMERIC_UPSTREAM")
+        self.assertEqual(pm["loci"]["GEVE_HML-2_chr22_23543191"]["cls"], "CHIMERIC_UPSTREAM")
+        self.assertEqual(pm["loci"]["GEVE_HML-2_chr7_4591854"]["cls"], "5LTR_DRIVEN")
+        self.assertEqual(pm["loci"]["CURATED_ERVW-1"]["cls"], "5LTR_DRIVEN")
+        self.assertEqual(pm["loci"]["CURATED_ERV3-1"]["cls"], "MIXED_LTR_HOST")
+        self.assertIn("lit", pm["loci"]["CURATED_ERVW-1"])
+        self.assertIn("burn", pm["loci"]["GEVE_HML-2_chr3_101696709"])
 
 
 if __name__ == "__main__":

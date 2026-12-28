@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>PanDarkDB — Human Dark-Genome Pangenome Atlas</title>
   <link rel="icon" type="image/svg+xml" href="img/favicon.svg" />
-  <link rel="stylesheet" href="css/style.css?r=3e7d3426" />
+  <link rel="stylesheet" href="css/style.css?r=5f7ea4b9" />
 </head>
 <body>
 <svg xmlns="http://www.w3.org/2000/svg" style="display:none" aria-hidden="true">
@@ -689,13 +689,34 @@ curl "http://127.0.0.1:8010/api/ncorfs?q=ERVV-2"</div>
     <div class="sheet-body" id="sheet-body"></div>
   </aside>
 
+  <div id="hap-modal-backdrop" class="hap-modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="hap-modal-title" aria-hidden="true" onclick="if(event.target===this)closeHapModal()">
+    <div class="hap-modal">
+      <div class="hap-modal-head">
+        <div>
+          <h4 id="hap-modal-title">Haplotypes</h4>
+          <div id="hap-modal-sub" class="note-line" style="margin-top:2px;"></div>
+        </div>
+        <button type="button" class="act-link" onclick="closeHapModal()" aria-label="Close haplotype list" style="font-size:15px;padding:2px 6px;">&times;</button>
+      </div>
+      <div class="hap-modal-tools">
+        <div id="hap-modal-pops" class="pill-group"></div>
+        <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+          <input type="text" id="hap-modal-q" placeholder="Filter sample, pop..." oninput="renderHapModalTable()" aria-label="Filter haplotypes" />
+          <button type="button" class="btn btn-sm" id="hap-modal-copy" onclick="copyHapModalIds()">Copy IDs</button>
+          <button type="button" class="btn btn-sm" onclick="downloadHapModalTsv()">Download TSV</button>
+        </div>
+      </div>
+      <div class="hap-modal-body" id="hap-modal-body"></div>
+    </div>
+  </div>
+
   <footer class="site-footer">
     <span>PanDarkDB &middot; <span id="pan-footer-rel">2026-12-27</span> &middot; <a href="data/manifest.json" target="_blank" rel="noopener">manifest.json</a> &middot; Coffin Lab, Tufts University &middot; MIT / CC-BY 4.0</span>
     <span><a href="https://github.com/dmworstell/PanDarkDB" target="_blank" rel="noopener">GitHub</a> &middot; <a href="https://dmworstell.github.io/DarkEpi/" target="_blank" rel="noopener">DarkEpi</a></span>
   </footer>
 
   <div id="pan-tip" class="pan-tip" role="tooltip" aria-hidden="true"></div>
-  <script src="js/app.js?r=3e7d3426"></script>
-  <script src="js/expr.js?r=3e7d3426"></script>
+  <script src="js/app.js?r=5f7ea4b9"></script>
+  <script src="js/expr.js?r=5f7ea4b9"></script>
 </body>
 </html>

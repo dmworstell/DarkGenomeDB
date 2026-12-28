@@ -1,8 +1,8 @@
 {
   "resource": "PanDarkDB",
   "build_date": "2026-12-27",
-  "release_id": "2026-12-27-3e7d3426",
-  "release_short_id": "3e7d3426",
+  "release_id": "2026-12-27-5f7ea4b9",
+  "release_short_id": "5f7ea4b9",
   "status": "Pre-alpha research build",
   "license": {
     "code": "MIT",
@@ -1546,20 +1546,20 @@
   },
   "assets": {
     "index.html": {
-      "bytes": 72901,
-      "sha256": "7a436a3a8129dba75acba7d69aa7e6693c513ceb49b16bf2f3fce23157ababc2"
+      "bytes": 74150,
+      "sha256": "d5bda8424af4d3316ba3d9428cba855855b570c7c5c5864dee41094c58a1fa8d"
     },
     "css/style.css": {
-      "bytes": 51238,
-      "sha256": "10f7746556a62de9d1e1aecc413dde76f2aff303546cb2086c7eadcc199f58f2"
+      "bytes": 54798,
+      "sha256": "e7f101029055150d277ecfee495b3442c1f0c0a35d584349e20a87bf5dff90c2"
     },
     "js/app.js": {
-      "bytes": 772792,
-      "sha256": "608b58570e236a5e1b35d27b0dae41fa27198891376d70ec147558edaf8c9ff1"
+      "bytes": 796850,
+      "sha256": "7ae8f50c04e08ff19020ec910f243dc9b236ea856d74a847ebf4cdf0b82773d3"
     },
     "js/expr.js": {
-      "bytes": 253455,
-      "sha256": "cacc21cd31f465b42a7a1233f12cc3c4f029c75ffd60fc32cf5f47f95d18ba56"
+      "bytes": 253217,
+      "sha256": "616579cb9db417cd3c41567f4dcbd8dca4e3f33228e0fdeb877f8b2bf525d054"
     }
   },
   "files": {
@@ -1618,6 +1618,13 @@
       "source_and_release": "HPRC Rel. 2-3 haplotype matrices for conditional stratification",
       "bytes": 93223,
       "sha256": "dd3a20620652ecce220a792cf9ae194b9c7859f1f7fd10c1cdfff2a0add3b068"
+    },
+    "hap_members.json.gz": {
+      "record_unit": "exact per-haplotype sample membership index",
+      "count": 878,
+      "source_and_release": "Per-haplotype carrier/state sample lists across HML-2 (584-hap Table S5 + 754-hap rebuild), 2,098 polymorphic non-HML-2 HERV/LINE-1 loci, and 228 tandem HERV arrays",
+      "bytes": 339034,
+      "sha256": "0ebb067e68ac839b6faf836edb54ac97853c696cf68ab1e5b7d7c30d89a4fce5"
     },
     "hml2_322.json": {
       "record_unit": "HML-2 catalog record",
@@ -1717,6 +1724,13 @@
       "bytes": 197009,
       "sha256": "5de44c1dfa56fda608832c975e264dd90777cee53e99206c677d1ebbf588fc9f"
     },
+    "provirus_expr_mech.json.gz": {
+      "record_unit": "GRCh38 HERV provirus expression & transcription mechanism profile",
+      "count": 2767,
+      "source_and_release": "Empirical 28,858-sample recount3 splice junctions, 24-cohort 6-window RNA-seq profiles, GENCODE v50 host/exon roles, RepeatMasker 4.2.4 5'/3' LTR structure, Burn et al. 2022 Table S1, and curated literature mechanisms",
+      "bytes": 285393,
+      "sha256": "d040ac6cead75190542d4e647ab36d5c2432402283be2aa91bc71aecb651c649"
+    },
     "pseudogenes_te.json.gz": {
       "record_unit": "pseudogene",
       "count": 14466,
@@ -1778,7 +1792,7 @@
       "count": 1,
       "source_and_release": "PanDarkDB build 2026-12-27 (generated from live docs/data/)",
       "bytes": 11950,
-      "sha256": "d3e317e6a220b588aea1ed20b5cce06eda1ba56863855e4ce9e02cc5de453478"
+      "sha256": "881e45a2a5a042d254399d81b71f6ae6cc7a315da03b19de387f939c9cf471e4"
     },
     "tandem_754hap_allele_catalog.tsv.gz": {
       "record_unit": "754-haplotype tandem HERV structural allele",

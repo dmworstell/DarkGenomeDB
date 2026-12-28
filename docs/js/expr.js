@@ -6,7 +6,7 @@
 (function () {
   'use strict';
 
-  const EXPR_REL_STAMP = '?r=3e7d3426';
+  const EXPR_REL_STAMP = '?r=5f7ea4b9';
   const EXPR_PAGE_SIZE = typeof PAGE_SIZE === 'number' ? PAGE_SIZE : 50;
   const GROUP_BIN_LRU_MAX = 24;
 
@@ -949,7 +949,7 @@
         ${norm.total ? `<div><h5>TCGA Matched Normals (${norm.shown.length}/${norm.total})</h5>${renderBarList(norm.shown, globalMax, { log: isLog })}</div>` : ''}
         ${gtex.total ? `<div><h5>GTEx v8 Tissues (${gtex.shown.length}/${gtex.total})</h5>${renderBarList(gtex.shown, globalMax, { log: isLog })}</div>` : ''}
       </div>
-      <p class="note-line" style="font-size:11px;margin-top:5px;">STAR coverage TPM (not EM). <code class="tcga-abbr" data-tip="LAML — Acute Myeloid Leukemia">LAML</code> excluded from default tiers; <code class="tcga-abbr" data-tip="ESCA — Esophageal Carcinoma">ESCA</code>/<code class="tcga-abbr" data-tip="OV — Ovarian Serous Cystadenocarcinoma">OV</code>/<code class="tcga-abbr" data-tip="STAD — Stomach Adenocarcinoma">STAD</code> use 75-bp reads (vs. ~48&ndash;50 bp in most other TCGA cohorts).</p>`;
+      <p class="note-line" style="font-size:11px;margin-top:5px;">STAR coverage TPM (not EM). ${tcgaAbbr('LAML')} excluded from default tiers; ${tcgaAbbr('ESCA')}/${tcgaAbbr('OV')}/${tcgaAbbr('STAD')} use 75-bp reads (vs. ~48&ndash;50 bp in most other TCGA cohorts).</p>`;
   }
 
   function renderCatSchematicForExpr(catRec) {
@@ -2030,7 +2030,7 @@
       const msEl = document.getElementById('ex-dr-maxsom');
       if (msEl && missing === 0) {
         const sn = findTopSomaticAndNormal(gm, vec.med);
-        msEl.innerHTML = `${fmtTpm(maxSom)} TPM${sn.somName ? ` (${esc(sn.somName)})` : ''} &middot; Max TCGA normal: ${fmtTpm(maxNorm)} TPM${sn.normName ? ` (${esc(sn.normName)})` : ''}`;
+        msEl.innerHTML = `${fmtTpm(maxSom)} TPM${sn.somName ? ` (${esc(sn.somName)})` : ''} &middot; Max TCGA normal: ${fmtTpm(maxNorm)} TPM${sn.normName ? ` (${tcgaAbbr(sn.normName)})` : ''}`;
       }
     };
 
