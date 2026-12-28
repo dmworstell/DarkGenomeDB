@@ -6,7 +6,7 @@
 (function () {
   'use strict';
 
-  const EXPR_REL_STAMP = '?r=c84d9848';
+  const EXPR_REL_STAMP = '?r=3e7d3426';
   const EXPR_PAGE_SIZE = typeof PAGE_SIZE === 'number' ? PAGE_SIZE : 50;
   const GROUP_BIN_LRU_MAX = 24;
 
@@ -129,6 +129,14 @@
   function formatTierLabel(t) {
     return TIER_LABELS[t] || String(t || '').replace(/_/g, ' ').toLowerCase().replace(/^./, c => c.toUpperCase());
   }
+  function tcgaAbbr(s) {
+    if (!s) return '';
+    return (typeof window.annotateTcgaAcronymsHtml === 'function') ? window.annotateTcgaAcronymsHtml(s) : esc(s);
+  }
+  function tcgaFullName(code) {
+    return (code && typeof window.TCGA_FULL_NAME === 'object' && window.TCGA_FULL_NAME[code]) ? window.TCGA_FULL_NAME[code] : '';
+  }
+
   function findTopSomaticAndNormal(gm, medArr) {
     if (!gm || !medArr) return { somName: '', normName: '' };
     let bestSom = -1, somName = '', bestNorm = -1, normName = '';
@@ -506,10 +514,14 @@
       const pv = isLog ? Math.log2(v + 1) : v;
       const w = v > 0 ? Math.max(1.2, (pv / scaleMax) * 100) : 0;
       const col = it.color || 'var(--bar-fill)';
-      const tag = it.badge ? ` <span class="ex-mini-badge"${it.badgeTip ? ` title="${esc(it.badgeTip)}"` : ''}>${esc(it.badge)}</span>` : '';
+      const tag = it.badge ? ` <span class="ex-mini-badge"${it.badgeTip ? ` data-tip="${esc(it.badgeTip)}" title="${esc(it.badgeTip)}"` : ''}>${esc(it.badge)}</span>` : '';
       const right = it.right != null ? it.right : `${fmtTpm(v)} TPM`;
-      return `<div class="bar-row ex-bar-row${it.highlight ? ' is-hi' : ''}" title="${esc(it.tip || `${it.label}: ${fmtTpm(v)} TPM`)}">
-        <span class="ex-bar-lbl">${esc(it.label)}${tag}</span>
+      const rowTip = it.tip || `${it.label}: ${fmtTpm(v)} TPM`;
+      const lblHtml = (typeof window.annotateTcgaAcronymsHtml === 'function')
+        ? window.annotateTcgaAcronymsHtml(it.label)
+        : esc(it.label);
+      return `<div class="bar-row ex-bar-row${it.highlight ? ' is-hi' : ''}" data-tip="${esc(rowTip)}" title="${esc(rowTip.replace(/\|\|/g, ' · '))}">
+        <span class="ex-bar-lbl">${lblHtml}${tag}</span>
         <div class="bar-track"><div class="bar-fill" style="width:${w.toFixed(1)}%;background:${col};"></div></div>
         <span class="ex-bar-val mono">${esc(right)}</span>
       </div>`;
@@ -898,11 +910,15 @@
         const qcTxt = is75
           ? '75 bp RNA-seq reads (vs. ~48-50 bp in most TCGA cohorts)'
           : (isLaml ? '2.83x non-exonic retro/gene ratio; excl. default tiers' : (g.qc_flag || ''));
+        const tcgaFull = (g.project && typeof window.TCGA_FULL_NAME === 'object') ? window.TCGA_FULL_NAME[g.project] : '';
+        const fullHead = tcgaFull
+          ? `${g.project} — ${tcgaFull}${g.source === 'tcga_normal' ? ' (matched normal)' : ' (TCGA tumor)'}`
+          : g.code;
         return {
           id: g.id, label, val: v == null ? 0 : Number(v), badge, badgeTip, col, color: col,
           highlight: false,
           right: rightParts.join(' · '),
-          tip: `${g.code} (n=${g.n_ok}): median ${fmtTpm(v)} TPM${p != null ? `, ${Number(p).toFixed(1)}% >1 TPM` : ''}${p90 != null ? `, p90 ${fmtTpm(p90)} TPM` : ''}${qcTxt ? ` · ${qcTxt}` : ''}`,
+          tip: `${fullHead} (n=${g.n_ok})||Median ${fmtTpm(v)} TPM${p != null ? ` · ${Number(p).toFixed(1)}% >1 TPM` : ''}${p90 != null ? ` · p90 ${fmtTpm(p90)} TPM` : ''}${qcTxt ? `||${qcTxt}` : ''}`,
         };
       });
       arr = arr.filter(x => medArr[x.id] != null && !Number.isNaN(medArr[x.id]));
@@ -933,7 +949,7 @@
         ${norm.total ? `<div><h5>TCGA Matched Normals (${norm.shown.length}/${norm.total})</h5>${renderBarList(norm.shown, globalMax, { log: isLog })}</div>` : ''}
         ${gtex.total ? `<div><h5>GTEx v8 Tissues (${gtex.shown.length}/${gtex.total})</h5>${renderBarList(gtex.shown, globalMax, { log: isLog })}</div>` : ''}
       </div>
-      <p class="note-line" style="font-size:11px;margin-top:5px;">STAR coverage TPM (not EM). <code>LAML</code> excluded from default tiers; <code>ESCA</code>/<code>OV</code>/<code>STAD</code> use 75-bp reads (vs. ~48&ndash;50 bp in most other TCGA cohorts).</p>`;
+      <p class="note-line" style="font-size:11px;margin-top:5px;">STAR coverage TPM (not EM). <code class="tcga-abbr" data-tip="LAML — Acute Myeloid Leukemia">LAML</code> excluded from default tiers; <code class="tcga-abbr" data-tip="ESCA — Esophageal Carcinoma">ESCA</code>/<code class="tcga-abbr" data-tip="OV — Ovarian Serous Cystadenocarcinoma">OV</code>/<code class="tcga-abbr" data-tip="STAD — Stomach Adenocarcinoma">STAD</code> use 75-bp reads (vs. ~48&ndash;50 bp in most other TCGA cohorts).</p>`;
   }
 
   function renderCatSchematicForExpr(catRec) {
@@ -1840,8 +1856,8 @@
         <dt>GRCh38 coords</dt><dd class="mono">${esc(loc.chrom)}:${loc.start.toLocaleString()}–${loc.end.toLocaleString()} (${esc(loc.strand)}) &middot; ${fmtBp(loc.bp)}</dd>
         <dt>Subfamily / struct</dt><dd>${esc(loc.sub)} &middot; ${esc(formatStructLabel(loc.struct, 'LTR/ERVK', 'HML-2'))} ${loc.exonic ? '<span class="ex-tag ex-tag-info">GENCODE v50 exon</span>' : ''}</dd>
         <dt>Heuristic tier</dt><dd>${tierTagHtml(entry.tier)}</dd>
-        <dt>Top TCGA tumor</dt><dd>${topG ? `<strong>${esc(topG.project)}</strong>: ${fmtTpm(entry.maxTum)} TPM (${Number(entry.topPct1).toFixed(1)}% &gt;1 TPM; excl. LAML)` : '—'}</dd>
-        <dt>Max GTEx somatic</dt><dd>${(() => { const sn = findTopSomaticAndNormal(gm, loc.med); return `${fmtTpm(entry.maxSom)} TPM${sn.somName ? ` (${esc(sn.somName)})` : ''} &middot; Max TCGA normal: ${fmtTpm(entry.maxNorm)} TPM${sn.normName ? ` (${esc(sn.normName)})` : ''}`; })()}</dd>
+        <dt>Top TCGA tumor</dt><dd>${topG ? `<strong>${tcgaAbbr(topG.project)}</strong>: ${fmtTpm(entry.maxTum)} TPM (${Number(entry.topPct1).toFixed(1)}% &gt;1 TPM; excl. ${tcgaAbbr('LAML')})` : '—'}</dd>
+        <dt>Max GTEx somatic</dt><dd>${(() => { const sn = findTopSomaticAndNormal(gm, loc.med); return `${fmtTpm(entry.maxSom)} TPM${sn.somName ? ` (${esc(sn.somName)})` : ''} &middot; Max TCGA normal: ${fmtTpm(entry.maxNorm)} TPM${sn.normName ? ` (${tcgaAbbr(sn.normName)})` : ''}`; })()}</dd>
         <dt>Testis / Pituitary</dt><dd>${fmtTpm(entry.testis)} / ${fmtTpm(entry.pit)} TPM</dd>
       </dl>
       <div class="link-bar" style="margin-top:8px;">
@@ -1977,7 +1993,7 @@
           return out.join(' &middot; ');
         })()}</dd>
         <dt>Tier</dt><dd>${tierTagHtml(tier)}${flagLabels.length ? ' ' + flagLabels.map(fl => `<span class="ex-tag ex-tag-info">${esc(fl)}</span>`).join(' ') : ''}</dd>
-        <dt>Top TCGA tumor</dt><dd>${topTumG ? `<strong>${esc(topTumG.project)}</strong>: ${fmtTpm(maxTum)} TPM (${topPct1.toFixed(1)}% &gt;1 TPM; excl. LAML)` : '—'}</dd>
+        <dt>Top TCGA tumor</dt><dd>${topTumG ? `<strong>${tcgaAbbr(topTumG.project)}</strong>: ${fmtTpm(maxTum)} TPM (${topPct1.toFixed(1)}% &gt;1 TPM; excl. ${tcgaAbbr('LAML')})` : '—'}</dd>
         <dt>Max GTEx somatic</dt><dd id="ex-dr-maxsom">${fmtTpm(maxSom)} TPM &middot; Max TCGA normal: ${fmtTpm(maxNorm)} TPM</dd>
         <dt>Testis / Pituitary</dt><dd>${fmtTpm(testis)} / ${fmtTpm(pit)} TPM</dd>
       </dl>
@@ -2283,7 +2299,7 @@
         host.innerHTML = `<dl class="kv">
           <dt>Matched feature</dt><dd class="mono">${esc(best[2])} (${esc(v.subfamily[best[11]] || '')})</dd>
           <dt>Tier</dt><dd>${tierTagHtml(v.tier[best[16]])}</dd>
-          <dt>Top TCGA tumor</dt><dd>${topG ? `<strong>${esc(topG.project)}</strong>: ${fmtTpm(decodeU16Tpm(best[18]))} TPM (${(best[19] / 2).toFixed(1)}% &gt;1)` : '—'}</dd>
+          <dt>Top TCGA tumor</dt><dd>${topG ? `<strong>${tcgaAbbr(topG.project)}</strong>: ${fmtTpm(decodeU16Tpm(best[18]))} TPM (${(best[19] / 2).toFixed(1)}% &gt;1)` : '—'}</dd>
           <dt>Max somatic / norm</dt><dd>${fmtTpm(decodeU16Tpm(best[20]))} / ${fmtTpm(decodeU16Tpm(best[21]))} TPM</dd>
           <dt>Testis / Pituitary</dt><dd>${fmtTpm(decodeU16Tpm(best[22]))} / ${fmtTpm(decodeU16Tpm(best[23]))} TPM</dd>
         </dl>
@@ -2674,13 +2690,13 @@
 
     const grpOpts = [
       '<option value="">All groups (summary columns)</option>',
-      `<optgroup label="TCGA Tumor (${nTum})">${gm.groups.filter(g => g.source === 'tcga_tumor').map(g => `<option value="${g.id}">${esc(g.project)} — Tumor (n=${g.n_ok})${g.exclude_from_default_cs_tier ? ' [QC 2.83×]' : ''}</option>`).join('')}</optgroup>`,
-      `<optgroup label="TCGA Matched Normal (${nNorm})">${gm.groups.filter(g => g.source === 'tcga_normal').map(g => `<option value="${g.id}">${esc(g.project)} — Normal (n=${g.n_ok})</option>`).join('')}</optgroup>`,
+      `<optgroup label="TCGA Tumor (${nTum})">${gm.groups.filter(g => g.source === 'tcga_tumor').map(g => `<option value="${g.id}">${esc(g.project)}${tcgaFullName(g.project) ? ' — ' + esc(tcgaFullName(g.project)) : ''} (n=${g.n_ok})${g.exclude_from_default_cs_tier ? ' [QC 2.83×]' : ''}</option>`).join('')}</optgroup>`,
+      `<optgroup label="TCGA Matched Normal (${nNorm})">${gm.groups.filter(g => g.source === 'tcga_normal').map(g => `<option value="${g.id}">${esc(g.project)}${tcgaFullName(g.project) ? ' — ' + esc(tcgaFullName(g.project)) : ''} Normal (n=${g.n_ok})</option>`).join('')}</optgroup>`,
       `<optgroup label="GTEx v8 (${nGtex})">${gm.groups.filter(g => g.source === 'gtex').map(g => `<option value="${g.id}">${esc(g.label)} (n=${g.n_ok})</option>`).join('')}</optgroup>`,
     ].join('');
 
     const tumOpts = '<option value="">Any TCGA cancer</option>' +
-      gm.groups.filter(g => g.source === 'tcga_tumor').map(g => `<option value="${g.id}">${esc(g.project)}${g.exclude_from_default_cs_tier ? ' (excl. tier)' : ''}</option>`).join('');
+      gm.groups.filter(g => g.source === 'tcga_tumor').map(g => `<option value="${g.id}">${esc(g.project)}${tcgaFullName(g.project) ? ' — ' + esc(tcgaFullName(g.project)) : ''}${g.exclude_from_default_cs_tier ? ' (excl. tier)' : ''}</option>`).join('');
 
     const cladeOpts = '<option value="">All LTR / HERV clades</option>' +
       '<option value="__TRUE_HERV__">True HERVs only (ERV1 / ERVK / ERVL)</option>' +
@@ -2701,7 +2717,7 @@
       Object.keys(OVERLAP_META).map(k => `<option value="${esc(k)}">${esc(OVERLAP_META[k].label)}</option>`).join('');
 
     const tumCodeOpts = '<option value="">Any top cancer</option>' +
-      gm.groups.filter(g => g.source === 'tcga_tumor').map(g => `<option value="${esc(g.project)}">${esc(g.project)}</option>`).join('');
+      gm.groups.filter(g => g.source === 'tcga_tumor').map(g => `<option value="${esc(g.project)}">${esc(g.project)}${tcgaFullName(g.project) ? ' — ' + esc(tcgaFullName(g.project)) : ''}</option>`).join('');
 
     root.innerHTML = `<div class="page-full">
       <h1>Expression, exonization &amp; cancer splicing</h1>
@@ -2716,7 +2732,7 @@
             <summary>Methods &amp; QC &#9662;</summary>
             <div class="inline-menu-pop right" style="width:360px;padding:10px 12px;font-size:11.8px;line-height:1.48;color:var(--ink);white-space:normal;">
               <p style="margin:0 0 6px;"><strong>recount3:</strong> STAR coverage depth normalized to TPM over GENCODE v50 primary genes + non-exonic stitched HERV/LTRs (coverage TPM, not EM). DNA repeats excluded.</p>
-              <p style="margin:0 0 6px;"><strong>Cohort QC:</strong> <code>LAML</code> (no bone-marrow normal in GTEx v8; 2.83&times; non-exonic retro/gene ratio) is excluded from default cancer-specificity tiers but selectable directly. <code>ESCA</code>/<code>OV</code>/<code>STAD</code> use 75-bp reads (vs. ~48&ndash;50 bp in most other TCGA cohorts).</p>
+              <p style="margin:0 0 6px;"><strong>Cohort QC:</strong> ${tcgaAbbr('LAML')} (no bone-marrow normal in GTEx v8; 2.83&times; non-exonic retro/gene ratio) is excluded from default cancer-specificity tiers but selectable directly. ${tcgaAbbr('ESCA')}/${tcgaAbbr('OV')}/${tcgaAbbr('STAD')} use 75-bp reads (vs. ~48&ndash;50 bp in most other TCGA cohorts).</p>
               <p style="margin:0 0 6px;"><strong>Kidney medulla vs. cortex dual-EM (n=12):</strong> 12 public kidney RNA-seq runs (PRJNA638927, PRJNA878298; STAR 2.7.11b + <code>telescope_fast</code>): <button type="button" class="act-link" id="btn-open-kidney-sub">Open table &rarr;</button></p>
               <p style="margin:0;color:var(--muted);">Raw dbGaP GTEx/TCGA BAMs (for repeat-aware EM on non-reference insertions) are not included under Pax Tier 1 HPC policy.</p>
             </div>
@@ -3150,7 +3166,7 @@
     STATE.feat.sort = sortVal;
 
     const grpObj = gid != null ? gm.groups[gid] : null;
-    const grpColTh = grpObj ? `<th class="num">${esc(grpObj.source === 'gtex' ? trimText(grpObj.label, 20) : `${grpObj.project} ${grpObj.source === 'tcga_tumor' ? 'Tum' : 'Norm'}`)}</th>` : '';
+    const grpColTh = grpObj ? `<th class="num">${grpObj.source === 'gtex' ? esc(trimText(grpObj.label, 20)) : `${tcgaAbbr(grpObj.project)} ${grpObj.source === 'tcga_tumor' ? 'Tum' : 'Norm'}`}</th>` : '';
     document.getElementById('ef-thead').innerHTML = `<tr>
       <th>Feature / Subfamily</th><th>GRCh38</th><th>Tier / Flags</th>${grpColTh}
       <th>Top TCGA Tumor</th><th class="num">Max Somatic</th><th class="num">Testis</th>
@@ -3271,7 +3287,7 @@
           <td class="mono">${esc(e.chrom)}:${e.start.toLocaleString()}–${e.end.toLocaleString()}<span class="sub">${esc(e.strand)} &middot; ${e.bp.toLocaleString()} bp</span></td>
           <td>${tierTagHtml(e.tier)}${e.exonic ? ' <span class="ex-tag ex-tag-info">exon</span>' : ''}</td>
           ${gCell}
-          <td class="mono">${tg ? `<strong>${esc(tg.project)}</strong> ${fmtTpm(e.maxTum)}<span class="sub">${Number(e.topPct1).toFixed(0)}%&gt;1</span>` : '—'}</td>
+          <td class="mono">${tg ? `<strong>${tcgaAbbr(tg.project)}</strong> ${fmtTpm(e.maxTum)}<span class="sub">${Number(e.topPct1).toFixed(0)}%&gt;1</span>` : '—'}</td>
           <td class="mono num">${fmtTpm(e.maxSom)}<span class="sub">norm ${fmtTpm(e.maxNorm)}</span></td>
           <td class="mono num">${fmtTpm(e.testis)}</td>
         </tr>`;
@@ -3297,7 +3313,7 @@
           <td class="mono">${esc(v.chrom[r[3]])}:${r[4].toLocaleString()}–${r[5].toLocaleString()}<span class="sub">${r[6] ? '+' : '-'} &middot; ${r[7].toLocaleString()} bp</span></td>
           <td>${tierTagHtml(v.tier[r[16]])}${miniFlags ? '<div style="margin-top:2px;">' + miniFlags + '</div>' : ''}</td>
           ${gCell}
-          <td class="mono">${tg ? `<strong>${esc(tg.project)}</strong> ${fmtTpm(decodeU16Tpm(r[18]))}<span class="sub">${(r[19] / 2).toFixed(0)}%&gt;1</span>` : '—'}</td>
+          <td class="mono">${tg ? `<strong>${tcgaAbbr(tg.project)}</strong> ${fmtTpm(decodeU16Tpm(r[18]))}<span class="sub">${(r[19] / 2).toFixed(0)}%&gt;1</span>` : '—'}</td>
           <td class="mono num">${fmtTpm(decodeU16Tpm(r[20]))}<span class="sub">norm ${fmtTpm(decodeU16Tpm(r[21]))}</span></td>
           <td class="mono num">${fmtTpm(decodeU16Tpm(r[22]))}</td>
         </tr>`;
@@ -3571,7 +3587,7 @@
         <td class="mono">${esc(r[0])}:${r[1].toLocaleString()}–${r[2].toLocaleString()}<span class="sub">${esc(r[3])} &middot; ${r[4].toLocaleString()} bp</span></td>
         <td>${esc(formatSpliceEvent(r[7]))}<div style="margin-top:2px;">${tierTagHtml(r[8])}</div></td>
         <td><strong>${esc(teRep)}</strong> <span class="note-line">${esc(teFamLbl)}</span><span class="sub">${esc(r[14] || '—')} &rarr; ${esc(r[15] || '—')}</span></td>
-        <td class="mono"><strong>${esc(r[18])}</strong> ${r[19]} (${Number(r[20]).toFixed(1)}%)<span class="sub">${r[17]} cancer${r[17] === 1 ? '' : 's'}</span></td>
+        <td class="mono"><strong>${tcgaAbbr(r[18])}</strong> ${r[19]} (${Number(r[20]).toFixed(1)}%)<span class="sub">${r[17]} cancer${r[17] === 1 ? '' : 's'}</span></td>
         <td class="mono num"><strong>${r[16].toLocaleString()}</strong></td>
         <td class="mono num">${r[21]} / ${r[22]}<span class="sub">testis ${r[23]}</span></td>
         <td>${r[5] ? '<span class="ex-tag ex-tag-muted">annotated</span>' : '<span class="ex-tag ex-tag-danger">novel</span>'}</td>
@@ -3583,7 +3599,7 @@
         <td class="mono">${esc(r[0])}:${r[1].toLocaleString()}–${r[2].toLocaleString()}<span class="sub">${esc(r[3])} &middot; ${r[4].toLocaleString()} bp</span></td>
         <td>${esc(formatSpliceEvent(r[6]))}<div style="margin-top:2px;">${tierTagHtml(r[7])}</div></td>
         <td>${esc(r[8] || '—')} &rarr; ${esc(r[9] || '—')}</td>
-        <td class="mono"><strong>${esc(r[12])}</strong> ${r[13]} (${Number(r[14]).toFixed(1)}%)<span class="sub">${r[11]} cancers</span></td>
+        <td class="mono"><strong>${tcgaAbbr(r[12])}</strong> ${r[13]} (${Number(r[14]).toFixed(1)}%)<span class="sub">${r[11]} cancers</span></td>
         <td class="mono num"><strong>${r[10].toLocaleString()}</strong></td>
         <td class="mono num">${r[15]} / ${r[16]}</td>
         <td class="mono num">${r[17]}</td>
@@ -3596,7 +3612,7 @@
         <td>${esc(r[10] || '—')} &rarr; ${esc(r[11] || '—')}</td>
         <td>${tierTagHtml(r[16])} <div style="margin-top:2px;">${tierTagHtml(r[17])}</div></td>
         <td class="mono num"><strong>${r[18]}</strong> / ${r[19]}</td>
-        <td class="mono">${esc(r[20])} / ${esc(r[21])}</td>
+        <td class="mono">${tcgaAbbr(r[20])} / ${tcgaAbbr(r[21])}</td>
         <td>${r[5] ? '<span class="ex-tag ex-tag-ok">in-frame</span>' : '<span class="ex-tag ex-tag-muted">shift</span>'}</td>
       </tr>`).join('') : '<tr><td colspan="7" class="note-line" style="padding:18px;">No cassette exons match.</td></tr>';
     }
@@ -3639,7 +3655,10 @@
       else if (c === 'gc49_ann' || c === 'rc3_ann' || c === 'in_frame') val = r[i] ? 'Yes' : 'No';
       else if (c === 'herv_clade' && cols.includes('te_class') && r[cols.indexOf('te_class')] !== 'LTR' && !(r[cols.indexOf('left_rep')] && r[cols.indexOf('right_rep')])) return '';
       else if (c === 'gc49_tx_names') val = val.replace(/[;,]\s*/g, ', ');
-      else if ((c === 'left_gene' || c === 'right_gene' || c === 'in_gene' || c === 'out_gene' || c === 'gc49_tx_ids') && typeof linkifyPanBio === 'function') {
+      else if (c === 'top_cancer' || c === 'in_top_cancer' || c === 'out_top_cancer') {
+        val = tcgaAbbr(val);
+        isHtml = true;
+      } else if ((c === 'left_gene' || c === 'right_gene' || c === 'in_gene' || c === 'out_gene' || c === 'gc49_tx_ids') && typeof linkifyPanBio === 'function') {
         val = linkifyPanBio(val.replace(/[;,]\s*/g, ', '));
         isHtml = true;
       }

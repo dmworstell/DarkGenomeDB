@@ -16,7 +16,7 @@ ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
 DOCS = os.path.join(ROOT, "docs")
 DATA = os.path.join(DOCS, "data")
 SQLITE_PATH = os.path.join(ROOT, "api", "pandarkdb.sqlite")
-BUILD_DATE = "2026-12-18"
+BUILD_DATE = "2026-12-27"
 
 
 def sha256_file(path):
@@ -327,10 +327,16 @@ def main():
     cons_doc = load_json("te_cons_profiles.json.gz") if os.path.isfile(os.path.join(DATA, "te_cons_profiles.json.gz")) else {}
     nhrep_doc = load_json("nonherv_te_repeats.json.gz") if os.path.isfile(os.path.join(DATA, "nonherv_te_repeats.json.gz")) else {}
     kidney_doc = load_json("public_kidney_medulla_herv_tpm.json.gz") if os.path.isfile(os.path.join(DATA, "public_kidney_medulla_herv_tpm.json.gz")) else {}
+    evo_doc = load_json("te_evolution_age.json.gz") if os.path.isfile(os.path.join(DATA, "te_evolution_age.json.gz")) else {}
+    sb_doc = load_json("te_sunburst_nets.json.gz") if os.path.isfile(os.path.join(DATA, "te_sunburst_nets.json.gz")) else {}
     old_summary = load_json("summary.json")
 
     # Deduplication accounting matching docs/js/app.js
     hml2_ids = {x["id"] for x in hml2}
+    for x in hml2:
+        for lid in (x.get("leg") or []):
+            if lid:
+                hml2_ids.add(lid)
     te_overlap_hml2 = sum(1 for x in te_loci if x["id"] in hml2_ids)
     te_unique = len(te_loci) - te_overlap_hml2
 
@@ -575,6 +581,8 @@ def main():
             "expr_rc3_cancer_cassette_exons_retro": expr_receipt.get("n_cancer_cassette_exons_retro", 0),
             "tandem_herv_754hap_loci": len(tandem_doc.get("loci", [])) if isinstance(tandem_doc, dict) else 0,
             "public_kidney_herv_rows": len(kidney_doc.get("herv_rows", [])) if isinstance(kidney_doc, dict) else 0,
+            "te_evolution_age_loci": len(evo_doc.get("loci", {})) if isinstance(evo_doc, dict) else 0,
+            "te_sunburst_loci": len(sb_doc.get("loci", {})) if isinstance(sb_doc, dict) else 0,
         },
         "ncorf_tracks": dict(sorted(ncorf_tracks.items())),
         "sqlite_table_counts": sqlite_counts,
@@ -628,6 +636,8 @@ def main():
         "te_cons_profiles.json.gz": ("consensus-aligned TE structural profile", f"RepeatMasker 4.2.4 / Dfam 4.0 + L1.3 (L19088.1) consensus-scaled retention, deletions, LTR tips, nested TEs, codon-level stops/FS, and conservative flanking TSDs ({cons_doc.get('n_consensuses', 0)} consensuses)", len(cons_doc.get("loci", {})) if isinstance(cons_doc, dict) else 0),
         "nonherv_te_repeats.json.gz": ("non-HERV TE repeat / SVA VNTR locus", f"RepeatMasker 4.2.4 + HPRC Rel. 2 MC wave VCF mechanism-aware repeat scan (SVA VNTRs, LINE-1/Alu/SVA tandem clusters; {nhrep_doc.get('n_poly', 0):,} locus-contained polymorphic)", len(nhrep_doc.get("loci", [])) if isinstance(nhrep_doc, dict) else 0),
         "public_kidney_medulla_herv_tpm.json.gz": ("public kidney medulla vs cortex HERV TPM profile", f"Public normal human kidney RNA-seq (PRJNA638927 + PRJNA878298, n={kidney_doc.get('n_samples_done', 0)}/{kidney_doc.get('n_samples_total', 12)}) quantified with {kidney_doc.get('metric', 'EM TPM')} over unified 602,056-feature catalog (v2 clades)", len(kidney_doc.get("herv_rows", [])) if isinstance(kidney_doc, dict) else 0),
+        "te_evolution_age.json.gz": ("TE evolutionary age, orthology, archaic & 1k-ONT record", "16-species UCSC v2 + 8 T2T-Primate assemblies, 4-genome archaic hominins (Altai/Vindija/Chagyrskaya/Denisova), 5'-3' LTR K2P divergence, Bayesian HML-2 dating v8, and 1k-ONT 932/976 validation", len(evo_doc.get("loci", {})) if isinstance(evo_doc, dict) else 0),
+        "te_sunburst_nets.json.gz": ("TE sequence diversity & superpopulation sunburst network", "HPRC long-read KCON MSAs + HPRC Rel. 2 phased wave VCF haplotype diversity, TMRCA, Tajima's D & radial MST sunburst networks (strictly long-read)", len(sb_doc.get("loci", {})) if isinstance(sb_doc, dict) else 0),
         "fasta_catalog.json": ("proteomics FASTA entry (JSON)", "HPRC non-ref & polymorphic dark-ORF proteomics FASTA", len(fasta_cat)),
         "pandark_hprc_proteomics.fasta": ("proteomics FASTA sequence", "HPRC non-ref & polymorphic dark-ORF proteomics FASTA", count_fasta(os.path.join(DATA, "pandark_hprc_proteomics.fasta"))),
         "cytobands_hg38.json": ("GRCh38 cytoband interval", "UCSC GRCh38 cytoBand", len(cytobands)),

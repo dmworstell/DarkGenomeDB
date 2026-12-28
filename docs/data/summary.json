@@ -1,7 +1,7 @@
 {
-  "build_date": "2026-12-18",
-  "release_id": "2026-12-18-c84d9848",
-  "release_short_id": "c84d9848",
+  "build_date": "2026-12-27",
+  "release_id": "2026-12-27-3e7d3426",
+  "release_short_id": "3e7d3426",
   "status": "Pre-alpha research build",
   "cohorts": {
     "domain_survey_377": {
@@ -61,12 +61,12 @@
     }
   },
   "counts": {
-    "browser_catalog_records": 77031,
-    "browser_catalog_records_excluding_standalone_tandem": 76933,
+    "browser_catalog_records": 77030,
+    "browser_catalog_records_excluding_standalone_tandem": 76932,
     "tandem_herv_classified_arrays": 168,
     "tandem_herv_attached_records": 70,
     "tandem_herv_standalone_records": 98,
-    "hml2_records": 315,
+    "hml2_records": 314,
     "hml2_with_structural_summary": 103,
     "hml2_localized_structural_summaries": 99,
     "hml2_physical_dual_prv_sltr": 21,
@@ -127,7 +127,9 @@
     "expr_rc3_cancer_junctions_retro": 65221,
     "expr_rc3_cancer_cassette_exons_retro": 14669,
     "tandem_herv_754hap_loci": 228,
-    "public_kidney_herv_rows": 35847
+    "public_kidney_herv_rows": 35847,
+    "te_evolution_age_loci": 25286,
+    "te_sunburst_loci": 11204
   },
   "ncorf_tracks": {
     "Aim (a) HPRC Non-Ref ORF": 26,

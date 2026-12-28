@@ -1,8 +1,8 @@
 {
   "resource": "PanDarkDB",
-  "build_date": "2026-12-18",
-  "release_id": "2026-12-18-c84d9848",
-  "release_short_id": "c84d9848",
+  "build_date": "2026-12-27",
+  "release_id": "2026-12-27-3e7d3426",
+  "release_short_id": "3e7d3426",
   "status": "Pre-alpha research build",
   "license": {
     "code": "MIT",
@@ -66,12 +66,12 @@
     }
   },
   "counts": {
-    "browser_catalog_records": 77031,
-    "browser_catalog_records_excluding_standalone_tandem": 76933,
+    "browser_catalog_records": 77030,
+    "browser_catalog_records_excluding_standalone_tandem": 76932,
     "tandem_herv_classified_arrays": 168,
     "tandem_herv_attached_records": 70,
     "tandem_herv_standalone_records": 98,
-    "hml2_records": 315,
+    "hml2_records": 314,
     "hml2_with_structural_summary": 103,
     "hml2_localized_structural_summaries": 99,
     "hml2_physical_dual_prv_sltr": 21,
@@ -132,9 +132,11 @@
     "expr_rc3_cancer_junctions_retro": 65221,
     "expr_rc3_cancer_cassette_exons_retro": 14669,
     "tandem_herv_754hap_loci": 228,
-    "public_kidney_herv_rows": 35847
+    "public_kidney_herv_rows": 35847,
+    "te_evolution_age_loci": 25286,
+    "te_sunburst_loci": 11204
   },
-  "deduplication_note": "Default browser catalog displays 77,031 catalog records (identifier-deduplicated across files, NOT a count of distinct genomic loci or rows in a single SQLite table, because a transcript, an overlapping TE, an ORF, and a regulatory annotation can share a physical interval): 315 HML-2 records (103 with structural summaries: 99 localized + 4 unlocalized buckets) + 9,173 TE loci (9,358 total minus 185 IDs overlapping hml2_322.json) + 14,790 MEIs + 1,918 miRNAs + 28,668 lncRNAs + 14,466 pseudogenes + 7,391 ncORF records (7,380 distinct IDs; 11 appear in two tracks) + 136 other ncRNAs (1,992 total minus 1,856 overlapping lncRNA/pseudogene tables) + 76 epigenome leads + 98 standalone classified tandem/segdup HERV arrays (168 total classified arrays minus 70 attached to overlapping GRCh38 HML-2/HERV records). The optional 13,904 per-ORF TE rows (te_orfs_16013.json.gz) are separate. All 213 records in sololtr_217.json are folded into hml2_322.json (28) and te_loci.json.gz (185).",
+  "deduplication_note": "Default browser catalog displays 77,030 catalog records (identifier-deduplicated across files, NOT a count of distinct genomic loci or rows in a single SQLite table, because a transcript, an overlapping TE, an ORF, and a regulatory annotation can share a physical interval): 314 HML-2 records (103 with structural summaries: 99 localized + 4 unlocalized buckets) + 9,173 TE loci (9,358 total minus 185 IDs overlapping hml2_322.json) + 14,790 MEIs + 1,918 miRNAs + 28,668 lncRNAs + 14,466 pseudogenes + 7,391 ncORF records (7,380 distinct IDs; 11 appear in two tracks) + 136 other ncRNAs (1,992 total minus 1,856 overlapping lncRNA/pseudogene tables) + 76 epigenome leads + 98 standalone classified tandem/segdup HERV arrays (168 total classified arrays minus 70 attached to overlapping GRCh38 HML-2/HERV records). The optional 13,904 per-ORF TE rows (te_orfs_16013.json.gz) are separate. All 213 records in sololtr_217.json are folded into hml2_322.json (28) and te_loci.json.gz (185).",
   "orf_calling_rules": {
     "hml2_rebuild_754": "Sole authoritative HML-2 coding/structure caller across all 754 HPRC Release 2-3 haplotypes (377 donors; A=754, X=561, Y=190): orf_analysis_rec8467.py (corrected Rec exon-2 boundary 8410..8467, 318 nt / 105 aa + *; Type 1 pol 874 aa / env 581 aa; Intact and Intact_FS_End counted intact matching v3r1) paired with DNA-verified structure classification against type2_KCON.fa (full-length prv >= 6,000 bp internal; delp 2,000..5,999 bp with >= 2 LTR blocks; rem 2,000..5,999 bp with <= 1 LTR block; frag 250..1,999 bp; sltr >= 400 bp LTR; mc >= 2 copies). Separate routes_sc (single-copy full-length provirus), routes_mc, routes_delp_rem, and routes_copy counts are retained.",
     "domain_survey_377": "Non-HML-2 strict-ATG (met_to_stop) ORFs >= 100 aa matching a Pfam-A domain (HMMER) in each phased haplotype, re-aggregated in one strictly sex-gated 754-haplotype frame (singleframe_754_sexgated; A=754, X=561, Y=190; split hg002v1#mat and hg002v1#pat normalized to HG002). All 261 legacy automated HML-2 Pfam rows and 13 pure cross-sex artifact rows were removed (archived in rebuild_20261217_audit_removed_orfs.json.gz; 0 withheld denom_mismatch_hg002_split; n_int <= nh guaranteed). Each row carries canonical-length/domain tiers (INTACT_FULL, PARTIAL_ORF, DOMAIN_FRAGMENT) in addition to n_int and n_res (eff_ref == 0 or >= 1.15x eff_ref and +30 aa).",
@@ -1544,20 +1546,20 @@
   },
   "assets": {
     "index.html": {
-      "bytes": 72564,
-      "sha256": "43339a8408f329449dc4041dc01de18181f44b33918af8f71c7cb0cb8730e6c9"
+      "bytes": 72901,
+      "sha256": "7a436a3a8129dba75acba7d69aa7e6693c513ceb49b16bf2f3fce23157ababc2"
     },
     "css/style.css": {
-      "bytes": 48564,
-      "sha256": "824d010d716cab5c5a16253ed8cf23fe894a68c82876f1fb8f452898d9161693"
+      "bytes": 51238,
+      "sha256": "10f7746556a62de9d1e1aecc413dde76f2aff303546cb2086c7eadcc199f58f2"
     },
     "js/app.js": {
-      "bytes": 746665,
-      "sha256": "0a182fdddb6cc39e4dbec76dc682fca3bfd15a1bf68c4d4d919ca54bd1afc6c0"
+      "bytes": 772792,
+      "sha256": "608b58570e236a5e1b35d27b0dae41fa27198891376d70ec147558edaf8c9ff1"
     },
     "js/expr.js": {
-      "bytes": 251804,
-      "sha256": "e2308c8a929d7774aa4e410fd8ffa8721e0aa432699952c45d0f37d443747bdf"
+      "bytes": 253455,
+      "sha256": "cacc21cd31f465b42a7a1233f12cc3c4f029c75ffd60fc32cf5f47f95d18ba56"
     }
   },
   "files": {
@@ -1565,8 +1567,8 @@
       "record_unit": "record",
       "count": null,
       "source_and_release": "PanDarkDB data bundle",
-      "bytes": 12010,
-      "sha256": "3deb592d2f0a8d4eeb883296bfbd32a273dd3a3768eaee738ef325f1a84baa33"
+      "bytes": 12013,
+      "sha256": "ee0cb7c2880fc1292528fcf0718e49fcf32436a06c91018690ebd4dee1e12d89"
     },
     "cytobands_hg38.json": {
       "record_unit": "GRCh38 cytoband interval",
@@ -1619,10 +1621,10 @@
     },
     "hml2_322.json": {
       "record_unit": "HML-2 catalog record",
-      "count": 315,
+      "count": 314,
       "source_and_release": "HML-2 pangenome catalog (GRCh38 / T2T-CHM13; 28 solo-LTRs folded in; filename retains legacy 322)",
-      "bytes": 289923,
-      "sha256": "cc95e3c028dd1da31972b36abbf64b74657a1e900d58edff51e482f497d83c31"
+      "bytes": 292795,
+      "sha256": "de6e8909b0dd9188b9db3e47415e831d05307c0fffcea37592dd7026dc95d669"
     },
     "hml2_depth_cnv.json": {
       "record_unit": "HML-2 depth-CNV locus",
@@ -1663,8 +1665,8 @@
       "record_unit": "polymorphic MEI (Alu/SVA/L1)",
       "count": 14790,
       "source_and_release": "HGSVC3 phased callset + ENCODE v3 cCRE / TFBS",
-      "bytes": 566678,
-      "sha256": "c06825eb76644ca8daf902027eeb6afc9853bcbadfa3ec3d681f7a6eb7928e16"
+      "bytes": 568698,
+      "sha256": "93fe99349d588e4c9497bec7504d0588cc945480a01e43d2925beb00eed4a5e4"
     },
     "mirnas_1918.json.gz": {
       "record_unit": "human miRNA locus",
@@ -1691,8 +1693,8 @@
       "record_unit": "non-HERV TE repeat / SVA VNTR locus",
       "count": 22928,
       "source_and_release": "RepeatMasker 4.2.4 + HPRC Rel. 2 MC wave VCF mechanism-aware repeat scan (SVA VNTRs, LINE-1/Alu/SVA tandem clusters; 11,715 locus-contained polymorphic)",
-      "bytes": 835496,
-      "sha256": "b5a177c3adf7ef3d8661292edb52586898d29e9c685f74b2e4ec8dd81a3c6eb2"
+      "bytes": 836001,
+      "sha256": "e4c1af011912246277bb23df3938db07d009ef544ff32c51603874413b7af32c"
     },
     "nonref_herv_473.json.gz": {
       "record_unit": "non-reference retroelement insertion cluster",
@@ -1774,9 +1776,9 @@
     "summary.json": {
       "record_unit": "summary document",
       "count": 1,
-      "source_and_release": "PanDarkDB build 2026-12-18 (generated from live docs/data/)",
-      "bytes": 11883,
-      "sha256": "9a9818a027d56d7d5a4ec6a3846f2e0ff6c95886b4e8065d925b87f07bf89df8"
+      "source_and_release": "PanDarkDB build 2026-12-27 (generated from live docs/data/)",
+      "bytes": 11950,
+      "sha256": "d3e317e6a220b588aea1ed20b5cce06eda1ba56863855e4ce9e02cc5de453478"
     },
     "tandem_754hap_allele_catalog.tsv.gz": {
       "record_unit": "754-haplotype tandem HERV structural allele",
@@ -1799,12 +1801,19 @@
       "bytes": 1031951,
       "sha256": "9d9151f6cd9d3320751cf9a19d0b1401df960e38c1d3e8271b2f806b586200f8"
     },
+    "te_evolution_age.json.gz": {
+      "record_unit": "TE evolutionary age, orthology, archaic & 1k-ONT record",
+      "count": 25286,
+      "source_and_release": "16-species UCSC v2 + 8 T2T-Primate assemblies, 4-genome archaic hominins (Altai/Vindija/Chagyrskaya/Denisova), 5'-3' LTR K2P divergence, Bayesian HML-2 dating v8, and 1k-ONT 932/976 validation",
+      "bytes": 1475094,
+      "sha256": "015d84d4e924117a2542caf1156004e51af6c3598c4bef18cb3b3204773f793b"
+    },
     "te_loci.json.gz": {
       "record_unit": "TE structural locus (pre-dedup)",
       "count": 9358,
       "source_and_release": "RepeatMasker + retro.hg38.v1 + HPRC Rel. 2-3 (185 solo-LTRs folded in; 185 IDs overlap hml2_322.json; ghost CHM13-coord 8q24.3c removed)",
-      "bytes": 581648,
-      "sha256": "6ba7fec4b07098ff1791fe12c0f7962cd3e1412334c62cba42ac4b997ed692b9"
+      "bytes": 585801,
+      "sha256": "81af32bea72e068b67b1155762ef165e3659ab9c27253ec962594b02e31e0b3e"
     },
     "te_orfs_16013.json.gz": {
       "record_unit": "Pfam-verified non-HML-2 TE ATG-ORF (optional layer)",
@@ -1812,6 +1821,13 @@
       "source_and_release": "Pan-HERV HPRC Rel. 2-3 (377 donors / sex-gated 754 haps: A=754, X=561, Y=190; min 100 aa strict-ATG + Pfam with canonical-length tiers; HML-2 & cross-sex artifacts removed; filename retains legacy 16013)",
       "bytes": 852724,
       "sha256": "cfbd0f079ecf65167ba7c1f1cbacfded223dbead65f118e36617ae024e2e4507"
+    },
+    "te_sunburst_nets.json.gz": {
+      "record_unit": "TE sequence diversity & superpopulation sunburst network",
+      "count": 11204,
+      "source_and_release": "HPRC long-read KCON MSAs + HPRC Rel. 2 phased wave VCF haplotype diversity, TMRCA, Tajima's D & radial MST sunburst networks (strictly long-read)",
+      "bytes": 1877970,
+      "sha256": "7a6c863d211db3d2c5ab789b07a8b189fd4d9461e0f6afaed21102da413010bf"
     }
   }
 }

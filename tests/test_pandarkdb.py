@@ -52,10 +52,10 @@ class TestPanDarkDB(unittest.TestCase):
         cls.fiberseq = load_json("fiberseq_fire.json.gz")
 
     def test_manifest_and_summary_checksums_and_counts(self):
-        self.assertEqual(self.manifest["build_date"], "2026-12-18")
-        self.assertEqual(self.summary["build_date"], "2026-12-18")
+        self.assertEqual(self.manifest["build_date"], "2026-12-27")
+        self.assertEqual(self.summary["build_date"], "2026-12-27")
         self.assertNotIn("version", self.summary)
-        self.assertEqual(self.manifest["counts"]["browser_catalog_records"], 77031)
+        self.assertEqual(self.manifest["counts"]["browser_catalog_records"], 77030)
         self.assertEqual(self.manifest["counts"]["te_loci_overlapping_hml2_deduped"], 185)
         self.assertEqual(self.manifest["counts"]["pfam_te_orfs_optional"], 13904)
         for fname, info in self.manifest["files"].items():
@@ -94,7 +94,7 @@ class TestPanDarkDB(unittest.TestCase):
         self.assertEqual(counts["epigenome"], len(self.epigenome))
 
     def test_hml2_counts_and_paired_examples(self):
-        self.assertEqual(len(self.hml2), 315)
+        self.assertEqual(len(self.hml2), 314)
         with_cnv = [x for x in self.hml2 if x.get("cnv")]
         phys = [x for x in with_cnv if x["cnv"].get("scope") == "physical_locus"]
         unloc = [x for x in with_cnv if x["cnv"].get("scope") != "physical_locus"]
@@ -157,11 +157,11 @@ class TestPanDarkDB(unittest.TestCase):
         self.assertNotIn("66,520", html_txt)
         self.assertNotIn("deduplicated loci", html_txt.lower())
         self.assertNotIn("deduplicated loci", readme_txt.lower())
-        self.assertIn("77,031 catalog records", html_txt)
-        self.assertIn("77,031 catalog records", readme_txt)
+        self.assertIn("77,030 catalog records", html_txt)
+        self.assertIn("77,030 catalog records", readme_txt)
         self.assertIn("pooled fiber percentage", js_txt)
         self.assertNotIn("version: 1.0.0", cff_txt)
-        self.assertIn('version: "2026-12-18"', cff_txt)
+        self.assertIn('version: "2026-12-27"', cff_txt)
         self.assertNotIn("return `Intact ${orfNm} ORF", js_txt)
         self.assertIn("ORF restoration call (377-donor survey)", js_txt)
         self.assertIn("trimText(r.how, 190)", js_txt)
@@ -405,7 +405,7 @@ console.log(JSON.stringify({ k102: run(p.k102), k107: run(p.k107), k3q: run(p.k3
         # Release ID & manifest checks
         rid = self.manifest["release_id"]
         sid = self.manifest["release_short_id"]
-        self.assertEqual(rid, f"2026-12-18-{sid}")
+        self.assertEqual(rid, f"2026-12-27-{sid}")
         self.assertEqual(self.summary["release_id"], rid)
         with open(os.path.join(DOCS, "js", "app.js"), encoding="utf-8") as fh_js:
             js_txt = fh_js.read()
@@ -610,7 +610,7 @@ vm.runInNewContext(body, ctx);
             self.assertEqual(health["status"], "ok", health)
             self.assertEqual(health["sqlite_counts"]["ncorfs"], 7391)
             self.assertEqual(health["mismatches"], [])
-            self.assertEqual(health["browser_catalog_records"], 77031)
+            self.assertEqual(health["browser_catalog_records"], 77030)
             self.assertEqual(health["release_id"], self.manifest["release_id"])
             xp_uid = next(o["uid"] for o in self.te_orfs if o["lid"] == "DISCOV_LINE_1_chrX_11219071_11219072" and o["ft"] == "orf2p_en")
             from urllib.parse import quote
@@ -942,16 +942,16 @@ vm.runInNewContext(body, ctx);
         self.assertEqual(disjoint, 0)
         self.assertEqual(row_tss, 46555)
 
-        # 3 & 4. Manifest tracks js/expr.js, 77,031 total (76,933 + 98 standalone tandem), 168 classified arrays, zero /754 literals in app.js
+        # 3 & 4. Manifest tracks js/expr.js, 77,030 total (76,932 + 98 standalone tandem), 168 classified arrays, zero /754 literals in app.js
         self.assertIn("js/expr.js", self.manifest["assets"])
-        self.assertEqual(self.manifest["counts"]["browser_catalog_records"], 77031)
+        self.assertEqual(self.manifest["counts"]["browser_catalog_records"], 77030)
         self.assertEqual(self.manifest["counts"]["tandem_herv_classified_arrays"], 168)
         self.assertEqual(self.manifest["counts"]["tandem_herv_standalone_records"], 98)
         with open(os.path.join(DOCS, "js", "app.js"), encoding="utf-8") as fh:
             app_js = fh.read()
         with open(os.path.join(DOCS, "js", "expr.js"), encoding="utf-8") as fh:
             expr_js = fh.read()
-        self.assertIn("const PAN_BUILD_DATE = '2026-12-18';", app_js)
+        self.assertIn("const PAN_BUILD_DATE = '2026-12-27';", app_js)
         self.assertNotIn("/754", app_js)
         self.assertNotIn("/ 754", app_js)
         self.assertNotIn("MAX_EXPORT_ROWS", expr_js)
@@ -1003,8 +1003,8 @@ vm.runInNewContext(body, ctx);
         self.assertTrue(os.path.isfile(boot_path), "browse_bootstrap.json.gz missing")
         with gzip.open(boot_path, "rt", encoding="utf-8") as bfh:
             boot_doc = json.load(bfh)
-        self.assertEqual(boot_doc.get("total_unified"), 90935)
-        self.assertEqual(boot_doc.get("total_catalog"), 77031)
+        self.assertEqual(boot_doc.get("total_unified"), 90934)
+        self.assertEqual(boot_doc.get("total_catalog"), 77030)
         self.assertEqual(len(boot_doc.get("rows") or []), 50)
         self.assertLess(os.path.getsize(boot_path), 100_000)
         self.assertNotIn("DB.byUid[`nc:${base}`]", expr_js)
@@ -1349,6 +1349,118 @@ console.log(JSON.stringify({ k1p: run(p.k1p), k11: run(p.k11) }));
                             tss_flag += 1
         self.assertEqual(len(tss_any), 27921)
         self.assertEqual(tss_flag, 27921)
+
+    def test_enrichment_20261227_aliases_evo_sunburst_ont_tcga(self):
+        # 1. Frequency-ranked HML-2 aliases + 4 fixed erroneous aliases + Xq21.33 dedup + 4p16.3a coord fix
+        by_loc = {x.get("loc"): x for x in self.hml2 if x.get("loc")}
+        self.assertIsNone(next((x for x in self.hml2 if x.get("id") == "DISCOV_HERV_K_chrX_94351603_94351604"), None))
+        xq = by_loc["HML-2_Xq21.33"]
+        self.assertEqual((xq["c"], xq["s"], xq["e"], xq["et"]), ("chrX", 94351603, 94351604, "empty_site"))
+        self.assertIn("De9", xq.get("alias", ""))
+        self.assertIn("KU054272", xq.get("alias", ""))
+        self.assertNotIn("K119", xq.get("alias", ""))
+        self.assertEqual((by_loc["HML-2_4p16.3a"]["s"], by_loc["HML-2_4p16.3a"]["e"]), (18253, 20027))
+        # Fixed 4 wrong existing aliases
+        self.assertIn("ERVK-1", by_loc["HML-2_1p31.1b"]["alias"])
+        self.assertNotIn("ERVK-4", by_loc["HML-2_1p31.1b"]["alias"])
+        self.assertNotIn("K(C14)", by_loc["HML-2_10p14"]["alias"])
+        self.assertIn("K(C11c)", by_loc["HML-2_11q22.1"]["alias"])
+        self.assertNotIn("K(C11a)", by_loc["HML-2_11q22.1"]["alias"])
+        self.assertNotIn("K(C22)", by_loc["HML-2_22q11.23"]["alias"])
+        # Frequency order check (HERV-K102 before ERVK-7; HERV-K108 before ERVK-6; K(HML.2-HOM) collapsed)
+        self.assertTrue(by_loc["HML-2_1q22"]["alias"].startswith("HERV-K102, ERVK-7"))
+        self.assertTrue(by_loc["HML-2_7p22.1"]["alias"].startswith("HERV-K108, ERVK-6"))
+        self.assertNotIn("K(HML.2-HOM)", by_loc["HML-2_7p22.1"]["alias"])
+        for x in self.hml2:
+            als = x.get("aliases")
+            if als:
+                hits = [a[1] for a in als]
+                self.assertEqual(hits, sorted(hits, reverse=True), f"Unsorted aliases on {x['id']}")
+
+        # 2. Non-HML-2 HERV & Non-HERV TE aliases + uppercase Alu normalization
+        te_by_id = {x["id"]: x for x in self.te_loci}
+        self.assertIn("Syncytin-1", te_by_id["CURATED_ERVW-1"].get("alias", ""))
+        self.assertIn("Syncytin-2", te_by_id["CURATED_ERVFRD-1"].get("alias", ""))
+        self.assertIn("HEMO", te_by_id["CURATED_ERVMER34-1"].get("alias", ""))
+        self.assertIn("L1.2", te_by_id["DISCOV_LINE_1_chr22_22361254_22361255"].get("alias", ""))
+        meis = load_json("mei_alu_sva.json.gz")
+        self.assertEqual(sum(1 for m in meis if m.get("cls") == "Alu" and str(m.get("sub", "")).isupper()), 0)
+        self.assertTrue(any("ACE Alu" in (m.get("alias") or "") for m in meis))
+
+        # 3. te_evolution_age.json.gz invariants: zero lazy undefined, clean human-specific HML-2s, verified HCG ILS, 1k-ONT coord guard
+        evo = load_json("te_evolution_age.json.gz")
+        loci = evo["loci"]
+        by_id = evo["by_id"]
+        self.assertGreater(len(loci), 25000)
+        for k, v in loci.items():
+            lbl = (v.get("phylo") or {}).get("lbl") or ""
+            self.assertTrue(lbl and "undefined" not in lbl.lower(), f"Lazy undefined label on {k}: {lbl}")
+        # Curated human-specific HML-2s must NOT be miscalled old or present in chimp/gorilla
+        for loc in ("HML-2_1q22", "HML-2_10p12.1", "HML-2_8q11.23_new", "HML-2_12q14.1", "HML-2_7p22.1", "HML-2_Xq21.33"):
+            rec = loci[by_id[loc]]
+            self.assertIn("Human-specific", rec["phylo"]["lbl"], f"{loc}: {rec['phylo']}")
+            if rec.get("sp"):
+                self.assertEqual(rec["sp"][0], "A", f"{loc} chimp should be A, got {rec['sp']}")
+        # Ancient >40 Ma T2T-rescued HML-2s
+        self.assertEqual(loci[by_id["HML-2_17p13.1_hg38"]]["sp"][0], "P")
+        # Verified HML-2 HCG ILS locus
+        ils_rec = loci["chr2:228363634-228364613"]
+        self.assertEqual((ils_rec.get("ils") or {}).get("code"), "ILS_VERIFIED_HCG")
+        # Chimeric LTR pairing caught on HML-2_4q13.2 (THE1B)
+        q4 = loci[by_id["HML-2_4q13.2"]]
+        if q4.get("ltr"):
+            self.assertEqual(q4["ltr"]["flag"], "LTR_CHIMERIC_OR_MISMATCHED_PAIR")
+        # 1k-ONT coordinate guard: K113 (19p12b) MUST NOT inherit fixed chr19:21669094 ONT carrier freq!
+        k113_evo = loci[by_id["HML-2_19p12b"]]
+        self.assertIsNone(k113_evo.get("ont"), "19p12b K113 collided with fixed chr19:21669094 ONT locus")
+        # 1k-ONT route guard: Xq21.33 is unrouted -> routed=False
+        self.assertFalse(loci[by_id["HML-2_Xq21.33"]]["ont"]["routed"])
+        self.assertTrue(loci[by_id["HML-2_1q22"]]["ont"]["routed"])
+        # Archaic hominin QC invariants (Agent 712d6016):
+        #  - Curated overlap recovers HML-2_22q11.21 & HML-2_3q24_hg38 as PRESENT (never false ABSENT_NO_JUNC)
+        #  - Curated PARALOG_RISK (11p15.4, 4p16.3c, 21q21.1) never over-called PRESENT
+        #  - Verified high-AF MHS candidates (POLYLTR_LTR5_Hs_chr15_63082393, chr8-74463099-INS-320, chr5-79130727-INS-2533) carry mhs_hi=True
+        #  - PF-bugged DISCOV_HERV_ORF_Discovery_chr3_128694886_128694887 & low-ratio chr19-23828484-INS-1557 carry mhs_hi=False
+        self.assertEqual(loci[by_id["HML-2_22q11.21"]]["arc"]["al"], "P")
+        self.assertEqual(loci[by_id["HML-2_3q24_hg38"]]["arc"]["al"], "P")
+        self.assertEqual(loci[by_id["HML-2_11p15.4"]]["arc"]["al"], "L")
+        self.assertTrue(loci[by_id["POLYLTR_LTR5_Hs_chr15_63082393"]]["arc"]["mhs_hi"])
+        self.assertTrue(loci[by_id["chr8-74463099-INS-320"]]["arc"]["mhs_hi"])
+        self.assertTrue(loci[by_id["chr5-79130727-INS-2533"]]["arc"]["mhs_hi"])
+        self.assertFalse(loci[by_id["DISCOV_HERV_ORF_Discovery_chr3_128694886_128694887"]]["arc"]["mhs_hi"])
+        self.assertFalse(loci[by_id["chr19-23828484-INS-1557"]]["arc"]["mhs_hi"])
+        # Subramanian cytoband-shifted HML-2 aliases mapped cleanly
+        self.assertIn("K50e", by_loc["HML-2_12p11.21"].get("alias", ""))
+        self.assertIn("K29", by_loc["HML-2_8q24.3c"].get("alias", ""))
+        self.assertIn("K70", by_loc["HML-2_8q11.21"].get("alias", ""))
+
+        # 4. te_sunburst_nets.json.gz invariants: strictly long-read HPRC sources (zero short-read 1kGP), zero 'NA' superpop keys
+        sb = load_json("te_sunburst_nets.json.gz")
+        self.assertGreater(len(sb["loci"]), 10000)
+        for k, v in sb["loci"].items():
+            self.assertIn(v.get("src"), ("hml2_kcon_msa", "hprc_r2_wave_vcf"), f"Non-long-read diversity source on {k}: {v.get('src')}")
+        for k, v in list(sb["loci"].items())[:500]:
+            for nd in (v.get("net") or {}).get("nodes", []):
+                self.assertNotIn("NA", nd.get("sp") or {}, f"Unnormalized NA superpop on {k}")
+        self.assertIn("8q11.23", sb["loci"])
+        self.assertEqual(sb["loci"]["8q11.23"]["src"], "hml2_kcon_msa")
+
+        # 5. TCGA full-name hoverovers cover all 33 TCGA studies in app.js & expr.js
+        with open(os.path.join(DOCS, "js", "app.js"), encoding="utf-8") as fh:
+            app_txt = fh.read()
+        with open(os.path.join(DOCS, "js", "expr.js"), encoding="utf-8") as fh:
+            expr_txt = fh.read()
+        self.assertIn("window.TCGA_FULL_NAME = TCGA_FULL_NAME;", app_txt)
+        self.assertIn("window.annotateTcgaAcronymsHtml = annotateTcgaAcronymsHtml;", app_txt)
+        self.assertIn("function renderEvolutionaryAgeSection(", app_txt)
+        self.assertIn("function renderHaplotypeSunburstSection(", app_txt)
+        self.assertIn("function renderOnt932Section(", app_txt)
+        self.assertIn("function tcgaAbbr(", expr_txt)
+        tcga_codes = {"ACC","BLCA","BRCA","CESC","CHOL","COAD","DLBC","ESCA","GBM","HNSC","KICH","KIRC","KIRP","LAML","LGG","LIHC","LUAD","LUSC","MESO","OV","PAAD","PCPG","PRAD","READ","SARC","SKCM","STAD","TGCT","THCA","THYM","UCEC","UCS","UVM"}
+        for code in tcga_codes:
+            self.assertIn(f"  {code}: '", app_txt, f"Missing TCGA_FULL_NAME for {code}")
+        self.assertNotIn("≥1", expr_txt)
+        self.assertNotIn("&ge;1 TPM", expr_txt)
 
 
 if __name__ == "__main__":

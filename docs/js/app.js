@@ -301,8 +301,8 @@ function trimText(s, max = 50) {
   return (sp > max * 0.55 ? cut.slice(0, sp) : cut).replace(/[.,;:\s]+$/, '') + '…';
 }
 
-const PAN_BUILD_DATE = '2026-12-18';
-const PAN_RELEASE_ID = '2026-12-18-c84d9848';
+const PAN_BUILD_DATE = '2026-12-27';
+const PAN_RELEASE_ID = '2026-12-27-3e7d3426';
 const PAN_UNLOC_MSG = 'Unlocalized group. Locus frequency unavailable.';
 
 function isChm13OnlyRec(r) {
@@ -1467,6 +1467,53 @@ const TCGA_NAME = {
   THCA: 'Thyroid', SARC: 'Sarcoma', TGCT: 'Testicular', MESO: 'Mesothelioma',
   ACC: 'Adrenocortical', PCPG: 'Pheochromocytoma',
 };
+const TCGA_FULL_NAME = {
+  ACC: 'Adrenocortical carcinoma',
+  BLCA: 'Bladder urothelial carcinoma',
+  BRCA: 'Breast invasive carcinoma',
+  CESC: 'Cervical squamous and endocervical cancer',
+  CHOL: 'Cholangiocarcinoma (bile duct)',
+  COAD: 'Colon adenocarcinoma',
+  DLBC: 'Diffuse large B-cell lymphoma',
+  ESCA: 'Esophageal carcinoma',
+  GBM: 'Glioblastoma multiforme',
+  HNSC: 'Head and neck squamous carcinoma',
+  KICH: 'Kidney chromophobe carcinoma',
+  KIRC: 'Kidney renal clear cell carcinoma',
+  KIRP: 'Kidney renal papillary carcinoma',
+  LAML: 'Acute myeloid leukemia',
+  LGG: 'Lower-grade brain glioma',
+  LIHC: 'Liver hepatocellular carcinoma',
+  LUAD: 'Lung adenocarcinoma',
+  LUSC: 'Lung squamous cell carcinoma',
+  MESO: 'Pleural mesothelioma',
+  OV: 'Ovarian serous adenocarcinoma',
+  PAAD: 'Pancreatic ductal adenocarcinoma',
+  PCPG: 'Pheochromocytoma and paraganglioma',
+  PRAD: 'Prostate adenocarcinoma',
+  READ: 'Rectum adenocarcinoma',
+  SARC: 'Soft-tissue sarcoma',
+  SKCM: 'Skin cutaneous melanoma',
+  STAD: 'Stomach adenocarcinoma',
+  TGCT: 'Testicular germ cell tumor',
+  THCA: 'Thyroid carcinoma',
+  THYM: 'Thymoma',
+  UCEC: 'Uterine corpus endometrial carcinoma',
+  UCS: 'Uterine carcinosarcoma',
+  UVM: 'Uveal melanoma',
+};
+const TCGA_CODE_RE = new RegExp(`\\b(${Object.keys(TCGA_FULL_NAME).join('|')})\\b`, 'g');
+function annotateTcgaAcronymsHtml(text) {
+  if (text == null || text === '') return '';
+  return esc(String(text)).replace(TCGA_CODE_RE, (code) => {
+    const full = TCGA_FULL_NAME[code];
+    return full ? `<span class="tcga-abbr" data-tip="${esc(code + ' — ' + full)}" title="${esc(code + ' — ' + full)}">${code}</span>` : code;
+  });
+}
+if (typeof window !== 'undefined') {
+  window.TCGA_FULL_NAME = TCGA_FULL_NAME;
+  window.annotateTcgaAcronymsHtml = annotateTcgaAcronymsHtml;
+}
 const CANCER_SYNONYMS = {
   COAD: 'colorectal cancer crc colon gi gastrointestinal',
   READ: 'colorectal cancer crc rectal rectum gi gastrointestinal',
@@ -1719,9 +1766,10 @@ async function buildUnifiedIndex(ncorfs, noncoding, loci, teorfs, traits, sololt
   const unified = [];
   const hml2Ids = new Set();
 
-  // 0. HML-2 Reference, Polymorphic & Tandem Array / CNV Elements (349)
+  // 0. HML-2 Reference, Polymorphic & Tandem Array / CNV Elements
   await forEachChunked(hml2, x => {
     hml2Ids.add(x.id);
+    if (Array.isArray(x.leg)) x.leg.forEach(lid => { if (lid) hml2Ids.add(lid); });
     const band = (x.s > 0 ? bandOf(x.c, x.s) : '') || (x.loc ? (/^HML-2_acro_/i.test(x.loc) ? 'Acrocentric' : x.loc.replace(/^HML-2_/, '').replace(/_.*$/, '')) : '');
     const hml2AllTraits = traitsByLoc[x.id] || [];
     const hml2ValidTraits = hml2AllTraits.filter(t => !isContradictoryHml2OrfTrait(t, x));
@@ -1914,7 +1962,8 @@ async function buildUnifiedIndex(ncorfs, noncoding, loci, teorfs, traits, sololt
     const fallbackNote = rna ? `Hits ${trimText(rna, 42)}` : (isNonref ? 'HGSVC3 non-ref MEI' : 'HGSVC3 ref-poly MEI');
     const note = regContextText(ccre, tfbs, ntf, fallbackNote);
     const typeLbl = m.cls === 'Alu' ? 'Alu SINE' : (m.cls === 'SVA' ? 'SVA retroposon' : (m.cls === 'LINE1' ? 'LINE-1 MEI' : 'HERV-K MEI'));
-    const displayName = `${m.sub} · ${band || m.c}`;
+    const firstMeiAlias = m.alias ? m.alias.split(',')[0].trim() : '';
+    const displayName = firstMeiAlias ? `${m.sub} · ${band || m.c} · ${firstMeiAlias}` : `${m.sub} · ${band || m.c}`;
 
     unified.push({
       uid: `mei:${m.id}`, cat, band,
@@ -2259,7 +2308,11 @@ async function buildUnifiedIndex(ncorfs, noncoding, loci, teorfs, traits, sololt
     const note = regContextText(ccre, tfbs, ntf, fallbackNote);
 
     const rawLocName = x.disp || (/^CURATED_/i.test(x.id) ? x.id.replace(/^CURATED_/i, '') : (/^(POLYLTR|LINE1)_([^_]+)_chr/i.test(x.id) ? `${x.id.match(/^(POLYLTR|LINE1)_([^_]+)_chr/i)[2]} ${x.rm424_band || band || x.c}` : x.id));
-    const cleanLocName = cleanSubLabel(rawLocName);
+    const cleanLocBase = cleanSubLabel(rawLocName);
+    const firstLocAlias = x.alias ? x.alias.split(',')[0].trim() : '';
+    const cleanLocName = (firstLocAlias && firstLocAlias.toLowerCase() !== cleanLocBase.toLowerCase() && !cleanLocBase.toLowerCase().includes(firstLocAlias.toLowerCase()))
+      ? `${cleanLocBase} · ${firstLocAlias}`
+      : cleanLocBase;
     const cleanSub = cleanSubLabel(x.rm424_sub || x.sub);
     unified.push({
       uid: `loc:${x.id}`, cat, band: x.rm424_band || band,
@@ -3027,7 +3080,7 @@ function applyBrowseBootstrap(boot) {
 function ensureBrowseBootstrapIfEmpty() {
   if (fullCatalogLoaded || catalogBootstrapOnly || DB.unified.length) return Promise.resolve(false);
   if (_bootstrapFetchPromise) return _bootstrapFetchPromise;
-  _bootstrapFetchPromise = fetchJsonMaybeGz('data/browse_bootstrap.json.gz?r=c84d9848', { immediate: true })
+  _bootstrapFetchPromise = fetchJsonMaybeGz('data/browse_bootstrap.json.gz?r=3e7d3426', { immediate: true })
     .then(boot => {
       if (!fullCatalogLoaded && !DB.unified.length && getActiveTabId() === 'browse' && browseView === 'elements' && !activeLookupMode) {
         return applyBrowseBootstrap(boot);
@@ -3042,14 +3095,16 @@ function ensureDetailData() {
   if (detailDataLoaded) return Promise.resolve();
   if (detailDataPromise) return detailDataPromise;
   detailDataPromise = Promise.all([
-    fetchJsonMaybeGz('data/donors_377.json?r=c84d9848'),
-    fetchJsonMaybeGz('data/fasta_catalog.json?r=c84d9848'),
-    fetchJsonMaybeGz('data/hap_diversity.json.gz?r=c84d9848'),
-    fetchJsonMaybeGz('data/hml2_gtex_burn2022.json.gz?r=c84d9848').catch(() => null),
-    fetchJsonMaybeGz('data/hml2_depth_cnv.json?r=c84d9848').catch(() => ({})),
-    fetchJsonMaybeGz('data/segdup_depth_cnv.json.gz?r=c84d9848').catch(() => ({ _meta: {}, loci: {} })),
-    fetchJsonMaybeGz('data/te_cons_profiles.json.gz?r=c84d9848').catch(() => ({ cons: {}, loci: {} })),
-  ]).then(([donors, fasta, hapDiv, hml2Gtex, hml2DepthCnv, segdupDepthCnv, consProfiles]) => {
+    fetchJsonMaybeGz('data/donors_377.json?r=3e7d3426'),
+    fetchJsonMaybeGz('data/fasta_catalog.json?r=3e7d3426'),
+    fetchJsonMaybeGz('data/hap_diversity.json.gz?r=3e7d3426'),
+    fetchJsonMaybeGz('data/hml2_gtex_burn2022.json.gz?r=3e7d3426').catch(() => null),
+    fetchJsonMaybeGz('data/hml2_depth_cnv.json?r=3e7d3426').catch(() => ({})),
+    fetchJsonMaybeGz('data/segdup_depth_cnv.json.gz?r=3e7d3426').catch(() => ({ _meta: {}, loci: {} })),
+    fetchJsonMaybeGz('data/te_cons_profiles.json.gz?r=3e7d3426').catch(() => ({ cons: {}, loci: {} })),
+    fetchJsonMaybeGz('data/te_evolution_age.json.gz?r=3e7d3426').catch(() => ({ _meta: {}, loci: {}, by_id: {} })),
+    fetchJsonMaybeGz('data/te_sunburst_nets.json.gz?r=3e7d3426').catch(() => ({ _meta: {}, loci: {}, by_id: {} })),
+  ]).then(([donors, fasta, hapDiv, hml2Gtex, hml2DepthCnv, segdupDepthCnv, consProfiles, teEvo, teSunburst]) => {
     DB.donors = donors;
     DB.fasta = fasta;
     DB.hapDiv = hapDiv;
@@ -3057,6 +3112,8 @@ function ensureDetailData() {
     DB.hml2DepthCnv = hml2DepthCnv || {};
     DB.segdupDepthCnv = segdupDepthCnv || { _meta: {}, loci: {} };
     DB.consProfiles = consProfiles || { cons: {}, loci: {} };
+    DB.teEvo = teEvo || { _meta: {}, loci: {}, by_id: {} };
+    DB.teSunburst = teSunburst || { _meta: {}, loci: {}, by_id: {} };
     detailDataLoaded = true;
     populateCohortStratControls();
     renderDonorSummary();
@@ -3108,22 +3165,22 @@ function ensureFullCatalog(isBackgroundExpr = false) {
   fullCatalogPromise = (async () => {
     try {
       const [cytobands, ncorfs, noncoding, loci, teorfs, traits, epigenome, gwas, hml2, line1, meis, mirnas, lncrnas, pseudos, fiberFire, tandemDoc] = await Promise.all([
-        fetchJsonMaybeGz('data/cytobands_hg38.json?r=c84d9848', fOpts),
-        fetchJsonMaybeGz('data/ncorfs.json.gz?r=c84d9848', fOpts),
-        fetchJsonMaybeGz('data/noncoding_1992.json.gz?r=c84d9848', fOpts),
-        fetchJsonMaybeGz('data/te_loci.json.gz?r=c84d9848', fOpts),
-        fetchJsonMaybeGz('data/te_orfs_16013.json.gz?r=c84d9848', fOpts),
-        fetchJsonMaybeGz('data/poly_traits.json.gz?r=c84d9848', fOpts),
-        fetchJsonMaybeGz('data/epigenome_76.json?r=c84d9848', fOpts),
-        fetchJsonMaybeGz('data/gwas_qtl_441.json?r=c84d9848', fOpts),
-        fetchJsonMaybeGz('data/hml2_322.json?r=c84d9848', fOpts),
-        fetchJsonMaybeGz('data/line1_catalog.json.gz?r=c84d9848', fOpts),
-        fetchJsonMaybeGz('data/mei_alu_sva.json.gz?r=c84d9848', fOpts),
-        fetchJsonMaybeGz('data/mirnas_1918.json.gz?r=c84d9848', fOpts),
-        fetchJsonMaybeGz('data/lncrna_te_exons.json.gz?r=c84d9848', fOpts),
-        fetchJsonMaybeGz('data/pseudogenes_te.json.gz?r=c84d9848', fOpts),
-        fetchJsonMaybeGz('data/fiberseq_fire.json.gz?r=c84d9848', fOpts).catch(() => ({ _meta: {}, loci: {} })),
-        fetchJsonMaybeGz('data/tandem_754hap_locus_summary.json.gz?r=c84d9848', fOpts).catch(() => ({ loci: [] })),
+        fetchJsonMaybeGz('data/cytobands_hg38.json?r=3e7d3426', fOpts),
+        fetchJsonMaybeGz('data/ncorfs.json.gz?r=3e7d3426', fOpts),
+        fetchJsonMaybeGz('data/noncoding_1992.json.gz?r=3e7d3426', fOpts),
+        fetchJsonMaybeGz('data/te_loci.json.gz?r=3e7d3426', fOpts),
+        fetchJsonMaybeGz('data/te_orfs_16013.json.gz?r=3e7d3426', fOpts),
+        fetchJsonMaybeGz('data/poly_traits.json.gz?r=3e7d3426', fOpts),
+        fetchJsonMaybeGz('data/epigenome_76.json?r=3e7d3426', fOpts),
+        fetchJsonMaybeGz('data/gwas_qtl_441.json?r=3e7d3426', fOpts),
+        fetchJsonMaybeGz('data/hml2_322.json?r=3e7d3426', fOpts),
+        fetchJsonMaybeGz('data/line1_catalog.json.gz?r=3e7d3426', fOpts),
+        fetchJsonMaybeGz('data/mei_alu_sva.json.gz?r=3e7d3426', fOpts),
+        fetchJsonMaybeGz('data/mirnas_1918.json.gz?r=3e7d3426', fOpts),
+        fetchJsonMaybeGz('data/lncrna_te_exons.json.gz?r=3e7d3426', fOpts),
+        fetchJsonMaybeGz('data/pseudogenes_te.json.gz?r=3e7d3426', fOpts),
+        fetchJsonMaybeGz('data/fiberseq_fire.json.gz?r=3e7d3426', fOpts).catch(() => ({ _meta: {}, loci: {} })),
+        fetchJsonMaybeGz('data/tandem_754hap_locus_summary.json.gz?r=3e7d3426', fOpts).catch(() => ({ loci: [] })),
       ]);
       const cytoIdx = buildCytobandIndex(cytobands);
       const yc = makeYieldCtrl(() => (catalogYieldUrgent ? { budgetMs: 12, delayMs: 0 } : { budgetMs: 8, delayMs: 8 }));
@@ -3274,7 +3331,7 @@ async function init() {
 
   if (isPlainBrowseLanding) {
     try {
-      const boot = await fetchJsonMaybeGz('data/browse_bootstrap.json.gz?r=c84d9848', { immediate: true });
+      const boot = await fetchJsonMaybeGz('data/browse_bootstrap.json.gz?r=3e7d3426', { immediate: true });
       if (applyBrowseBootstrap(boot)) {
         // Yield a frame so Chrome paints the exact first 50 rows and facet totals before starting background load
         await new Promise(r => (typeof requestAnimationFrame === 'function' ? requestAnimationFrame(() => setTimeout(r, 0)) : setTimeout(r, 0)));
@@ -3528,10 +3585,21 @@ function buildSuggestIndex() {
       items.push({
         label: locLbl,
         meta: metaParts.join(' · '),
-        key: `${sub} ${r.raw?.fam || ''} ${r.name} ${Array.isArray(r.raw?.leg) ? r.raw.leg.join(' ') : ''} ${r.band || ''} ${r.chrom || ''} ${r.raw?.gn || ''} ${stKey}`.toLowerCase(),
+        key: `${sub} ${r.raw?.fam || ''} ${r.name} ${r.raw?.alias || ''} ${Array.isArray(r.raw?.aliases) ? r.raw.aliases.map(a => a[0]).join(' ') : ''} ${Array.isArray(r.raw?.leg) ? r.raw.leg.join(' ') : ''} ${r.band || ''} ${r.chrom || ''} ${r.raw?.gn || ''} ${stKey}`.toLowerCase(),
         action: 'uid',
         val: r.uid,
-        prio: r.hasInternal ? 1 : 2,
+        prio: (r.raw?.alias || r.hasInternal) ? 1 : 2,
+        chromOrd: cOrd,
+        startPos: sPos,
+      });
+    } else if (r.kind === 'mei' && r.raw?.alias) {
+      items.push({
+        label: r.name,
+        meta: `${r.typeLabel} · ${r.raw.alias}`,
+        key: `${r.name} ${r.raw.id || ''} ${r.raw.sub || ''} ${r.raw.alias || ''} ${Array.isArray(r.raw.aliases) ? r.raw.aliases.map(a => a[0]).join(' ') : ''} ${r.band || ''} ${r.chrom || ''}`.toLowerCase(),
+        action: 'uid',
+        val: r.uid,
+        prio: 1,
         chromOrd: cOrd,
         startPos: sPos,
       });
@@ -3902,9 +3970,11 @@ function buildRecordSearchText(r) {
     const teleNames = x.loc ? `${x.loc} ${x.loc.replace('HML-2_', 'HML2_')} ${x.loc.replace('HML-2_', 'HERVK_')} ${canonicalShort}` : '';
     const altIdStr = (Array.isArray(x.alt_ids) ? x.alt_ids.join(' ') : '') + (Array.isArray(x.leg) ? ' ' + x.leg.join(' ') : '');
     const tr = r.trait;
-    base = `${x.id} ${altIdStr} ${r.name} ${teleNames} ${band} ${x.alias || ''} ${ptSearch} ${cnvSearch} ${x.frag ? 'fragment truncated' : ''} hml2 hml-2 herv herv-k ${x.et} ${x.c} ${x.ft} ${x.gwas} ${x.up || ''} ${ccreSearchTerms(ccre)} ${tfbs} ${r.teExonInfo || ''} ${rsids} ${gwasTargets} ${tr ? tr.tgw + ' ' + tr.tqtl + ' ' + tr.tag : ''}`;
+    const hml2AliasAll = Array.isArray(x.aliases) ? x.aliases.map(a => a[0]).join(' ') : '';
+    base = `${x.id} ${altIdStr} ${r.name} ${teleNames} ${band} ${x.alias || ''} ${hml2AliasAll} ${ptSearch} ${cnvSearch} ${x.frag ? 'fragment truncated' : ''} hml2 hml-2 herv herv-k ${x.et} ${x.c} ${x.ft} ${x.gwas} ${x.up || ''} ${ccreSearchTerms(ccre)} ${tfbs} ${r.teExonInfo || ''} ${rsids} ${gwasTargets} ${tr ? tr.tgw + ' ' + tr.tqtl + ' ' + tr.tag : ''}`;
   } else if (r.kind === 'mei') {
-    base = `${x.id} ${r.name} ${band} ${x.cls} ${x.sub} ${x.c} mei transposon retrotransposon ${x.src === 'NONREF' ? 'nonref insertion' : 'reference polymorphic deletion'} ${ccreSearchTerms(ccre)} ${tfbs} ${r.teExonInfo || ''}`;
+    const meiAliasAll = Array.isArray(x.aliases) ? x.aliases.map(a => a[0]).join(' ') : '';
+    base = `${x.id} ${r.name} ${band} ${x.cls} ${x.sub} ${x.alias || ''} ${meiAliasAll} ${x.c} mei transposon retrotransposon ${x.src === 'NONREF' ? 'nonref insertion' : 'reference polymorphic deletion'} ${ccreSearchTerms(ccre)} ${tfbs} ${r.teExonInfo || ''}`;
   } else if (r.kind === 'mirna') {
     const hasTe = Boolean(x.te_sub);
     base = `${x.sym} ${String(x.sym || '').replace(/^hsa-/, '')} mirna microRNA ${band} ${x.c} ${x.te_sub || ''} ${x.te_cls || ''} ${hasTe ? 'te exon te-exon te-derived' : ''} ${x.poly_te || ''} ${ccreSearchTerms(ccre)} ${tfbs}`;
@@ -3926,7 +3996,9 @@ function buildRecordSearchText(r) {
     const rsids = gList.length ? gList.map(g => g.rsid).filter(Boolean).join(' ') : '';
     const gwasTargets = gList.length ? gList.map(g => g.target).filter(Boolean).join(' ') : '';
     const tr = r.trait;
-    base = `${x.disp || ''} ${x.id} ${x.rm424_id || ''} ${x.rm424_clade || ''} ${x.rm424_sub || ''} ${x.rm424_struct || ''} ${Array.isArray(x.leg) ? x.leg.join(' ') : ''} ${x.ltr || ''} ${x.ltr5 || ''} ${x.ltr3 || ''} ${band} ${x.rm424_band || ''} ${x.fam} ${x.sub} ${x.gn} ${x.gc} ${x.c} ${r.typeLabel} ${r.isActiveL1 ? 'active dual-intact l1 retrotransposition' : ''} ${x.sd ? 'segdup segmental duplication' : ''} ${ccreSearchTerms(ccre)} ${tfbs} ${r.teExonInfo || ''} ${rsids} ${gwasTargets} ${tr ? tr.tgw + ' ' + tr.tqtl + ' ' + tr.tag : ''}`;
+    const locAliasAll = Array.isArray(x.aliases) ? x.aliases.map(a => a[0]).join(' ') : '';
+    const subSyns = DB.teEvo?._meta?.subfamily_synonyms?.[x.sub] || DB.teEvo?._meta?.subfamily_synonyms?.[x.fam] || '';
+    base = `${x.disp || ''} ${x.id} ${x.rm424_id || ''} ${x.rm424_clade || ''} ${x.rm424_sub || ''} ${x.rm424_struct || ''} ${x.alias || ''} ${locAliasAll} ${subSyns} ${Array.isArray(x.leg) ? x.leg.join(' ') : ''} ${x.ltr || ''} ${x.ltr5 || ''} ${x.ltr3 || ''} ${band} ${x.rm424_band || ''} ${x.fam} ${x.sub} ${x.gn} ${x.gc} ${x.c} ${r.typeLabel} ${r.isActiveL1 ? 'active dual-intact l1 retrotransposition' : ''} ${x.sd ? 'segdup segmental duplication' : ''} ${ccreSearchTerms(ccre)} ${tfbs} ${r.teExonInfo || ''} ${rsids} ${gwasTargets} ${tr ? tr.tgw + ' ' + tr.tqtl + ' ' + tr.tag : ''}`;
   } else if (r.kind === 'epigenome') {
     base = `${x.mod} ${x.tid} ${x.fam} ${x.sub} ${x.c} ${band} ${x.notes}`;
   } else if (r.kind === 'teorf') {
@@ -10069,7 +10141,7 @@ function renderNoncodingSchematicSvg(r) {
       <text x="10" y="13" font-size="9.8" font-weight="600" fill="#4d4d4d">${esc(x.sym)} · ${kb} kb ${esc(cleanClassLabel(x.bt))} (${st}) · ${x.ribo ? 'Ribo-seq translated smORF' : 'non-coding RNA'}</text>
       <rect x="10" y="22" width="520" height="16" rx="1" fill="${x.ribo ? '#2c5f8a' : '#52606d'}"/>
       <text x="270" y="33.5" text-anchor="middle" font-size="9" font-weight="600" fill="#ffffff">${esc(x.ensg || x.sym)} · ${esc(x.c)}:${(x.s || 0).toLocaleString()}–${(x.e || 0).toLocaleString()}</text>
-      <text x="10" y="54" font-size="8.8" fill="#525252">Top tumor RNA (${esc(x.bc || 'TCGA')}: ${cancerPct}%) · Healthy GTEx ceiling: ${x.gtex != null && x.gtex > 0 ? x.gtex + ' TPM (' + esc(x.gtis || 'max') + ')' : (x.gtex === 0 ? '0 TPM' : 'not detected')}</text>
+      <text x="10" y="54" font-size="8.8" fill="#525252">Top tumor RNA (${esc(x.bc ? (TCGA_FULL_NAME[x.bc] ? `${x.bc} — ${TCGA_FULL_NAME[x.bc]}` : x.bc) : 'TCGA')}: ${cancerPct}%) · Healthy GTEx ceiling: ${x.gtex != null && x.gtex > 0 ? x.gtex + ' TPM (' + esc(x.gtis || 'max') + ')' : (x.gtex === 0 ? '0 TPM' : 'not detected')}</text>
       <rect x="10" y="59" width="520" height="8" rx="1" fill="#e8e8e8"/>
       <rect x="10" y="59" width="${(cancerPct * 5.2).toFixed(1)}" height="8" rx="1" fill="#3d4f63"/>
     </svg></div></div>`;
@@ -11322,7 +11394,7 @@ function renderTxFusionSection(r) {
   const jRows = Array.isArray(tf.junctions) ? tf.junctions.map(j => `<tr>
     <td><strong>${esc(j.route)}</strong><div class="note-line mono" style="font-size:11px;">${esc(j.intron)}</div></td>
     <td class="mono" style="font-size:11px;">${esc(j.tx || '—')}</td>
-    <td style="font-size:11.5px;">${esc(j.tcga_ge3 || '—')}</td>
+    <td style="font-size:11.5px;">${j.tcga_ge3 ? annotateTcgaAcronymsHtml(j.tcga_ge3) : '—'}</td>
     <td style="font-size:11.5px;">${esc(j.gtex_ge3 || '—')}</td>
     <td style="font-size:11.5px;">${esc(j.kidney_12 || '—')}</td>
   </tr>`).join('') : '';
@@ -11620,16 +11692,425 @@ function renderTandem754Section(t) {
       ${t.con_by_pop ? `<dt>Contracted by pop</dt><dd class="mono" style="font-size:12px;">${esc(fmtPopRatioList(t.con_by_pop))}</dd>` : ''}
       ${t.ref_tsd ? `<dt>Outer TSD &amp; LTR div</dt><dd class="mono">${esc(t.ref_tsd)} (${(t.ref_tsd_mm ?? 0) === 0 ? 'exact, 0 mismatches' : `${t.ref_tsd_mm} mismatch${t.ref_tsd_mm === 1 ? '' : 'es'}`})${t.ref_outer_ltr_div != null ? ` · outer LTR div ${t.ref_outer_ltr_div}%` : ''}</dd>` : ''}
       ${t.max_unit_orf_aa ? `<dt>Max unit ORF</dt><dd>${t.max_unit_orf_aa} aa</dd>` : ''}
-      ${ex ? `<dt>recount3 TPM</dt><dd>${exTierLbl ? `<strong>${esc(exTierLbl)}</strong> · ` : ''}top tumor median <strong>${exTumTpm.toFixed(2)} TPM</strong>${exTumTpm >= 0.005 && ex.top_tum_grp ? ` (${esc(ex.top_tum_grp)})` : ''} · somatic max ${Number(ex.max_som_med_tpm || 0).toFixed(2)} TPM${ex.overlap_genes?.length ? ` · overlaps ${linkifyPanBio(ex.overlap_genes.join(', '))}` : ''}<span class="sub">STAR coverage TPM.</span></dd>` : ''}
+      ${ex ? `<dt>recount3 TPM</dt><dd>${exTierLbl ? `<strong>${esc(exTierLbl)}</strong> · ` : ''}top tumor median <strong>${exTumTpm.toFixed(2)} TPM</strong>${exTumTpm >= 0.005 && ex.top_tum_grp ? ` (${annotateTcgaAcronymsHtml(ex.top_tum_grp)})` : ''} · somatic max ${Number(ex.max_som_med_tpm || 0).toFixed(2)} TPM${ex.overlap_genes?.length ? ` · overlaps ${linkifyPanBio(ex.overlap_genes.join(', '))}` : ''}<span class="sub">STAR coverage TPM.</span></dd>` : ''}
     </dl>
     ${bars}
     <p class="note-line" style="font-size:11px;margin-top:4px;">* GRCh38 reference copy count.</p>
   </div>`;
 }
 
+const SUNBURST_SP_COLORS = {
+  AFR: '#E68A39',
+  AMR: '#8E63A8',
+  EAS: '#6A9F63',
+  EUR: '#5583AF',
+  SAS: '#D8BD4D',
+  Unknown: '#888888',
+};
+const SUNBURST_SP_ORDER = ['AFR', 'AMR', 'EAS', 'EUR', 'SAS', 'Unknown'];
+
+const EVO_SP_META = [
+  ['panTro6',  'Chimp',     'Pan troglodytes (6.4 Ma)'],
+  ['panPan3',  'Bonobo',    'Pan paniscus (6.4 Ma)'],
+  ['gorGor6',  'Gorilla',   'Gorilla gorilla (9.1 Ma)'],
+  ['ponAbe3',  'Orang',     'Pongo abelii / pygmaeus (15.8 Ma)'],
+  ['nomLeu3',  'Gibbon',    'Nomascus / Symphalangus (20.2 Ma)'],
+  ['rheMac10', 'Rhesus',    'Macaca mulatta (28.8 Ma)'],
+  ['papAnu4',  'Baboon',    'Papio anubis (28.8 Ma)'],
+  ['chlSab2',  'Vervet',    'Chlorocebus sabaeus (28.8 Ma)'],
+  ['calJac4',  'Marmoset',  'Callithrix jacchus (43.0 Ma)'],
+  ['saiBol1',  'Sq. Mky',   'Saimiri boliviensis (43.0 Ma)'],
+  ['tarSyr2',  'Tarsier',   'Carlito syrichta (67.1 Ma)'],
+  ['micMur3',  'Lemur',     'Microcebus murinus (74.0 Ma)'],
+  ['otoGar3',  'Bushbaby',  'Otolemur garnettii (74.0 Ma)'],
+  ['tupBel1',  'TreeShrew', 'Tupaia belangeri (82.0 Ma)'],
+  ['mm39',     'Mouse',     'Mus musculus (87.0 Ma)'],
+  ['canFam4',  'Dog',       'Canis lupus familiaris (94.0 Ma)'],
+];
+
+function getTeEvoRec(r) {
+  const store = DB.teEvo;
+  if (!store || !store.loci) return null;
+  const x = r?.raw || {};
+  const byId = store.by_id || {};
+  const keys = [];
+  if (x.loc) keys.push(x.loc, x.loc.replace(/_new$/, ''));
+  if (x.id) keys.push(x.id);
+  if (Array.isArray(x.leg)) x.leg.forEach(l => { if (l) keys.push(l); });
+  if (x.c && x.s > 0 && x.e >= x.s) keys.push(`${x.c}:${x.s}-${x.e}`);
+  for (let i = 0; i < keys.length; i++) {
+    const k = keys[i];
+    if (store.loci[k]) return store.loci[k];
+    const mapped = byId[k];
+    if (mapped && store.loci[mapped]) return store.loci[mapped];
+  }
+  return null;
+}
+
+function getTeSunburstRec(r) {
+  const store = DB.teSunburst;
+  if (!store || !store.loci) return null;
+  const x = r?.raw || {};
+  const byId = store.by_id || {};
+  const keys = [];
+  if (x.loc) keys.push(x.loc, x.loc.replace(/_new$/, ''));
+  if (x.id) keys.push(x.id);
+  if (Array.isArray(x.leg)) x.leg.forEach(l => { if (l) keys.push(l); });
+  if (x.c && x.s > 0 && x.e >= x.s) keys.push(`${x.c}:${x.s}-${x.e}`);
+  for (let i = 0; i < keys.length; i++) {
+    const k = keys[i];
+    if (store.loci[k]) return store.loci[k];
+    const mapped = byId[k];
+    if (mapped && store.loci[mapped]) return store.loci[mapped];
+  }
+  return null;
+}
+
+function renderAliasPillsHtml(x) {
+  if (!x) return '';
+  const list = Array.isArray(x.aliases) && x.aliases.length
+    ? x.aliases
+    : (x.alias ? String(x.alias).split(',').map(s => [s.trim(), null]).filter(([n]) => n) : []);
+  if (!list.length) return '';
+  const pills = list.map(([nm, hits]) => {
+    const tip = hits != null
+      ? `${nm}||${Number(hits).toLocaleString()} Europe PMC literature hits (ordered by published frequency)`
+      : `${nm}||Verified literature alternate name`;
+    const hitBadge = hits != null && Number(hits) > 0
+      ? `<span class="alias-pill-hits">${Number(hits).toLocaleString()}</span>`
+      : '';
+    return `<span class="alias-pill" data-tip="${esc(tip)}" title="${esc(tip.replace(/\|\|/g, ' · '))}">${esc(nm)}${hitBadge}</span>`;
+  }).join('');
+  const citNote = x.alias_cit ? `<span class="sub">${esc(x.alias_cit)}</span>` : '';
+  return `<dt>Alternate names</dt><dd><div class="alias-pills">${pills}</div>${citNote}</dd>`;
+}
+
+function fmtAgeMa(ma) {
+  if (ma == null || !Number.isFinite(Number(ma))) return '—';
+  const v = Number(ma);
+  if (v < 0.01) return '<10 kya';
+  if (v < 1.0) return `${Math.round(v * 1000).toLocaleString()} kya`;
+  return `${v.toFixed(v >= 10 ? 1 : 2)} Ma`;
+}
+
+function renderEvolutionaryAgeSection(r) {
+  const evo = getTeEvoRec(r);
+  if (!evo) return '';
+  const rows = [];
+
+  if (evo.v8) {
+    const v8 = evo.v8;
+    const convTag = v8.ok ? 'converged' : 'v8.2 MCMC in progress';
+    const cpTxt = v8.cp != null && v8.cp >= 0.5 ? ` · LTR conversion P=${Number(v8.cp).toFixed(2)}` : '';
+    rows.push(`<dt>Bayesian age (HML-2 v8)</dt><dd><strong>${fmtAgeMa(v8.med)}</strong> (95% HPD ${fmtAgeMa(v8.lo)}–${fmtAgeMa(v8.hi)}) · <span class="note-line">${esc(convTag)}${esc(cpTxt)}</span></dd>`);
+  }
+
+  if (evo.ltr) {
+    const l = evo.ltr;
+    const flagMap = {
+      LTR_HOMOGENIZATION_OR_GENE_CONV: 'LTR homogenization / gene conversion suspected (younger than orthology)',
+      LTR_SATURATED_OR_NEAR_SAT: 'Near K2P saturation (age is an underestimate)',
+      LTR_CHIMERIC_OR_MISMATCHED_PAIR: 'Mismatched flanking LTR subfamilies (excluded from clock estimate)',
+      LTR_OLDER_THAN_ORTHOLOGY: 'Higher divergence than orthology bracket (see rate / alignment note)',
+      Y_RATE_ADJUSTED: 'chrY male-biased substitution rate (~1.57x autosomal; raw autosomal-rate clock shown)',
+    };
+    const fNote = l.flag && l.flag !== 'OK' ? (flagMap[l.flag] || l.flag) : '';
+    const yNote = l.y_ma != null ? ` · Y-rate adj. ~${fmtAgeMa(l.y_ma)}` : '';
+    if (l.flag === 'LTR_CHIMERIC_OR_MISMATCHED_PAIR') {
+      rows.push(`<dt>5&prime;&ndash;3&prime; LTR clock</dt><dd><span class="note-line">${esc(fNote)}</span></dd>`);
+    } else {
+      rows.push(`<dt>5&prime;&ndash;3&prime; LTR clock</dt><dd><strong>${fmtAgeMa(l.ma)}</strong> (95% CI ${fmtAgeMa(l.lo)}–${fmtAgeMa(l.hi)}${esc(yNote)}) · ${l.d}/${l.bp} bp ${esc(l.sub)} (K2P ${Number(l.k2p).toFixed(4)}; Lebedev 2000 1.3&times;10<sup>&minus;9</sup>/bp/yr)${fNote ? `<span class="sub" style="color:#92400e;">${esc(fNote)}</span>` : ''}</dd>`);
+    }
+  }
+
+  if (evo.phylo) {
+    const p = evo.phylo;
+    const srcNote = p.src ? ` · ${p.src}` : '';
+    rows.push(`<dt>Orthology age bracket</dt><dd><strong>${esc(p.lbl)}</strong>${p.note ? `<span class="sub">${esc(p.note)}${esc(srcNote)}</span>` : (srcNote ? `<span class="sub">${esc(p.src)}</span>` : '')}</dd>`);
+  }
+
+  const sb = getTeSunburstRec(r);
+  const tmrcaParts = [];
+  if (evo.v8 && evo.v8.mrca != null) {
+    tmrcaParts.push(`<strong>${fmtAgeMa(evo.v8.mrca)}</strong> (95% HPD ${fmtAgeMa(evo.v8.mrca_lo)}–${fmtAgeMa(evo.v8.mrca_hi)}; Bayesian v8)`);
+  }
+  if (sb && sb.tmrca_ka != null && sb.n_hap >= 2) {
+    tmrcaParts.push(`<strong>${sb.tmrca_ka >= 1000 ? (sb.tmrca_ka / 1000).toFixed(2) + ' Ma' : Math.round(sb.tmrca_ka).toLocaleString() + ' kya'}</strong> (coalescent across ${sb.n_hap.toLocaleString()} haps; S=${sb.S})`);
+  }
+  if (tmrcaParts.length) {
+    rows.push(`<dt>Human TMRCA</dt><dd>${tmrcaParts.join(' · ')}</dd>`);
+  }
+
+  if (evo.ils) {
+    rows.push(`<dt>Phylogenetic pattern</dt><dd><strong>${esc(evo.ils.cls)}</strong> — ${esc(evo.ils.note)}</dd>`);
+  }
+
+  if (evo.lit) {
+    const sup = (evo.v8 || (evo.ltr && evo.ltr.flag !== 'LTR_CHIMERIC_OR_MISMATCHED_PAIR')) ? ' (superseded above where our own dating is available)' : '';
+    rows.push(`<dt>Literature age</dt><dd>${esc(evo.lit.age)} · <span class="note-line">${esc(evo.lit.cit)}${esc(sup)}</span></dd>`);
+  }
+
+  // Species orthology strip
+  let spStripHtml = '';
+  if (evo.sp && evo.sp.length >= 6) {
+    const codeMeta = {
+      P: ['Present', 'phylo-pres', 'Orthologous TE present'],
+      S: ['Solo-LTR', 'phylo-solo', 'Orthologous solo-LTR present'],
+      F: ['Partial', 'phylo-part', 'Partial or expanded ortholog present'],
+      A: ['Absent', 'phylo-abs', 'Clean empty pre-integration site'],
+      I: ['Indep. ins.', 'phylo-abs', 'Absent (independent unrelated insertion at site)'],
+      D: ['Host del.', 'phylo-del', 'Secondary host deletion spanning insertion site'],
+      U: ['Structural', 'phylo-amb', 'Unaligned due to segmental duplication, rearrangement, or assembly gap'],
+      '-': ['N/A', 'phylo-amb', 'Not evaluated'],
+    };
+    const showIdxs = [0, 1, 2, 3, 4, 5, 6, 8, 10, 11, 14, 15];
+    const t2tMask = evo.t2t || '';
+    const cells = showIdxs.map(idx => {
+      if (idx >= evo.sp.length) return '';
+      const ch = evo.sp[idx];
+      const [lbl, cls, desc] = codeMeta[ch] || codeMeta.U;
+      const [, shortNm, fullTax] = EVO_SP_META[idx];
+      const isT2t = t2tMask[idx] === '1';
+      const tip = `${fullTax}||${desc} (${isT2t ? 'T2T-Primate verified' : (idx < 6 && evo.cur ? 'Curated / UCSC chain' : 'UCSC chain')})`;
+      return `<div class="phylo-cell ${cls}" data-tip="${esc(tip)}" title="${esc(tip.replace(/\|\|/g, ' · '))}"><strong>${esc(shortNm)}</strong><span>${esc(lbl)}${isT2t ? ' · T2T' : ''}</span></div>`;
+    }).filter(Boolean).join('');
+    if (cells) {
+      spStripHtml = `<div style="margin-top:8px;"><div class="note-line" style="font-size:11.2px;margin-bottom:3px;"><strong>Multi-species orthology</strong> (16 UCSC primate/mammal chains + 8 T2T-Primate assemblies; hover for details):</div><div class="phylo-strip">${cells}</div></div>`;
+    }
+  }
+
+  // Archaic hominin strip
+  let arcHtml = '';
+  if (evo.arc) {
+    const a = evo.arc;
+    const arcCodeMap = {
+      P: ['Present', 'phylo-pres', 'Junction-spanning reads confirm TE presence'],
+      A: ['Empty allele', 'phylo-abs', 'Empty-site spanning reads at diploid-like ratio (0.05–0.35 of flanks; bwa aln cannot exclude rare 0/1 het)'],
+      H: ['Low / Het?', 'phylo-part', 'Low empty-site ratio (<5% of flanks) or mixed signal; possible archaic carrier, requires bwa mem realignment'],
+      L: ['Low cov / Unver.', 'phylo-amb', 'Low unique flanking depth, paralogous region, or unverified no-junction call under bwa aln'],
+      U: ['Uncallable', 'phylo-amb', 'Not callable in hg19 archaic alignment'],
+    };
+    const allGenomes = [
+      ['Altai', 'Altai Neand. (52×)', a.al, a.al_s],
+      ['Vindija', 'Vindija 33.19 (30×)', a.vi, a.vi_s],
+      ['Chagyrskaya', 'Chagyrskaya 8 (27×)', a.ch, a.ch_s],
+      ['Denisova', 'Denisova 3 (30×)', a.de, a.de_s],
+    ].filter(([, , code]) => Boolean(code));
+    const tiles = allGenomes.map(([, title, code, st]) => {
+      const [lbl, cls, desc] = arcCodeMap[code || 'U'] || arcCodeMap.U;
+      const tip = `${title}||${desc}${st ? '||' + st : ''}`;
+      return `<div class="phylo-cell ${cls}" data-tip="${esc(tip)}" title="${esc(tip.replace(/\|\|/g, ' · '))}"><strong>${esc(title)}</strong><span>${esc(lbl)}</span></div>`;
+    }).join('');
+    const mhsBadge = a.mhs_hi
+      ? `<span class="archaic-badge-mhs" data-tip="High-AF (≥50% in humans) modern-human-specific candidate||Empty pre-integration allele detected at diploid-like ratio (0.05–0.35) across all 3 high-coverage archaics (Altai, Vindija, Denisova) with zero soft-clips; bwa aln BAMs cannot strictly rule out rare 0/1 heterozygotes.">High-AF modern-human-specific (&lt;550–700 kya)</span>`
+      : '';
+    const sumLine = a.lbl ? `<span class="note-line" style="font-size:11.2px;"> · ${esc(a.lbl)}</span>` : '';
+    const gridStyle = allGenomes.length === 3 ? ' style="grid-template-columns:repeat(3,minmax(0,1fr));"' : '';
+    arcHtml = tiles ? `<div style="margin-top:8px;"><div style="font-size:11.5px;margin-bottom:3px;"><strong>Archaic hominins</strong>${sumLine}${mhsBadge}</div><div class="archaic-strip"${gridStyle}>${tiles}</div></div>` : '';
+  }
+
+  if (!rows.length && !spStripHtml && !arcHtml) return '';
+  const secTitle = arcHtml
+    ? 'Evolutionary age, orthology &amp; archaic hominins'
+    : 'Evolutionary age &amp; multi-species orthology';
+  return `<div class="sheet-sec"><h4>${secTitle}</h4>
+    ${rows.length ? `<dl class="kv">${rows.join('')}</dl>` : ''}
+    ${spStripHtml}
+    ${arcHtml}
+  </div>`;
+}
+
+function buildSunburstPieSvg(cx, cy, r, spObj, tip) {
+  const entries = [];
+  let tot = 0;
+  SUNBURST_SP_ORDER.forEach(k => {
+    const v = Number(spObj?.[k] || 0);
+    if (v > 0) { entries.push([k, v]); tot += v; }
+  });
+  if (!tot) {
+    return `<circle cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="${r.toFixed(1)}" fill="#cbd5e1" stroke="#334155" stroke-width="0.9" data-tip="${esc(tip)}"/>`;
+  }
+  if (entries.length === 1) {
+    const col = SUNBURST_SP_COLORS[entries[0][0]] || '#888888';
+    return `<circle cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="${r.toFixed(1)}" fill="${col}" stroke="#1e293b" stroke-width="0.85" data-tip="${esc(tip)}"/>`;
+  }
+  let ang = -Math.PI / 2;
+  const slices = entries.map(([k, v]) => {
+    const sweep = (v / tot) * Math.PI * 2;
+    const x1 = cx + r * Math.cos(ang), y1 = cy + r * Math.sin(ang);
+    ang += sweep;
+    const x2 = cx + r * Math.cos(ang), y2 = cy + r * Math.sin(ang);
+    const lg = sweep > Math.PI ? 1 : 0;
+    const col = SUNBURST_SP_COLORS[k] || '#888888';
+    return `<path d="M${cx.toFixed(2)},${cy.toFixed(2)} L${x1.toFixed(2)},${y1.toFixed(2)} A${r.toFixed(2)},${r.toFixed(2)} 0 ${lg},1 ${x2.toFixed(2)},${y2.toFixed(2)} Z" fill="${col}"/>`;
+  }).join('');
+  return `<g data-tip="${esc(tip)}">${slices}<circle cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="${r.toFixed(1)}" fill="none" stroke="#1e293b" stroke-width="0.85"/></g>`;
+}
+
+function renderHaplotypeSunburstSection(r) {
+  const sb = getTeSunburstRec(r);
+  if (!sb) return '';
+  const net = sb.net || null;
+  const nodes = Array.isArray(net?.nodes) ? net.nodes : [];
+  const totalHap = sb.n_hap || net?.n_hap || 0;
+  if (!totalHap) return '';
+
+  const CX = 160, CY = 160, R_ROOT = 33, R_HALO = 38.5;
+  let svgHtml = '';
+
+  if (nodes.length >= 2) {
+    const byId = new Map();
+    const children = new Map();
+    nodes.forEach(nd => { byId.set(nd.id, nd); children.set(nd.id, []); });
+    nodes.forEach(nd => {
+      if (nd.p >= 0 && children.has(nd.p)) children.get(nd.p).push(nd);
+    });
+    const root = nodes.find(nd => nd.p < 0) || nodes[0];
+    const maxSatN = Math.max(1, ...nodes.filter(nd => nd.id !== root.id).map(nd => nd.n || 1));
+
+    const weightOf = (id) => {
+      const ch = children.get(id) || [];
+      if (!ch.length) return 1;
+      return ch.reduce((a, c) => a + weightOf(c.id), 0);
+    };
+
+    const pos = new Map();
+    pos.set(root.id, { x: CX, y: CY, r: R_ROOT, depth: 0 });
+
+    const placeChildren = (pid, aStart, aEnd, depth) => {
+      const ch = children.get(pid) || [];
+      if (!ch.length) return;
+      const totW = ch.reduce((a, c) => a + weightOf(c.id), 0) || ch.length;
+      let curA = aStart;
+      const pPos = pos.get(pid);
+      ch.forEach(c => {
+        const w = weightOf(c.id);
+        const span = (aEnd - aStart) * (w / totW);
+        const midA = curA + span / 2;
+        const cr = Math.max(6.5, Math.min(20, 5.5 + 14.5 * Math.sqrt((c.n || 1) / maxSatN)));
+        const stepDist = depth === 1 ? 82 : (depth === 2 ? 46 : 34);
+        let nx = pPos.x + Math.cos(midA) * stepDist;
+        let ny = pPos.y + Math.sin(midA) * stepDist;
+        nx = Math.max(cr + 8, Math.min(312 - cr, nx));
+        ny = Math.max(cr + 8, Math.min(312 - cr, ny));
+        pos.set(c.id, { x: nx, y: ny, r: cr, depth });
+        placeChildren(c.id, curA, curA + span, depth + 1);
+        curA += span;
+      });
+    };
+    placeChildren(root.id, -Math.PI / 2, Math.PI * 1.5, 1);
+
+    // Draw spokes + white step pills first
+    const spokes = [];
+    const pills = [];
+    nodes.forEach(nd => {
+      if (nd.p < 0 || !pos.has(nd.p) || !pos.has(nd.id)) return;
+      const a = pos.get(nd.p), b = pos.get(nd.id);
+      const dx = b.x - a.x, dy = b.y - a.y;
+      const dist = Math.hypot(dx, dy) || 1;
+      const ux = dx / dist, uy = dy / dist;
+      const rStart = a.depth === 0 ? R_HALO : a.r;
+      const x1 = a.x + ux * rStart, y1 = a.y + uy * rStart;
+      const x2 = b.x - ux * b.r, y2 = b.y - uy * b.r;
+      spokes.push(`<line x1="${x1.toFixed(1)}" y1="${y1.toFixed(1)}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}" stroke="#64748b" stroke-width="1.15"/>`);
+      if (nd.s > 0 && dist > 26) {
+        const mx = (x1 + x2) / 2, my = (y1 + y2) / 2;
+        const sTxt = String(nd.s);
+        const pw = sTxt.length >= 2 ? 15 : 11;
+        pills.push(`<rect x="${(mx - pw / 2).toFixed(1)}" y="${(my - 6).toFixed(1)}" width="${pw}" height="12" rx="3" fill="#ffffff" stroke="#94a3b8" stroke-width="0.7"/><text x="${mx.toFixed(1)}" y="${(my + 3.2).toFixed(1)}" text-anchor="middle" font-size="8.2" font-weight="600" fill="#334155">${esc(sTxt)}</text>`);
+      }
+    });
+
+    // Draw pies
+    const pies = nodes.map(nd => {
+      const p = pos.get(nd.id);
+      if (!p) return '';
+      const pct = totalHap ? ((nd.n / totalHap) * 100).toFixed(1) : '0.0';
+      const spTxt = SUNBURST_SP_ORDER.filter(k => (nd.sp?.[k] || 0) > 0).map(k => `${k} ${nd.sp[k]}`).join(', ');
+      const hdr = nd.p < 0 ? `Modal haplotype · n=${nd.n} (${pct}%)` : `Haplotype #${nd.id} · n=${nd.n} (${pct}%) · ${nd.d} SNP${nd.d === 1 ? '' : 's'} from modal`;
+      const tip = `${hdr}||${spTxt || 'No superpop counts'}`;
+      return buildSunburstPieSvg(p.x, p.y, p.r, nd.sp, tip);
+    }).join('');
+
+    const presentSps = SUNBURST_SP_ORDER.filter(k => nodes.some(nd => (nd.sp?.[k] || 0) > 0));
+    const legendHtml = presentSps.map(k => `<span><i style="background:${SUNBURST_SP_COLORS[k]};"></i>${esc(k)}</span>`).join('');
+    const tailUniq = Math.max(0, (net.n_uniq || nodes.length) - nodes.length);
+    const tailTxt = net.tail_n > 0 ? `<div class="note-line" style="font-size:10.3px;margin-top:3px;">Top ${nodes.length} of ${net.n_uniq} unique haplotypes shown (${tailUniq} rare types, n=${net.tail_n} alleles)</div>` : '';
+
+    svgHtml = `<div class="sunburst-svg-box">
+      <svg viewBox="0 0 320 320" width="290" height="290" role="img" aria-label="Haplotype diversity sunburst network">
+        ${spokes.join('')}
+        <circle cx="${CX}" cy="${CY}" r="${R_HALO}" fill="#ffffff" stroke="#94a3b8" stroke-width="1"/>
+        ${pies}
+        ${pills.join('')}
+      </svg>
+      <div class="sunburst-legend">${legendHtml}</div>
+      ${tailTxt}
+    </div>`;
+  } else if (nodes.length === 1) {
+    const nd = nodes[0];
+    const spTxt = SUNBURST_SP_ORDER.filter(k => (nd.sp?.[k] || 0) > 0).map(k => `${k} ${nd.sp[k]}`).join(', ');
+    const presentSps = SUNBURST_SP_ORDER.filter(k => (nd.sp?.[k] || 0) > 0);
+    const legendHtml = presentSps.map(k => `<span><i style="background:${SUNBURST_SP_COLORS[k]};"></i>${esc(k)}</span>`).join('');
+    svgHtml = `<div class="sunburst-svg-box">
+      <svg viewBox="0 0 180 120" width="170" height="114" role="img" aria-label="Monomorphic haplotype circle">
+        ${buildSunburstPieSvg(90, 60, 38, nd.sp, `Monomorphic haplotype · n=${nd.n} (100%)||${spTxt}`)}
+      </svg>
+      <div class="sunburst-legend">${legendHtml}</div>
+      <div class="note-line" style="font-size:10.5px;margin-top:3px;">Single identical haplotype across ${nd.n} alleles</div>
+    </div>`;
+  }
+
+  const srcLbl = sb.src === 'hml2_kcon_msa' ? 'HPRC long-read KCON MSA'
+    : 'HPRC Rel. 2 long-read wave VCF';
+  const tmrcaLbl = sb.tmrca_ka != null
+    ? (sb.tmrca_ka >= 1000 ? `${(sb.tmrca_ka / 1000).toFixed(2)} Ma` : `${Math.round(sb.tmrca_ka).toLocaleString()} kya`)
+    : '—';
+
+  const statsHtml = `<div class="sunburst-stats"><dl class="kv">
+    <dt>Haplotypes</dt><dd><strong>${totalHap.toLocaleString()}</strong>${net?.n_uniq ? ` · ${net.n_uniq.toLocaleString()} unique` : ''}</dd>
+    <dt>Aligned span</dt><dd class="mono">${(sb.bp || 0).toLocaleString()} bp · S = ${sb.S ?? 0} SNPs</dd>
+    <dt>Nucleotide div (&pi;)</dt><dd class="mono">${sb.pi != null ? Number(sb.pi).toFixed(5) : '—'}${sb.theta_w != null ? ` · &theta;<sub>W</sub> ${Number(sb.theta_w).toFixed(5)}` : ''}</dd>
+    ${sb.tajima_d != null ? `<dt>Tajima&rsquo;s D</dt><dd class="mono">${Number(sb.tajima_d).toFixed(3)}</dd>` : ''}
+    <dt>Coalescent TMRCA</dt><dd><strong>${esc(tmrcaLbl)}</strong>${sb.max_d_snp != null ? ` · max ${sb.max_d_snp} SNPs from modal` : ''}</dd>
+    <dt>Dataset</dt><dd><span class="note-line">${esc(srcLbl)}</span></dd>
+  </dl></div>`;
+
+  return `<div class="sheet-sec"><h4>Sequence diversity &amp; haplotype sunburst</h4>
+    <div class="sunburst-wrap">${svgHtml}${statsHtml}</div>
+  </div>`;
+}
+
+function renderOnt932Section(r) {
+  const ont = getTeEvoRec(r)?.ont;
+  if (!ont) return '';
+  if (!ont.routed) {
+    return `<div class="sheet-sec"><h4>1000 Genomes ONT long-read cohort (932 / 976 samples)</h4>
+      <p class="note-line" style="margin:0;font-size:12px;">Content-routed locus (<code>${esc(ont.route || 'UNRESOLVED_CONTENT_ROUTE')}</code>) awaiting v9.2 re-routing; prior-weighted v9.1 calls are intentionally withheld. 44 of 976 cohort samples remain pending.</p>
+    </div>`;
+  }
+  const cfPct = ont.cf != null ? `${(ont.cf * 100).toFixed(1)}%` : '—';
+  const sf = ont.sf || {};
+  const sfParts = Object.entries(sf).filter(([, v]) => v > 0.005).sort((a, b) => b[1] - a[1])
+    .map(([k, v]) => `${k.replace(/_/g, ' ')} ${(v * 100).toFixed(1)}%`);
+  const bars = ont.sp ? popBars(
+    ont.sp.AFR, ont.sp.AMR, ont.sp.EAS, ont.sp.EUR, ont.sp.SAS, false, '1k-ONT',
+    '1000 Genomes ONT carrier frequency',
+    `% of ${ont.n_eval} completed 1k-ONT samples (44/976 pending) with supported long-read evidence at this locus · overall ${cfPct} (${ont.n_sup}/${ont.n_eval})`
+  ) : '';
+  return `<div class="sheet-sec"><h4>1000 Genomes ONT long-read validation (932 / 976 completed)</h4>
+    <dl class="kv">
+      <dt>Carrier frequency</dt><dd><strong>${cfPct}</strong> (${ont.n_sup}/${ont.n_eval} supported samples${ont.chrY ? '; males only' : ''} · 44/976 pending)</dd>
+      <dt>Long-read support</dt><dd>Mean ${ont.ev_r != null ? Number(ont.ev_r).toFixed(1) : '—'} evidence reads · mean CN ${ont.cn != null ? Number(ont.cn).toFixed(2) : '—'} (max ${ont.max_cn ?? '—'}x${ont.mc ? `, ${ont.mc} multi-copy` : ''})</dd>
+      ${sfParts.length ? `<dt>Structural calls</dt><dd>${esc(sfParts.join(' · '))}</dd>` : ''}
+    </dl>
+    ${bars}
+  </div>`;
+}
+
 function openRecordSheet(r, pushUrl = true, navOpts = null) {
   if (!r) return;
-  const needsDetail = r.kind === 'hml2' || r.kind === 'locus' || r.kind === 'tandem_herv' || r.kind === 'sololtr' || r.kind === 'teorf';
+  const needsDetail = r.kind === 'hml2' || r.kind === 'locus' || r.kind === 'mei' || r.kind === 'tandem_herv' || r.kind === 'sololtr' || r.kind === 'teorf';
   if (needsDetail && !detailDataLoaded && !navOpts?._skipDetailWait) {
     return ensureDetailData().then(() => openRecordSheet(DB.byUid[r.uid] || r, pushUrl, { ...(navOpts || {}), _skipDetailWait: true }));
   }
@@ -11669,6 +12150,7 @@ function openRecordSheet(r, pushUrl = true, navOpts = null) {
   if (r.kind === 'mei') {
     body += `<dl class="kv">
       <dt>Origin / Source</dt><dd>${esc(r.origin)}</dd>
+      ${renderAliasPillsHtml(x)}
       <dt>GRCh38 coords</dt><dd class="mono">${fmtCoord(x.c, x.s, x.e)}${fmtSt(x.st)}${r.band ? ' · ' + esc(r.band) : ''}</dd>
       <dt>Element &amp; length</dt><dd><strong>${esc(x.sub)}</strong> · ${esc(x.cls === 'LINE1' ? 'LINE-1' : x.cls)} · ${x.len.toLocaleString()} bp</dd>
       <dt>Reference status</dt><dd>${x.src === 'NONREF' ? 'Non-reference insertion absent from GRCh38' : 'Present in GRCh38, polymorphically absent in humans'}</dd>
@@ -11716,7 +12198,7 @@ function openRecordSheet(r, pushUrl = true, navOpts = null) {
       <dt>TE-exon overlap</dt><dd>${x.te_nx > 0 ? `<strong>${x.te_nx}/${x.nx} ${x.nx === 1 ? 'exon overlaps' : 'exons overlap'} TEs</strong> · ${x.te_bp.toLocaleString()} bp · ${fmtTePct(x.te_pct, x.te_bp)} of spliced length<br/><span class="note-line">${esc(spaceCommas(x.te_cls))} — ${esc(spaceCommas(x.te_sub))}</span>` : 'No TE-overlapping exons'}</dd>
       ${x.poly_te ? `<dt>Polymorphic TE</dt><dd>${renderPolyTeLinksHtml(x.poly_te)}</dd>` : ''}
       ${x.gtex != null ? `<dt>Healthy GTEx max</dt><dd>${x.gtex} TPM · ${esc(x.gtis || '')}</dd>` : ''}
-      ${x.top ? `<dt>Cancer RNA</dt><dd>${esc(cleanCancerText(x.top))}</dd>` : ''}
+      ${x.top ? `<dt>Cancer RNA</dt><dd>${annotateTcgaAcronymsHtml(cleanCancerText(x.top))}</dd>` : ''}
     </dl></div>`;
     topSchematic = renderRnaTeBarSvg(r);
     body += renderRegBlock({ ...r, teExonInfo: (r.kind === 'hml2' || r.kind === 'locus') ? '' : r.teExonInfo, polyTeInfo: '' });
@@ -11809,7 +12291,9 @@ function openRecordSheet(r, pushUrl = true, navOpts = null) {
         }
         return esc(joinFamSub(x.fam, x.sub));
       })()}</dd>
+      ${renderAliasPillsHtml(x)}
       ${hml2TypeLine ? `<dt>HML-2 subtype</dt><dd><strong>${esc(hml2TypeLine)}</strong></dd>` : ''}
+      ${(r.kind === 'hml2' && (x.et === 'solo_ltr' || x.et === 'HML2_SOLO_LTR') && (x.prv > 0 || x.routes?.n > 0 || x.cnv?.prv > 0)) ? `<dt>GRCh38 allele note</dt><dd>Solo-LTR is fixed in GRCh38; the rare full-length proviral allele (${x.prv}/${x.nh} HPRC haps) is <strong>non-reference</strong> (absent from GRCh38).</dd>` : ''}
       ${r.kind === 'hml2' && !isPureSolo && x.acc ? `<dt>Accessory ORF</dt><dd><strong>${esc(x.acc)}</strong>${x.acc_st ? ' — ' + esc(String(x.acc_st).replace(/\((\d+)\/(\d+)([^)]*)\)/g, (_, a, b, rest) => `(${a}/${b}${rest}, ${Number(b) ? ((Number(a) / Number(b)) * 100).toFixed(1) : '0.0'}%)`)) : ''}</dd>` : ''}
       ${r.uniprot ? `<dt>UniProtKB</dt><dd>${uniprotLinksHtml(r.uniprot)}</dd>` : ''}
       ${r.kind === 'hml2' && Array.isArray(x.leg) && x.leg.length ? `<dt>Merged IDs</dt><dd class="mono">${esc(x.leg.join(', '))}</dd>` : ''}
@@ -12135,7 +12619,7 @@ function openRecordSheet(r, pushUrl = true, navOpts = null) {
       <dt>Ensembl ID</dt><dd class="mono">${linkifyPanBio(x.ensg)}</dd>
       <dt>GRCh38 coords</dt><dd class="mono">${fmtCoord(x.c, x.s, x.e)}${fmtSt(x.st)} · ${x.bp.toLocaleString()} bp${r.band ? ' · ' + esc(r.band) : ''}</dd>
       <dt>Healthy somatic</dt><dd>${x.gtex != null && x.gtex >= 0 ? x.gtex + ' TPM' : '—'}${x.gtex > 0 && x.gtis ? ' · ' + esc(x.gtis) : ''}</dd>
-      <dt>Cancer RNA</dt><dd>${esc(cleanCancerText(x.top) || `${x.bc} ${x.bpct}%`)}</dd>
+      <dt>Cancer RNA</dt><dd>${annotateTcgaAcronymsHtml(cleanCancerText(x.top) || `${x.bc} ${x.bpct}%`)}</dd>
     </dl></div>`;
     topSchematic = renderNoncodingSchematicSvg(r);
     body += `<div class="sheet-sec"><h4>Genomic DNA sequence</h4>
@@ -12276,6 +12760,11 @@ function openRecordSheet(r, pushUrl = true, navOpts = null) {
 
   if (r.kind !== 'tandem_herv' && r.tandem) body += renderTandemArrayTracksSvg(r.tandem) + renderTandem754Section(r.tandem);
   if (r.raw?.tx_fusion) body += renderTxFusionSection(r);
+  if (r.kind === 'hml2' || r.kind === 'locus' || r.kind === 'mei' || r.kind === 'tandem_herv' || r.kind === 'sololtr') {
+    body += renderEvolutionaryAgeSection(r);
+    body += renderHaplotypeSunburstSection(r);
+    if (r.kind === 'hml2') body += renderOnt932Section(r);
+  }
   if (topSchematic) topSchematic = wrapTopSchematicAccessible(topSchematic, r);
   if (topSchematic) body = topSchematic + body;
   body += renderPanGtexBlock(r);
