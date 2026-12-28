@@ -29,7 +29,7 @@ import xml.etree.ElementTree as ET
 from collections import Counter, defaultdict
 from pathlib import Path
 
-PAN_DATA = Path("/Users/Daniel/Documents/Gemini/HML2_Work/PanDarkDB/docs/data")
+PAN_DATA = Path("/Users/Daniel/Documents/Gemini/HML2_Work/DarkGenomeDB/docs/data")
 MECH_DIR = Path("/Users/Daniel/.gemini/antigravity/brain/da3eab81-72c3-4f22-a61b-80d417c077d0/scratch/mech_work")
 BURN_XLSX = Path("/Users/Daniel/Documents/HML-2 manuscript work/project/working/type1_ltr5hs_matched_control_agent/sources/pbio.3001826.s004.xlsx")
 

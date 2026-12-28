@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Regression tests for PanDarkDB data bundle, manifest, SQLite parity, API health, and frontend."""
+"""Regression tests for DarkGenomeDB data bundle, manifest, SQLite parity, API health, and frontend."""
 import gzip
 import hashlib
 import json
@@ -16,7 +16,7 @@ from urllib.request import urlopen
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
 DOCS = os.path.join(ROOT, "docs")
 DATA = os.path.join(DOCS, "data")
-SQLITE = os.path.join(ROOT, "api", "pandarkdb.sqlite")
+SQLITE = os.path.join(ROOT, "api", "darkgenomedb.sqlite")
 
 
 def sha256_file(path):
@@ -36,7 +36,7 @@ def load_json(name):
         return json.load(f)
 
 
-class TestPanDarkDB(unittest.TestCase):
+class TestDarkGenomeDB(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.manifest = load_json("manifest.json")
@@ -570,10 +570,11 @@ const body = 'const PAN_RELEASE_ID="test";\n'
 vm.runInNewContext(body, ctx);
 
 (async () => {
-  const singleCfg = { resource: 'PanDarkDB', tab: 'browse', lookupMode: 'single', q: 'HML-2', flank: '10000', lookupSubFilter: 'internal', browseSortCustomized: true, sort: { col: 'freq', dir: -1 } };
+  const singleCfg = { resource: 'DarkGenomeDB', tab: 'browse', lookupMode: 'single', q: 'HML-2', flank: '10000', lookupSubFilter: 'internal', browseSortCustomized: true, sort: { col: 'freq', dir: -1 } };
   await ctx.loadPanSettingsFile({ name: 's.json', text: async () => JSON.stringify(singleCfg) });
   const singleRes = { lf: lookupSubFilter, sortCustom: browseSortCustomized, sort: SORT_STATE.browse, flank: getEl('coord-flank').value, hash: lastHash };
 
+  // Also verify legacy PanDarkDB settings files remain backward-compatible on import
   const batchCfg = { resource: 'PanDarkDB', tab: 'browse', lookupMode: 'batch', q: '', batchText: 'SECRET_PATIENT_GENE_1\nchr1\t100\t200', flank: '10000', lookupSubFilter: 'partial', browseSortCustomized: true, sort: { col: 'fst', dir: -1 } };
   await ctx.loadPanSettingsFile({ name: 'b.json', text: async () => JSON.stringify(batchCfg) });
   const batchRes = { lf: lookupSubFilter, sortCustom: browseSortCustomized, sort: SORT_STATE.browse, flank: getEl('coord-flank').value, hash: lastHash, batchVal: getEl('batch-q').value };
@@ -600,7 +601,7 @@ vm.runInNewContext(body, ctx);
     def test_local_api_health(self):
         sys.path.insert(0, os.path.join(ROOT, "api"))
         import server as pan_api
-        srv = ThreadingHTTPServer(("127.0.0.1", 0), pan_api.PanDarkHandler)
+        srv = ThreadingHTTPServer(("127.0.0.1", 0), pan_api.DarkGenomeHandler)
         port = srv.server_address[1]
         t = threading.Thread(target=srv.serve_forever, daemon=True)
         t.start()
@@ -1188,7 +1189,7 @@ Promise.all([expIsBlob ? captured.text() : Promise.resolve(expText), failPromise
         aspec = importlib.util.spec_from_file_location("pan_api_srv", os.path.join(ROOT, "api", "server.py"))
         pan_api = importlib.util.module_from_spec(aspec)
         aspec.loader.exec_module(pan_api)
-        srv = pan_api.ThreadingHTTPServer(("127.0.0.1", 0), pan_api.PanDarkHandler)
+        srv = pan_api.ThreadingHTTPServer(("127.0.0.1", 0), pan_api.DarkGenomeHandler)
         port = srv.server_address[1]
         th = threading.Thread(target=srv.serve_forever, daemon=True)
         th.start()

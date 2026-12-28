@@ -14,7 +14,7 @@ import gzip
 import json
 from pathlib import Path
 
-DATA = Path("/Users/Daniel/Documents/Gemini/HML2_Work/PanDarkDB/docs/data")
+DATA = Path("/Users/Daniel/Documents/Gemini/HML2_Work/DarkGenomeDB/docs/data")
 
 sltr = json.load(open(DATA / "sololtr_217.json"))
 hml2 = json.load(open(DATA / "hml2_322.json"))

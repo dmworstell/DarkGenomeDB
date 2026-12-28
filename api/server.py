@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """
-PanDarkDB REST API Server (optional dynamic backend for programmatic NAR API access & custom domain hosting).
-Uses Python standard library + sqlite3 (or FastAPI/uvicorn if installed) against api/pandarkdb.sqlite.
+DarkGenomeDB REST API Server (optional dynamic backend for programmatic NAR API access & custom domain hosting).
+Uses Python standard library + sqlite3 (or FastAPI/uvicorn if installed) against api/darkgenomedb.sqlite.
 Run locally: python3 api/server.py --port 8010
 """
 import argparse
@@ -14,7 +14,7 @@ import struct
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import parse_qs, urlparse
 
-DB_PATH = os.path.join(os.path.dirname(__file__), "pandarkdb.sqlite")
+DB_PATH = os.path.join(os.path.dirname(__file__), "darkgenomedb.sqlite")
 DATA_DIR = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "docs", "data"))
 SHARDS_DIR = os.path.join(DATA_DIR, "shards")
 EXPR_DIR = os.path.join(DATA_DIR, "expr")
@@ -80,7 +80,7 @@ def query_db(sql, params=()):
     return rows
 
 
-class PanDarkHandler(BaseHTTPRequestHandler):
+class DarkGenomeHandler(BaseHTTPRequestHandler):
     def _send_json(self, obj, code=200):
         body = json.dumps(obj).encode("utf-8")
         self.send_response(code)
@@ -132,7 +132,7 @@ class PanDarkHandler(BaseHTTPRequestHandler):
             ok = len(mismatches) == 0 and bool(manifest)
             return self._send_json({
                 "status": "ok" if ok else "mismatch",
-                "service": "PanDarkDB API",
+                "service": "DarkGenomeDB API",
                 "build_date": manifest.get("build_date"),
                 "release_id": manifest.get("release_id"),
                 "release_short_id": manifest.get("release_short_id"),
@@ -802,12 +802,12 @@ class PanDarkHandler(BaseHTTPRequestHandler):
             return self._send_json({"metric": doc.get("metric"), "summary": doc.get("summary", {}), "matched": len(out), "offset": offset, "limit": limit, "returned": len(page), "results": page})
 
         if u.path == "/api/fasta":
-            fasta_path = os.path.join(DATA_DIR, "pandark_hprc_proteomics.fasta")
+            fasta_path = os.path.join(DATA_DIR, "darkgenomedb_hprc_proteomics.fasta")
             with open(fasta_path, "rb") as fh:
                 body = fh.read()
             self.send_response(200)
             self.send_header("Content-Type", "text/plain")
-            self.send_header("Content-Disposition", "attachment; filename=PanDarkDB_HPRC_Proteomics.fasta")
+            self.send_header("Content-Disposition", "attachment; filename=DarkGenomeDB_HPRC_Proteomics.fasta")
             self.send_header("Access-Control-Allow-Origin", "*")
             self.send_header("Content-Length", str(len(body)))
             self.end_headers()
@@ -817,11 +817,14 @@ class PanDarkHandler(BaseHTTPRequestHandler):
         return self._send_json({"error": "Not found", "endpoints": ["/api/health", "/api/manifest", "/api/files/<relpath>", "/api/ncorfs", "/api/te_loci", "/api/te_orfs", "/api/hml2_all", "/api/nonref_herv", "/api/shards/herv", "/api/shards/te", "/api/expr/groups", "/api/expr/search", "/api/expr/locus", "/api/expr/junctions", "/api/expr/exonized", "/api/tandem_herv", "/api/kidney_medulla", "/api/traits", "/api/noncoding", "/api/epigenome", "/api/fasta"]}, 404)
 
 
+PanDarkHandler = DarkGenomeHandler
+
+
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
     ap.add_argument("--host", default="127.0.0.1")
     ap.add_argument("--port", type=int, default=8010)
     args = ap.parse_args()
-    srv = ThreadingHTTPServer((args.host, args.port), PanDarkHandler)
-    print(f"PanDarkDB API listening on http://{args.host}:{args.port}")
+    srv = ThreadingHTTPServer((args.host, args.port), DarkGenomeHandler)
+    print(f"DarkGenomeDB API listening on http://{args.host}:{args.port}")
     srv.serve_forever()

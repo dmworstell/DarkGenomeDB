@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Rebuild PanDarkDB summary.json, api/pandarkdb.sqlite, and dated docs/data/manifest.json
+Rebuild DarkGenomeDB summary.json, api/darkgenomedb.sqlite, and dated docs/data/manifest.json
 directly from the live static files in docs/data/ (single source of truth).
 """
 import gzip
@@ -15,7 +15,7 @@ from collections import Counter
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
 DOCS = os.path.join(ROOT, "docs")
 DATA = os.path.join(DOCS, "data")
-SQLITE_PATH = os.path.join(ROOT, "api", "pandarkdb.sqlite")
+SQLITE_PATH = os.path.join(ROOT, "api", "darkgenomedb.sqlite")
 BUILD_DATE = "2026-12-27"
 
 
@@ -645,9 +645,9 @@ def main():
         "hap_members_mei.json.gz": ("exact per-haplotype HGSVC3 MEI membership index", "Lazy-loaded per-haplotype carrier/empty sample lists across all 14,790 HGSVC3 Alu, SVA, and LINE-1 MEIs", len(hm_mei_doc.get("mei", {})) if isinstance(hm_mei_doc, dict) else 0),
         "provirus_expr_mech.json.gz": ("GRCh38 HERV provirus expression & transcription mechanism profile", "Empirical 28,858-sample recount3 splice junctions, 24-cohort 6-window RNA-seq profiles, GENCODE v50 host/exon roles, RepeatMasker 4.2.4 5'/3' LTR structure, Burn et al. 2022 Table S1, and curated literature mechanisms", len(pm_doc.get("loci", {})) if isinstance(pm_doc, dict) else 0),
         "fasta_catalog.json": ("proteomics FASTA entry (JSON)", "HPRC non-ref & polymorphic dark-ORF proteomics FASTA", len(fasta_cat)),
-        "pandark_hprc_proteomics.fasta": ("proteomics FASTA sequence", "HPRC non-ref & polymorphic dark-ORF proteomics FASTA", count_fasta(os.path.join(DATA, "pandark_hprc_proteomics.fasta"))),
+        "darkgenomedb_hprc_proteomics.fasta": ("proteomics FASTA sequence", "HPRC non-ref & polymorphic dark-ORF proteomics FASTA", count_fasta(os.path.join(DATA, "darkgenomedb_hprc_proteomics.fasta"))),
         "cytobands_hg38.json": ("GRCh38 cytoband interval", "UCSC GRCh38 cytoBand", len(cytobands)),
-        "summary.json": ("summary document", f"PanDarkDB build {BUILD_DATE} (generated from live docs/data/)", 1),
+        "summary.json": ("summary document", f"DarkGenomeDB build {BUILD_DATE} (generated from live docs/data/)", 1),
     }
 
     files_manifest = {}
@@ -657,7 +657,7 @@ def main():
         fp = os.path.join(DATA, fname)
         if not os.path.isfile(fp):
             continue
-        unit, src, cnt = file_specs.get(fname, ("record", "PanDarkDB data bundle", None))
+        unit, src, cnt = file_specs.get(fname, ("record", "DarkGenomeDB data bundle", None))
         files_manifest[fname] = {
             "record_unit": unit,
             "count": cnt,
@@ -767,7 +767,7 @@ def main():
             asset_sha256[rel] = {"bytes": os.path.getsize(fp), "sha256": sha256_file(fp)}
 
     manifest = {
-        "resource": "PanDarkDB",
+        "resource": "DarkGenomeDB",
         "build_date": BUILD_DATE,
         "release_id": release_id,
         "release_short_id": release_short_id,
@@ -822,7 +822,7 @@ def main():
         "expr": expr_manifest,
         **({"audit_pass2_20261218": json.load(open(os.path.join(ROOT, "data_sources", "audit_pass2_20261218_receipt.json"), "r", encoding="utf-8"))} if os.path.isfile(os.path.join(ROOT, "data_sources", "audit_pass2_20261218_receipt.json")) else {}),
         "sqlite": {
-            "path": "api/pandarkdb.sqlite",
+            "path": "api/darkgenomedb.sqlite",
             "bytes": os.path.getsize(SQLITE_PATH),
             "sha256": sha256_file(SQLITE_PATH),
             "table_counts": sqlite_counts,
@@ -845,7 +845,7 @@ def main():
         json.dump(manifest, f, indent=2)
         f.write("\n")
 
-    print(f"PanDarkDB manifest, summary.json, and SQLite rebuilt (release_id={release_id}):")
+    print(f"DarkGenomeDB manifest, summary.json, and SQLite rebuilt (release_id={release_id}):")
     print(f"  browser_deduplicated_loci: {browser_loci_total:,}")
     print(f"  hml2: {len(hml2)} (cnv={len(hml2_with_cnv)}, phys={len(hml2_phys)}, dual={hml2_phys_dual}, unloc={len(hml2_unloc)}, mc={hml2_multicopy})")
     print(f"  te_loci: {len(te_loci)} (overlap_hml2={te_overlap_hml2}, unique={te_unique})")

@@ -34,7 +34,7 @@ from pathlib import Path
 
 import pysam
 
-ROOT = Path("/Users/Daniel/Documents/Gemini/HML2_Work/PanDarkDB")
+ROOT = Path("/Users/Daniel/Documents/Gemini/HML2_Work/DarkGenomeDB")
 DATA = ROOT / "docs/data"
 CACHE = ROOT / "scripts/.cache_cnv"
 NONHML_CACHE = ROOT / "scripts/.cache_non_hml2"

@@ -1,6 +1,7 @@
 __pycache__/
 *.pyc
 .DS_Store
+api/darkgenomedb.sqlite
 api/pandarkdb.sqlite
 logs/
 results/

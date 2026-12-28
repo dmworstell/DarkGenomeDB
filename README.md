@@ -1,12 +1,12 @@
-# PanDarkDB
+# DarkGenomeDB
 
 **Human Pangenome Variation of Dark-Genome Elements and Transposons**
 
-- **Live site:** https://dmworstell.github.io/PanDarkDB/
+- **Live site:** https://dmworstell.github.io/DarkGenomeDB/
 - **Sister epitope finder:** https://dmworstell.github.io/DarkEpi/
 - **Current release build:** `2026-12-27` (pre-alpha research build; see [`docs/data/manifest.json`](docs/data/manifest.json) for record units, exact counts, cohort definitions, and SHA-256 checksums).
 
-## What PanDarkDB Measures
+## What DarkGenomeDB Measures
 
 Reference annotation, insertion presence, proviral structure, and intact coding sequence are distinct measures and are reported with explicit cohort denominators rather than pooled.
 
@@ -29,7 +29,7 @@ Called across `39` primary HPRC LCL donors (`78` haplotypes; `fire_coverage >= 4
 
 ## Catalog Counts & Deduplication (Build 2026-12-27)
 
-The default browser view displays **77,030 catalog records** (matching `docs/data/manifest.json` and `docs/data/summary.json`, including `98` standalone classified tandem/segdup HERV arrays, with eight tables mirrored in `api/pandarkdb.sqlite`). While identifiers overlapping across files are counted once, a transcript, an overlapping TE, an ORF, and a regulatory annotation can share a physical interval; this total is therefore neither a count of distinct genomic loci nor the row count of a single SQLite table:
+The default browser view displays **77,030 catalog records** (matching `docs/data/manifest.json` and `docs/data/summary.json`, including `98` standalone classified tandem/segdup HERV arrays, with eight tables mirrored in `api/darkgenomedb.sqlite`). While identifiers overlapping across files are counted once, a transcript, an overlapping TE, an ORF, and a regulatory annotation can share a physical interval; this total is therefore neither a count of distinct genomic loci nor the row count of a single SQLite table:
 
 - **`hml2_322.json`:** **314** HML-2 records (`103` with 292-donor structural summaries: `99` localized, `4` unlocalized buckets; `38` multi-copy; `28` folded solo-LTRs; `HML-2_Xq21.33` merged with GRCh38 empty-site duplicate `DISCOV_HERV_K_chrX_94351603_94351604`; `104` loci embedded with `r754` KCON `Rec 8467` summaries covering `105` of `117` KCON source IDs because `HML-2_19p12d` [embedded, `trimmed_rerun`] and `DISCOV_HERV_K_chr19_22274441_22274442` share one row, plus `12` explicitly accounted-for unlinked IDs in `data_sources/audit_pass2_20261218_receipt.json` and `manifest.json`; ghost CHM13-coord `HML-2_8q24.3c` removed; legacy filename retained for existing links).
 - **`hml2_rebuild_754hap.json.gz`:** **117** loci scored across `754` HPRC Rel. 2-3 haplotypes by `orf_analysis_rec8467.py` + DNA-verified structure classification (including `45` `unk > 0` audit and `232`-donor overlap parity).
@@ -65,7 +65,7 @@ curl "http://127.0.0.1:8010/api/ncorfs?q=ERVV-2"
 curl "http://127.0.0.1:8010/api/te_orfs?poly=1&limit=20"
 ```
 
-`/api/health` queries live `COUNT(*)` from every table in `api/pandarkdb.sqlite` and checks parity against `docs/data/manifest.json` (`ncorfs=7,391`, `te_loci=9,358`, `te_orfs=13,904`, `poly_traits=2,432`, `noncoding_genes=1,992`, `epigenome=76`, `hml2_all_grch38=1,259`, `nonref_herv=473`). Additional read-only paginated endpoints (`limit` up to `10,000`, `offset`) expose `/api/hml2_all`, `/api/nonref_herv`, `/api/shards/herv`, `/api/shards/te`, `/api/expr/groups`, `/api/expr/search`, `/api/expr/locus`, `/api/expr/junctions`, `/api/expr/exonized` (searchable by gene, transcript, or TE name), `/api/tandem_herv` (`poly_only=1` matches the `105` classified `*_POLYMORPHIC` arrays; `unit_var_only=1` includes all `106` loci with `min_n_units != max_n_units`, adding `COMPLEX_OR_OTHER_SV` 0–1 locus `TH_124_MER4_HERV4_chr3_50304k`), `/api/kidney_medulla`, and `/api/files/<relpath>`.
+`/api/health` queries live `COUNT(*)` from every table in `api/darkgenomedb.sqlite` and checks parity against `docs/data/manifest.json` (`ncorfs=7,391`, `te_loci=9,358`, `te_orfs=13,904`, `poly_traits=2,432`, `noncoding_genes=1,992`, `epigenome=76`, `hml2_all_grch38=1,259`, `nonref_herv=473`). Additional read-only paginated endpoints (`limit` up to `10,000`, `offset`) expose `/api/hml2_all`, `/api/nonref_herv`, `/api/shards/herv`, `/api/shards/te`, `/api/expr/groups`, `/api/expr/search`, `/api/expr/locus`, `/api/expr/junctions`, `/api/expr/exonized` (searchable by gene, transcript, or TE name), `/api/tandem_herv` (`poly_only=1` matches the `105` classified `*_POLYMORPHIC` arrays; `unit_var_only=1` includes all `106` loci with `min_n_units != max_n_units`, adding `COMPLEX_OR_OTHER_SV` 0–1 locus `TH_124_MER4_HERV4_chr3_50304k`), `/api/kidney_medulla`, and `/api/files/<relpath>`.
 
 ## Reproducible Release Build & Tests
 
@@ -77,4 +77,4 @@ python3 -m unittest discover -s tests -v
 
 ## License & Data Permissions
 
-Code: MIT. Curated PanDarkDB summary tables: CC-BY 4.0. Upstream public datasets (HPRC Releases 2-3, HGSVC3, 1KGP 30x, RepeatMasker `4.2.4` / patched `CONS-Dfam_4.0`, UCSC GRCh38 cytoBand, `retro.hg38.v1`, GENCODE v50 [active] and v49 [secondary kidney dual-EM], ENCODE v3, GTEx v8 and TCGA open-access `recount3` summary TPM, Burn et al. 2022 *PLOS Biology*, Fiber-seq FIRE compendium, GWAS Catalog, MAGE) remain subject to their respective upstream terms. Coffin Lab, Tufts University.
+Code: MIT. Curated DarkGenomeDB summary tables: CC-BY 4.0. Upstream public datasets (HPRC Releases 2-3, HGSVC3, 1KGP 30x, RepeatMasker `4.2.4` / patched `CONS-Dfam_4.0`, UCSC GRCh38 cytoBand, `retro.hg38.v1`, GENCODE v50 [active] and v49 [secondary kidney dual-EM], ENCODE v3, GTEx v8 and TCGA open-access `recount3` summary TPM, Burn et al. 2022 *PLOS Biology*, Fiber-seq FIRE compendium, GWAS Catalog, MAGE) remain subject to their respective upstream terms. Coffin Lab, Tufts University.

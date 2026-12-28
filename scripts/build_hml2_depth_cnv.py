@@ -15,7 +15,7 @@ import statistics
 from pathlib import Path
 
 MS = Path("/Users/Daniel/Documents/HML-2 manuscript work/project")
-OUT = Path("/Users/Daniel/Documents/Gemini/HML2_Work/PanDarkDB/docs/data/hml2_depth_cnv.json")
+OUT = Path("/Users/Daniel/Documents/Gemini/HML2_Work/DarkGenomeDB/docs/data/hml2_depth_cnv.json")
 
 DEPTH_TSV = MS / "working/cnv_copy_state_reinterpretation_v1/source_snapshot/cnv_depth_summary.tsv"
 DIST_TSV = MS / "working/catalog_cnv_array_inventory_agent/copy_number_distributions.tsv"

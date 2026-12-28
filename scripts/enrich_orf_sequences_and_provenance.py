@@ -8,7 +8,7 @@ import gzip
 import json
 import pathlib
 
-PANDARK_DATA = pathlib.Path('/Users/Daniel/Documents/Gemini/HML2_Work/PanDarkDB/docs/data')
+PANDARK_DATA = pathlib.Path('/Users/Daniel/Documents/Gemini/HML2_Work/DarkGenomeDB/docs/data')
 SCRATCH = pathlib.Path('/Users/Daniel/.gemini/antigravity/brain/5c6ea73c-14e0-48a2-b947-cef77ea6225d/scratch')
 RIBO_BED = SCRATCH / 'dm6/Ribo-seq_ORFs.bed'
 NONRIBO_JSON = SCRATCH / 'dm6/resolved_nonribo_orfs.json'

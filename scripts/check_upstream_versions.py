@@ -10,7 +10,7 @@ ROOT = Path(__file__).resolve().parent.parent
 VERS_PATH = ROOT / "pipeline" / "versions.json"
 
 def fetch_text(url: str, timeout: int = 12) -> str:
-    req = urllib.request.Request(url, headers={"User-Agent": "PanDarkDB-version-check/1.0"})
+    req = urllib.request.Request(url, headers={"User-Agent": "DarkGenomeDB-version-check/1.0"})
     with urllib.request.urlopen(req, timeout=timeout) as r:
         return r.read().decode("utf-8", errors="replace")
 

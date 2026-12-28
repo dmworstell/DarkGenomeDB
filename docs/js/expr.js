@@ -1,4 +1,4 @@
-/* PanDarkDB — Expression, Exonization, Cancer Splicing, Kidney Dual-EM & RM 4.2.4 Shards
+/* DarkGenomeDB — Expression, Exonization, Cancer Splicing, Kidney Dual-EM & RM 4.2.4 Shards
  * 100% static client-side lazy-loading module (GitHub Pages compatible, zero initial load cost).
  * Relies on global helpers from app.js: fetchJsonMaybeGz, esc, trimText, bi, dl, openSheet,
  * openRecordSheet, setPanSheetRecordActionsVisible, renderPager, DB, PAGE_SIZE.
@@ -6,7 +6,7 @@
 (function () {
   'use strict';
 
-  const EXPR_REL_STAMP = '?r=c7125fba';
+  const EXPR_REL_STAMP = '?r=1b1dfa0d';
   const EXPR_PAGE_SIZE = typeof PAGE_SIZE === 'number' ? PAGE_SIZE : 50;
   const GROUP_BIN_LRU_MAX = 24;
 
@@ -317,7 +317,7 @@
     const asm = (meta && meta.assembly) || 'GRCh38.p14';
     const filt = (meta && meta.filters) ? String(meta.filters).replace(ESC_ALL_RE, ' ') : 'none (default)';
     const parts = [
-      `# source: PanDarkDB\n` +
+      `# source: DarkGenomeDB\n` +
       `# release: ${rel}\n` +
       `# assembly: ${asm}\n` +
       `# exported_rows: ${nRows} / total_matching_rows: ${total}\n` +
@@ -3351,7 +3351,7 @@
         if (dv) out.push(decodeU16Tpm(dv.getUint16(item[0] * 2, true)), bin[pctOff + item[0]] / 2);
         return out;
       });
-    return exportTsv(`PanDarkDB_recount3_${cls}.tsv`, hdr, hits, hits.length, { filters: describeExprFilters('features'), mapRow });
+    return exportTsv(`DarkGenomeDB_recount3_${cls}.tsv`, hdr, hits, hits.length, { filters: describeExprFilters('features'), mapRow });
   }
 
   // --- Sub-view 2: Exonized TEs ---
@@ -3488,7 +3488,7 @@
         r[9] ? 'sense' : 'antisense', (r[10] / 10).toFixed(1), r[11], r[12], r[13], r[14], r[15] || '',
       ];
     };
-    return exportTsv('PanDarkDB_exonized_te_links.tsv', hdr, STATE.exon.filtered, total, { filters: describeExprFilters('exonized'), mapRow });
+    return exportTsv('DarkGenomeDB_exonized_te_links.tsv', hdr, STATE.exon.filtered, total, { filters: describeExprFilters('exonized'), mapRow });
   }
 
   // --- Sub-view 3: Cancer Splicing ---
@@ -3674,7 +3674,7 @@
     const ds = STATE.spl.ds;
     const data = CACHE.splicing.get(ds);
     if (!data) return;
-    return exportTsv(`PanDarkDB_cancer_splicing_${ds}.tsv`, data.cols, STATE.spl.filtered, STATE.spl.filtered.length, { filters: describeExprFilters('splicing') });
+    return exportTsv(`DarkGenomeDB_cancer_splicing_${ds}.tsv`, data.cols, STATE.spl.filtered, STATE.spl.filtered.length, { filters: describeExprFilters('splicing') });
   }
 
   // --- Sub-view 4: Kidney Dual-EM ---
@@ -3850,10 +3850,10 @@
     if (!kd) return;
     const kMeta = { filters: describeExprFilters('kidney') };
     if (STATE.kid.mode === 'herv') {
-      return exportTsv('PanDarkDB_kidney_dual_em_herv.tsv', kd.herv_cols, STATE.kid.filtered, STATE.kid.filtered.length, kMeta);
+      return exportTsv('DarkGenomeDB_kidney_dual_em_herv.tsv', kd.herv_cols, STATE.kid.filtered, STATE.kid.filtered.length, kMeta);
     }
     const hdr = ['id', 'src', 'clade', 'alias', 'struct', 'len', 'coord', 'med_tot', 'cor_tot', 'med_ind', 'cor_ind', 'l2fc', 'sum_cnt_tot', 'unique_frac', 'ident_tot'];
-    return exportTsv('PanDarkDB_kidney_dual_em_nonref.tsv', hdr, STATE.kid.filtered, STATE.kid.filtered.length, { ...kMeta, mapRow: r => hdr.map(k => r[k]) });
+    return exportTsv('DarkGenomeDB_kidney_dual_em_nonref.tsv', hdr, STATE.kid.filtered, STATE.kid.filtered.length, { ...kMeta, mapRow: r => hdr.map(k => r[k]) });
   }
 
   // --- BROWSE VIEW 4: GENOME-WIDE RM 4.2.4 SHARDS ---
@@ -4215,24 +4215,24 @@
     const total = hits.length;
     const sMeta = { filters: STATE.shards.activeFilters || describeExprFilters('shards') };
     if (ds === 'herv') {
-      return exportTsv(`PanDarkDB_rm424_herv_${chrom}.tsv`, ['id', 'chrom', 'start', 'end', 'strand', 'cytoband', 'clade', 'subfamily', 'structure', 'exonic_bp', 'div_pct', 'sw', 'n_segs'],
+      return exportTsv(`DarkGenomeDB_rm424_herv_${chrom}.tsv`, ['id', 'chrom', 'start', 'end', 'strand', 'cytoband', 'clade', 'subfamily', 'structure', 'exonic_bp', 'div_pct', 'sw', 'n_segs'],
         hits, total, { ...sMeta, mapRow: r => [r[0], isAlt ? r[1] : chrom, isAlt ? r[2] : r[1], isAlt ? r[3] : r[2], (isAlt ? r[4] : r[3]) ? '+' : '-', isAlt ? '' : r[4], r[5], r[6], r[7], r[8], (r[9] / 10).toFixed(1), r[10], r[11]] });
     }
     if (ds === 'te') {
       const tv = CACHE.teVocab;
-      return exportTsv(`PanDarkDB_rm424_te_${chrom}.tsv`, ['chrom', 'start', 'end', 'strand', 'class_family', 'repeat', 'div_pct', 'sw', 'rm_id'],
+      return exportTsv(`DarkGenomeDB_rm424_te_${chrom}.tsv`, ['chrom', 'start', 'end', 'strand', 'class_family', 'repeat', 'div_pct', 'sw', 'rm_id'],
         hits, total, { ...sMeta, mapRow: r => { const o = isAlt ? 1 : 0; return [isAlt ? r[0] : chrom, r[o], r[o + 1], r[o + 2] ? '+' : '-', tv.classes[r[o + 3]], tv.repeats[r[o + 4]], (r[o + 5] / 10).toFixed(1), r[o + 6], r[o + 7]]; } });
     }
     if (ds === 'hml2') {
       const hdr = ['id', 'c', 's', 'e', 'st', 'cb', 'sub', 'stype', 'ex_bp', 'span_bp', 'div', 'pcls', 'del_af', 'ins_af', 'sv_n'];
-      return exportTsv('PanDarkDB_rm424_hml2_1259.tsv', hdr, hits, total, { ...sMeta, mapRow: r => hdr.map(k => r[k]) });
+      return exportTsv('DarkGenomeDB_rm424_hml2_1259.tsv', hdr, hits, total, { ...sMeta, mapRow: r => hdr.map(k => r[k]) });
     }
     if (ds === 'nhrep') {
       const hdr = ['id', 'cls', 'mech', 'c', 's', 'e', 'st', 'n', 'sub', 'bp', 'spacers', 'sd', 'sv_af', 'sv_an', 'min_dl', 'max_dl', 'n_alleles', 'poly', 'reg_sv'];
-      return exportTsv('PanDarkDB_nonherv_te_repeats.tsv', hdr, hits, total, { ...sMeta, mapRow: r => hdr.map(k => Array.isArray(r[k]) ? r[k].join(',') : r[k]) });
+      return exportTsv('DarkGenomeDB_nonherv_te_repeats.tsv', hdr, hits, total, { ...sMeta, mapRow: r => hdr.map(k => Array.isArray(r[k]) ? r[k].join(',') : r[k]) });
     }
     const hdr = ['id', 'c', 's', 'e', 'cls', 'sub', 'mod_len', 'max_len', 'np', 'nh', 'nsrc', 'srcs', 'members', 'notes'];
-    return exportTsv('PanDarkDB_nonref_herv_473.tsv', hdr, hits, total, { ...sMeta, mapRow: r => hdr.map(k => Array.isArray(r[k]) ? r[k].join(',') : r[k]) });
+    return exportTsv('DarkGenomeDB_nonref_herv_473.tsv', hdr, hits, total, { ...sMeta, mapRow: r => hdr.map(k => Array.isArray(r[k]) ? r[k].join(',') : r[k]) });
   }
 
   window.openNonhervRepeatSheet = function (idx) {

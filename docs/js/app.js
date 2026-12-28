@@ -1,4 +1,4 @@
-// PanDarkDB — Human Dark-Genome Pangenome Variation Atlas
+// DarkGenomeDB — Human Dark-Genome Pangenome Variation Atlas
 const DB = {
   unified: [], defaultCatalog: null, fasta: [], donors: [], gwasAll: [], hapDiv: null, hml2Gtex: null,
   hml2DepthCnv: {}, segdupDepthCnv: { _meta: {}, loci: {} }, consProfiles: { cons: {}, loci: {} },
@@ -304,7 +304,7 @@ function trimText(s, max = 50) {
 }
 
 const PAN_BUILD_DATE = '2026-12-27';
-const PAN_RELEASE_ID = '2026-12-27-c7125fba';
+const PAN_RELEASE_ID = '2026-12-27-1b1dfa0d';
 const PAN_UNLOC_MSG = 'Unlocalized group. Locus frequency unavailable.';
 
 function isChm13OnlyRec(r) {
@@ -437,7 +437,7 @@ function showViewCopyNotice(msg) {
 
 function collectPanSettings() {
   return {
-    resource: 'PanDarkDB',
+    resource: 'DarkGenomeDB',
     release_id: PAN_RELEASE_ID,
     saved_at: new Date().toISOString(),
     tab: getActiveTabId(),
@@ -462,7 +462,7 @@ function collectPanSettings() {
 
 function savePanSettingsFile() {
   const cfg = collectPanSettings();
-  dl(`PanDarkDB_settings_${PAN_RELEASE_ID}.json`, JSON.stringify(cfg, null, 2) + '\n', 'application/json');
+  dl(`DarkGenomeDB_settings_${PAN_RELEASE_ID}.json`, JSON.stringify(cfg, null, 2) + '\n', 'application/json');
   showViewCopyNotice('Saved current filters and query inputs to a local JSON settings file.');
 }
 
@@ -471,7 +471,7 @@ async function loadPanSettingsFile(file) {
   try {
     const txt = await file.text();
     const cfg = JSON.parse(txt);
-    if (!cfg || cfg.resource !== 'PanDarkDB') throw new Error('Not a PanDarkDB settings file.');
+    if (!cfg || (cfg.resource !== 'DarkGenomeDB' && cfg.resource !== 'PanDarkDB')) throw new Error('Not a DarkGenomeDB settings file.');
     suppressHashSync = true;
     try {
       const setBoxes = (sel, vals) => {
@@ -3160,7 +3160,7 @@ function applyBrowseBootstrap(boot) {
 function ensureBrowseBootstrapIfEmpty() {
   if (fullCatalogLoaded || catalogBootstrapOnly || DB.unified.length) return Promise.resolve(false);
   if (_bootstrapFetchPromise) return _bootstrapFetchPromise;
-  _bootstrapFetchPromise = fetchJsonMaybeGz('data/browse_bootstrap.json.gz?r=c7125fba', { immediate: true })
+  _bootstrapFetchPromise = fetchJsonMaybeGz('data/browse_bootstrap.json.gz?r=1b1dfa0d', { immediate: true })
     .then(boot => {
       if (!fullCatalogLoaded && !DB.unified.length && getActiveTabId() === 'browse' && browseView === 'elements' && !activeLookupMode) {
         return applyBrowseBootstrap(boot);
@@ -3175,17 +3175,17 @@ function ensureDetailData() {
   if (detailDataLoaded) return Promise.resolve();
   if (detailDataPromise) return detailDataPromise;
   detailDataPromise = Promise.all([
-    fetchJsonMaybeGz('data/donors_377.json?r=c7125fba'),
-    fetchJsonMaybeGz('data/fasta_catalog.json?r=c7125fba'),
-    fetchJsonMaybeGz('data/hap_diversity.json.gz?r=c7125fba'),
-    fetchJsonMaybeGz('data/hml2_gtex_burn2022.json.gz?r=c7125fba').catch(() => null),
-    fetchJsonMaybeGz('data/hml2_depth_cnv.json?r=c7125fba').catch(() => ({})),
-    fetchJsonMaybeGz('data/segdup_depth_cnv.json.gz?r=c7125fba').catch(() => ({ _meta: {}, loci: {} })),
-    fetchJsonMaybeGz('data/te_cons_profiles.json.gz?r=c7125fba').catch(() => ({ cons: {}, loci: {} })),
-    fetchJsonMaybeGz('data/te_evolution_age.json.gz?r=c7125fba').catch(() => ({ _meta: {}, loci: {}, by_id: {} })),
-    fetchJsonMaybeGz('data/te_sunburst_nets.json.gz?r=c7125fba').catch(() => ({ _meta: {}, loci: {}, by_id: {} })),
-    fetchJsonMaybeGz('data/hap_members.json.gz?r=c7125fba').catch(() => null),
-    fetchJsonMaybeGz('data/provirus_expr_mech.json.gz?r=c7125fba').catch(() => ({ _meta: {}, loci: {} })),
+    fetchJsonMaybeGz('data/donors_377.json?r=1b1dfa0d'),
+    fetchJsonMaybeGz('data/fasta_catalog.json?r=1b1dfa0d'),
+    fetchJsonMaybeGz('data/hap_diversity.json.gz?r=1b1dfa0d'),
+    fetchJsonMaybeGz('data/hml2_gtex_burn2022.json.gz?r=1b1dfa0d').catch(() => null),
+    fetchJsonMaybeGz('data/hml2_depth_cnv.json?r=1b1dfa0d').catch(() => ({})),
+    fetchJsonMaybeGz('data/segdup_depth_cnv.json.gz?r=1b1dfa0d').catch(() => ({ _meta: {}, loci: {} })),
+    fetchJsonMaybeGz('data/te_cons_profiles.json.gz?r=1b1dfa0d').catch(() => ({ cons: {}, loci: {} })),
+    fetchJsonMaybeGz('data/te_evolution_age.json.gz?r=1b1dfa0d').catch(() => ({ _meta: {}, loci: {}, by_id: {} })),
+    fetchJsonMaybeGz('data/te_sunburst_nets.json.gz?r=1b1dfa0d').catch(() => ({ _meta: {}, loci: {}, by_id: {} })),
+    fetchJsonMaybeGz('data/hap_members.json.gz?r=1b1dfa0d').catch(() => null),
+    fetchJsonMaybeGz('data/provirus_expr_mech.json.gz?r=1b1dfa0d').catch(() => ({ _meta: {}, loci: {} })),
   ]).then(([donors, fasta, hapDiv, hml2Gtex, hml2DepthCnv, segdupDepthCnv, consProfiles, teEvo, teSunburst, hapMembers, provMech]) => {
     DB.donors = donors;
     DB.fasta = fasta;
@@ -3250,22 +3250,22 @@ function ensureFullCatalog(isBackgroundExpr = false) {
   fullCatalogPromise = (async () => {
     try {
       const [cytobands, ncorfs, noncoding, loci, teorfs, traits, epigenome, gwas, hml2, line1, meis, mirnas, lncrnas, pseudos, fiberFire, tandemDoc] = await Promise.all([
-        fetchJsonMaybeGz('data/cytobands_hg38.json?r=c7125fba', fOpts),
-        fetchJsonMaybeGz('data/ncorfs.json.gz?r=c7125fba', fOpts),
-        fetchJsonMaybeGz('data/noncoding_1992.json.gz?r=c7125fba', fOpts),
-        fetchJsonMaybeGz('data/te_loci.json.gz?r=c7125fba', fOpts),
-        fetchJsonMaybeGz('data/te_orfs_16013.json.gz?r=c7125fba', fOpts),
-        fetchJsonMaybeGz('data/poly_traits.json.gz?r=c7125fba', fOpts),
-        fetchJsonMaybeGz('data/epigenome_76.json?r=c7125fba', fOpts),
-        fetchJsonMaybeGz('data/gwas_qtl_441.json?r=c7125fba', fOpts),
-        fetchJsonMaybeGz('data/hml2_322.json?r=c7125fba', fOpts),
-        fetchJsonMaybeGz('data/line1_catalog.json.gz?r=c7125fba', fOpts),
-        fetchJsonMaybeGz('data/mei_alu_sva.json.gz?r=c7125fba', fOpts),
-        fetchJsonMaybeGz('data/mirnas_1918.json.gz?r=c7125fba', fOpts),
-        fetchJsonMaybeGz('data/lncrna_te_exons.json.gz?r=c7125fba', fOpts),
-        fetchJsonMaybeGz('data/pseudogenes_te.json.gz?r=c7125fba', fOpts),
-        fetchJsonMaybeGz('data/fiberseq_fire.json.gz?r=c7125fba', fOpts).catch(() => ({ _meta: {}, loci: {} })),
-        fetchJsonMaybeGz('data/tandem_754hap_locus_summary.json.gz?r=c7125fba', fOpts).catch(() => ({ loci: [] })),
+        fetchJsonMaybeGz('data/cytobands_hg38.json?r=1b1dfa0d', fOpts),
+        fetchJsonMaybeGz('data/ncorfs.json.gz?r=1b1dfa0d', fOpts),
+        fetchJsonMaybeGz('data/noncoding_1992.json.gz?r=1b1dfa0d', fOpts),
+        fetchJsonMaybeGz('data/te_loci.json.gz?r=1b1dfa0d', fOpts),
+        fetchJsonMaybeGz('data/te_orfs_16013.json.gz?r=1b1dfa0d', fOpts),
+        fetchJsonMaybeGz('data/poly_traits.json.gz?r=1b1dfa0d', fOpts),
+        fetchJsonMaybeGz('data/epigenome_76.json?r=1b1dfa0d', fOpts),
+        fetchJsonMaybeGz('data/gwas_qtl_441.json?r=1b1dfa0d', fOpts),
+        fetchJsonMaybeGz('data/hml2_322.json?r=1b1dfa0d', fOpts),
+        fetchJsonMaybeGz('data/line1_catalog.json.gz?r=1b1dfa0d', fOpts),
+        fetchJsonMaybeGz('data/mei_alu_sva.json.gz?r=1b1dfa0d', fOpts),
+        fetchJsonMaybeGz('data/mirnas_1918.json.gz?r=1b1dfa0d', fOpts),
+        fetchJsonMaybeGz('data/lncrna_te_exons.json.gz?r=1b1dfa0d', fOpts),
+        fetchJsonMaybeGz('data/pseudogenes_te.json.gz?r=1b1dfa0d', fOpts),
+        fetchJsonMaybeGz('data/fiberseq_fire.json.gz?r=1b1dfa0d', fOpts).catch(() => ({ _meta: {}, loci: {} })),
+        fetchJsonMaybeGz('data/tandem_754hap_locus_summary.json.gz?r=1b1dfa0d', fOpts).catch(() => ({ loci: [] })),
       ]);
       const cytoIdx = buildCytobandIndex(cytobands);
       const yc = makeYieldCtrl(() => (catalogYieldUrgent ? { budgetMs: 12, delayMs: 0 } : { budgetMs: 8, delayMs: 8 }));
@@ -3416,7 +3416,7 @@ async function init() {
 
   if (isPlainBrowseLanding) {
     try {
-      const boot = await fetchJsonMaybeGz('data/browse_bootstrap.json.gz?r=c7125fba', { immediate: true });
+      const boot = await fetchJsonMaybeGz('data/browse_bootstrap.json.gz?r=1b1dfa0d', { immediate: true });
       if (applyBrowseBootstrap(boot)) {
         // Yield a frame so Chrome paints the exact first 50 rows and facet totals before starting background load
         await new Promise(r => (typeof requestAnimationFrame === 'function' ? requestAnimationFrame(() => setTimeout(r, 0)) : setTimeout(r, 0)));
@@ -3938,7 +3938,7 @@ function exportCompare(fmt = 'tsv') {
   const arr = [...compareMap.values()];
   if (!arr.length) return;
   const { hdr, rows } = buildUnifiedExportRows(arr);
-  exportTable(hdr, rows, `PanDarkDB_compare_${arr.length}_elements`, fmt);
+  exportTable(hdr, rows, `DarkGenomeDB_compare_${arr.length}_elements`, fmt);
 }
 
 // =====================================================================
@@ -5182,7 +5182,7 @@ function buildUnifiedExportRows(arr) {
     'short_read_tag_snp', 'tag_r2', 'ensembl_id', 'transcript_id', 'uniprot_ref',
     'origin_provenance', 'gwas_or_context', 'ucsc_hg38_url',
   ];
-  const manifestUrl = 'https://dmworstell.github.io/PanDarkDB/data/manifest.json';
+  const manifestUrl = 'https://dmworstell.github.io/DarkGenomeDB/data/manifest.json';
   const rows = arr.map(r => {
     const ext = popExtremes(r.afr, r.amr, r.eas, r.eur, r.sas, false);
     const cnv = r.cnv;
@@ -5272,7 +5272,7 @@ function exportOrfFaa(arr, filenameBase) {
 function exportUnifiedBed9(arr, filenameBase) {
   const withCoords = arr.filter(r => !isChm13OnlyRec(r) && r.chrom && r.chrom.startsWith('chr') && r.start > 0);
   if (!withCoords.length) return;
-  const header = `track name="${filenameBase}" description="PanDarkDB dark-genome loci (hg38)" itemRgb="On"`;
+  const header = `track name="${filenameBase}" description="DarkGenomeDB dark-genome loci (hg38)" itemRgb="On"`;
   const lines = [header].concat(withCoords.map(r => {
     const s0 = Math.max(0, r.start - 1);
     const e0 = Math.max(r.start, r.end || r.start + 1);
@@ -5292,24 +5292,24 @@ function exportUnifiedBed9(arr, filenameBase) {
 
 function exportUnmatched() {
   if (!lookupUnmatched.length) return;
-  dl('PanDarkDB_unmatched_queries.txt', lookupUnmatched.join('\n') + '\n', 'text/plain');
+  dl('DarkGenomeDB_unmatched_queries.txt', lookupUnmatched.join('\n') + '\n', 'text/plain');
 }
 
 function exportLookup(fmt) {
   if (!fullCatalogLoaded) return runWhenFullCatalogReady(() => exportLookup(fmt), 'search export');
-  if (fmt === 'bed') return exportUnifiedBed6(lookupHits, 'PanDarkDB_lookup');
-  if (fmt === 'bed9') return exportUnifiedBed9(lookupHits, 'PanDarkDB_lookup');
+  if (fmt === 'bed') return exportUnifiedBed6(lookupHits, 'DarkGenomeDB_lookup');
+  if (fmt === 'bed9') return exportUnifiedBed9(lookupHits, 'DarkGenomeDB_lookup');
   const { hdr, rows } = buildUnifiedExportRows(lookupHits);
-  exportTable(hdr, rows, 'PanDarkDB_lookup_variation', fmt);
+  exportTable(hdr, rows, 'DarkGenomeDB_lookup_variation', fmt);
 }
 function exportLookupFasta() {
   if (!fullCatalogLoaded) return runWhenFullCatalogReady(() => exportLookupFasta(), 'FASTA export');
-  exportOrfFaa(lookupHits, 'PanDarkDB_lookup_ORFs');
+  exportOrfFaa(lookupHits, 'DarkGenomeDB_lookup_ORFs');
 }
 function exportLookupOrfs() {
   if (!fullCatalogLoaded) return runWhenFullCatalogReady(() => exportLookupOrfs(), 'per-ORF export');
   const hdr = ['record_uid', 'release_date', 'release_id', 'manifest_url', 'element_name', 'locus_id', 'chrom_hg38', 'start_hg38', 'end_hg38', 'strand', 'hml2_subtype', 'orf_feature', 'orf_note', 'pfam_domains', 'ref_aa', 'modal_aa', 'max_aa', 'intact_haps', 'total_haps', 'intact_pct', 'denom_source', 'denom_flag', 'nh_753_ref', 'denom_note', 'restored_vs_grch38_haps', 'afr_pct', 'amr_pct', 'eas_pct', 'eur_pct', 'sas_pct'];
-  const manifestUrl = 'https://dmworstell.github.io/PanDarkDB/data/manifest.json';
+  const manifestUrl = 'https://dmworstell.github.io/DarkGenomeDB/data/manifest.json';
   const rows = [];
   lookupHits.forEach(r => {
     const lid = r.raw?.id;
@@ -5327,7 +5327,7 @@ function exportLookupOrfs() {
       ]);
     });
   });
-  exportTable(hdr, rows, 'PanDarkDB_per_ORF_intactness', 'tsv');
+  exportTable(hdr, rows, 'DarkGenomeDB_per_ORF_intactness', 'tsv');
 }
 
 function exportActiveTable(fmt) {
@@ -5343,14 +5343,14 @@ function exportActiveFasta() {
 
 function exportBrowse(fmt) {
   if (!fullCatalogLoaded) return runWhenFullCatalogReady(() => exportBrowse(fmt), 'export');
-  if (fmt === 'bed') return exportUnifiedBed6(browseHits, 'PanDarkDB_browse');
-  if (fmt === 'bed9') return exportUnifiedBed9(browseHits, 'PanDarkDB_browse');
+  if (fmt === 'bed') return exportUnifiedBed6(browseHits, 'DarkGenomeDB_browse');
+  if (fmt === 'bed9') return exportUnifiedBed9(browseHits, 'DarkGenomeDB_browse');
   const { hdr, rows } = buildUnifiedExportRows(browseHits);
-  exportTable(hdr, rows, 'PanDarkDB_browse_variation', fmt);
+  exportTable(hdr, rows, 'DarkGenomeDB_browse_variation', fmt);
 }
 function exportBrowseFasta() {
   if (!fullCatalogLoaded) return runWhenFullCatalogReady(() => exportBrowseFasta(), 'FASTA export');
-  exportOrfFaa(browseHits, 'PanDarkDB_browse_ORFs');
+  exportOrfFaa(browseHits, 'DarkGenomeDB_browse_ORFs');
 }
 
 function exportSlice(kind, fmt) {
@@ -5369,10 +5369,10 @@ function exportSlice(kind, fmt) {
   else if (kind === 'l1_active') arr = DB.unified.filter(x => x.isActiveL1);
   else if (kind === 'untagged') arr = DB.unified.filter(x => x.cat !== 'teorf' && x.untagged);
 
-  if (fmt === 'bed') return exportUnifiedBed6(arr, `PanDarkDB_${kind}`);
-  if (fmt === 'faa') return exportOrfFaa(arr, `PanDarkDB_${kind}`);
+  if (fmt === 'bed') return exportUnifiedBed6(arr, `DarkGenomeDB_${kind}`);
+  if (fmt === 'faa') return exportOrfFaa(arr, `DarkGenomeDB_${kind}`);
   const { hdr, rows } = buildUnifiedExportRows(arr);
-  exportTable(hdr, rows, `PanDarkDB_${kind}`, fmt);
+  exportTable(hdr, rows, `DarkGenomeDB_${kind}`, fmt);
 }
 
 function exportGwas(fmt = 'tsv') {
@@ -5382,7 +5382,7 @@ function exportGwas(fmt = 'tsv') {
   const rows = DB.gwasAll.map(g => [
     PAN_BUILD_DATE, PAN_RELEASE_ID, cleanClassLabel(g.type), g.tid, g.cls, g.fam, g.sub, g.c, g.pos, fmtPct(g.af), g.fst ?? '', g.rsid || '', g.r2 ?? '', g.target || '', g.stat || '',
   ]);
-  exportTable(hdr, rows, 'PanDarkDB_gwas_qtl_441', fmt);
+  exportTable(hdr, rows, 'DarkGenomeDB_gwas_qtl_441', fmt);
 }
 
 // =====================================================================
@@ -5721,7 +5721,7 @@ function exportDonors(fmt = 'tsv') {
   const arr = donorHits.length ? donorHits : DB.donors;
   const hdr = ['release_date', 'release_id', 'sample_id', 'superpopulation', 'population', 'karyotype', 'intact_herv_orfs', 'intact_l1_orfs', 'rescued_herv_orfs', 'rescued_l1_orfs', 'poly_proviruses', 'poly_solo_ltrs', 'active_dual_intact_l1s'];
   const rows = arr.map(d => [PAN_BUILD_DATE, PAN_RELEASE_ID, d.id, d.sp, d.pop, d.sex, d.herv_orf, d.l1_orf, d.rest_herv, d.rest_l1, d.poly_prov, d.poly_sltr, d.poly_l1rc]);
-  exportTable(hdr, rows, 'PanDarkDB_HPRC_377_donors', fmt);
+  exportTable(hdr, rows, 'DarkGenomeDB_HPRC_377_donors', fmt);
 }
 
 // =====================================================================
@@ -8159,7 +8159,7 @@ function initHapMembers(raw) {
 function ensureMeiHapMembers() {
   if (DB.hapMembersMei) return Promise.resolve(DB.hapMembersMei);
   if (meiHapPromise) return meiHapPromise;
-  meiHapPromise = fetchJsonMaybeGz('data/hap_members_mei.json.gz?r=c7125fba')
+  meiHapPromise = fetchJsonMaybeGz('data/hap_members_mei.json.gz?r=1b1dfa0d')
     .then(raw => {
       DB.hapMembersMei = initHapMembers(raw);
       return DB.hapMembersMei;
@@ -11536,10 +11536,10 @@ function renderLocalLocusTrackInto() {
     }
   }
 
-  // 3. PanDarkDB catalog neighbors (polymorphic TEs, lncRNAs, pseudogenes, miRNAs, ncORFs)
+  // 3. DarkGenomeDB catalog neighbors (polymorphic TEs, lncRNAs, pseudogenes, miRNAs, ncORFs)
   if (LOCUS_TRACKS.pandark && nearPan.length) {
     bodySvg += `<line x1="20" y1="${curY - 4}" x2="520" y2="${curY - 4}" stroke="#e5e9ef" stroke-width="0.9"/>`;
-    bodySvg += `<text x="20" y="${curY + 5}" font-size="7.6" font-weight="700" fill="#4b5563">PanDarkDB Catalog Loci (${nearPan.length})</text>`;
+    bodySvg += `<text x="20" y="${curY + 5}" font-size="7.6" font-weight="700" fill="#4b5563">DarkGenomeDB Catalog Loci (${nearPan.length})</text>`;
     curY += 12;
     const pLanes = [];
     nearPan.slice(0, 14).forEach(n => {
@@ -11752,7 +11752,7 @@ function renderNearbyHtml(r) {
   const toggleSpecs = [
     ['genes',   'Genes (GENCODE)', '#1e3a5f'],
     ['fire',    'Fiber-seq FIRE',  '#0f766e'],
-    ['pandark', 'PanDarkDB',       '#1b7340'],
+    ['pandark', 'DarkGenomeDB',    '#1b7340'],
     ['herv',    'HERVs / LTRs',    '#9a5b13'],
     ['line',    'LINEs',           '#2f6d7a'],
     ['alu',     'Alu',             '#6b5b95'],
@@ -12015,7 +12015,7 @@ function togglePanCiteBox() {
   const manifestUrl = `${window.location.origin}${window.location.pathname.replace(/[^/]*$/, '')}data/manifest.json`;
   const coord = r.chrom && r.start ? `${r.chrom}:${r.start}-${r.end || r.start} (${r.strand || '.'})` : (r.chrom || 'unplaced');
   const asmLbl = isChm13OnlyRec(r) ? 'T2T-CHM13' : 'GRCh38';
-  const txt = `PanDarkDB (build ${PAN_BUILD_DATE}, release ${PAN_RELEASE_ID}), record ${r.uid} (${r.name}, ${asmLbl} ${coord}). Source: ${r.origin || 'PanDarkDB catalog'}. URL: ${url}. Manifest: ${manifestUrl}. Worstell D., Coffin Lab, Tufts University.`;
+  const txt = `DarkGenomeDB (build ${PAN_BUILD_DATE}, release ${PAN_RELEASE_ID}), record ${r.uid} (${r.name}, ${asmLbl} ${coord}). Source: ${r.origin || 'DarkGenomeDB catalog'}. URL: ${url}. Manifest: ${manifestUrl}. Worstell D., Coffin Lab, Tufts University.`;
   box.innerHTML = `<strong>Cite this record (build ${esc(PAN_RELEASE_ID)})</strong>
     <pre id="pan-cite-pre">${esc(txt)}</pre>
     <div class="link-bar">
@@ -12102,7 +12102,7 @@ function openMissingRecordSheet(uidParam) {
     : '';
   const body = `<div class="sheet-sec">
     <h4>Record not found</h4>
-    <p style="margin:0 0 8px;">No record in PanDarkDB (release <span class="mono">${esc(PAN_RELEASE_ID)}</span>) matches the requested identifier <code class="mono">${esc(uidParam)}</code>. The link may refer to a retired, deduplicated, or mistyped identifier.</p>
+    <p style="margin:0 0 8px;">No record in DarkGenomeDB (release <span class="mono">${esc(PAN_RELEASE_ID)}</span>) matches the requested identifier <code class="mono">${esc(uidParam)}</code>. The link may refer to a retired, deduplicated, or mistyped identifier.</p>
     ${altHtml}
     ${suffix ? `<div style="margin-top:12px;"><button type="button" class="btn btn-sm" onclick="closeSheet(false);document.getElementById('single-q').value='${esc(suffix)}';runHeaderSearch()">Search catalog for ${esc(suffix)}</button></div>` : ''}
   </div>`;
@@ -13976,7 +13976,7 @@ function openRecordSheet(r, pushUrl = true, navOpts = null) {
   const epSearch = /^(RT|HERV-HMM)$/i.test(rawEpSearch)
     ? (r.cat === 'herv' ? 'HERV' : 'Retroelement')
     : (/^L1$/i.test(rawEpSearch) ? 'LINE-1' : rawEpSearch);
-  linkRow.push(`<a class="act-link" href="https://dmworstell.github.io/DarkEpi/#find?q=${encodeURIComponent(epSearch)}&from=pandark" target="_blank" rel="noopener">Search DarkEpi for ${esc(epSearch)} ${bi('box-arrow-up-right', 11)}</a>`);
+  linkRow.push(`<a class="act-link" href="https://dmworstell.github.io/DarkEpi/#find?q=${encodeURIComponent(epSearch)}&from=darkgenomedb" target="_blank" rel="noopener">Search DarkEpi for ${esc(epSearch)} ${bi('box-arrow-up-right', 11)}</a>`);
   body += `<div class="link-bar" style="padding-top:10px;border-top:1px solid var(--line-soft);">${linkRow.join('<span class="sep-dot">&middot;</span>')}</div>`;
 
   const strandWord = r.strand === '+' ? 'Plus strand' : (r.strand === '-' ? 'Minus strand' : '');
@@ -14030,7 +14030,7 @@ function exportCurrentSheetRecord() {
   const r = DB.byUid[currentSheetUid];
   if (!r) return;
   const { hdr, rows } = buildUnifiedExportRows([r]);
-  exportTable(hdr, rows, `PanDarkDB_${r.name.replace(/[^A-Za-z0-9._-]+/g, '_')}`, 'tsv');
+  exportTable(hdr, rows, `DarkGenomeDB_${r.name.replace(/[^A-Za-z0-9._-]+/g, '_')}`, 'tsv');
 }
 
 async function copyCurrentSheetLink() {
@@ -14066,10 +14066,10 @@ function updateFastaPreview() {
 }
 
 function downloadCustomFasta() {
-  dl(`PanDarkDB_HPRC_${filteredFasta.length}seqs.fasta`, filteredFasta.map(r => `>${r.id} ${r.desc}\n${r.seq}`).join('\n') + '\n', 'text/plain');
+  dl(`DarkGenomeDB_HPRC_${filteredFasta.length}seqs.fasta`, filteredFasta.map(r => `>${r.id} ${r.desc}\n${r.seq}`).join('\n') + '\n', 'text/plain');
 }
 function downloadCustomManifest() {
-  dl(`PanDarkDB_HPRC_${filteredFasta.length}seqs.tsv`, ['release_date\trelease_id\tid\tlen_aa\tdesc\tseq'].concat(filteredFasta.map(r => `${PAN_BUILD_DATE}\t${PAN_RELEASE_ID}\t${r.id}\t${r.seq.length}\t${r.desc}\t${r.seq}`)).join('\n'), 'text/tab-separated-values');
+  dl(`DarkGenomeDB_HPRC_${filteredFasta.length}seqs.tsv`, ['release_date\trelease_id\tid\tlen_aa\tdesc\tseq'].concat(filteredFasta.map(r => `${PAN_BUILD_DATE}\t${PAN_RELEASE_ID}\t${r.id}\t${r.seq.length}\t${r.desc}\t${r.seq}`)).join('\n'), 'text/tab-separated-values');
 }
 
 function renderPager(elId, page, totalPages, totalRows, onGo) {

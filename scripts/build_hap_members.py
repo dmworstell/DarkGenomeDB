@@ -18,7 +18,7 @@ import re
 from collections import Counter, defaultdict
 from pathlib import Path
 
-PAN_DATA = Path("/Users/Daniel/Documents/Gemini/HML2_Work/PanDarkDB/docs/data")
+PAN_DATA = Path("/Users/Daniel/Documents/Gemini/HML2_Work/DarkGenomeDB/docs/data")
 PAN_REF = Path("/Users/Daniel/Documents/Gemini/HML2_Work/pan_herv_reference_v1.0/tables")
 MS_ROOT = Path("/Users/Daniel/Documents/HML-2 manuscript work")
 F1_CELLS = MS_ROOT / "project/manuscript/supplement/Figure_1_structural_observation_cells.tsv"

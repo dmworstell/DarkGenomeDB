@@ -14,7 +14,7 @@ import json
 import pathlib
 from collections import Counter, defaultdict
 
-ROOT = pathlib.Path('/Users/Daniel/Documents/Gemini/HML2_Work/PanDarkDB/docs/data')
+ROOT = pathlib.Path('/Users/Daniel/Documents/Gemini/HML2_Work/DarkGenomeDB/docs/data')
 SPROT_PATH = pathlib.Path('/Users/Daniel/Documents/Gemini/HML2_Work/DarkEpi/docs/data/sprot_human.min.gz')
 HML2_GRCH38 = pathlib.Path(
     '/Users/Daniel/Documents/HML-2 manuscript work/project/working/loci_table_grch38_coord_fix_20260719/hml2_loci.CORRECTED_grch38.FULL_candidate.v1.tsv'

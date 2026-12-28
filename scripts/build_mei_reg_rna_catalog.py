@@ -15,7 +15,7 @@ import time
 csv.field_size_limit(10**7)
 
 SCRATCH = "/Users/Daniel/.gemini/antigravity/brain/5c6ea73c-14e0-48a2-b947-cef77ea6225d/scratch/reg_mei"
-DATA_DIR = "/Users/Daniel/Documents/Gemini/HML2_Work/PanDarkDB/docs/data"
+DATA_DIR = "/Users/Daniel/Documents/Gemini/HML2_Work/DarkGenomeDB/docs/data"
 
 BIN = 10000
 STANDARD_CHROMS = {f"chr{i}" for i in range(1, 23)} | {"chrX", "chrY"}

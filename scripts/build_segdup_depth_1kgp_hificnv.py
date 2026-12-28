@@ -26,7 +26,7 @@ import time
 import urllib.request
 from pathlib import Path
 
-ROOT = Path("/Users/Daniel/Documents/Gemini/HML2_Work/PanDarkDB")
+ROOT = Path("/Users/Daniel/Documents/Gemini/HML2_Work/DarkGenomeDB")
 DATA = ROOT / "docs/data"
 CACHE = ROOT / "scripts/.cache_cnv"
 CACHE.mkdir(parents=True, exist_ok=True)

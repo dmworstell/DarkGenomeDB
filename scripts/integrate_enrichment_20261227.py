@@ -27,7 +27,7 @@ import re
 from collections import Counter, defaultdict
 from pathlib import Path
 
-ROOT = Path("/Users/Daniel/Documents/Gemini/HML2_Work/PanDarkDB")
+ROOT = Path("/Users/Daniel/Documents/Gemini/HML2_Work/DarkGenomeDB")
 DATA = ROOT / "docs" / "data"
 SCRATCH = Path("/Users/Daniel/.gemini/antigravity/brain/da3eab81-72c3-4f22-a61b-80d417c077d0/scratch")
 PAX = SCRATCH / "pax_inputs"

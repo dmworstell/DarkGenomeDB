@@ -361,7 +361,7 @@ if os.path.exists(f"{OUT_DATA}/ncorfs.json"):
     os.remove(f"{OUT_DATA}/ncorfs.json")
 
 # Copy curated 85-sequence HPRC-augmented proteomics FASTA + manifest
-shutil.copyfile(f"{PANC}/pancancer_hprc_augmented_dark_orfs.fasta", f"{OUT_DATA}/pandark_hprc_proteomics.fasta")
+shutil.copyfile(f"{PANC}/pancancer_hprc_augmented_dark_orfs.fasta", f"{OUT_DATA}/darkgenomedb_hprc_proteomics.fasta")
 fasta_records = []
 with open(f"{PANC}/pancancer_hprc_augmented_dark_orfs.fasta") as f:
     cur_id = cur_desc = None; cur_seq = []

@@ -10,7 +10,7 @@ import json
 import statistics
 from pathlib import Path
 
-ROOT = Path("/Users/Daniel/Documents/Gemini/HML2_Work/PanDarkDB")
+ROOT = Path("/Users/Daniel/Documents/Gemini/HML2_Work/DarkGenomeDB")
 CACHE = ROOT / "scripts/.cache_cnv"
 SAMP_DIR = CACHE / "hprc_hifi_samples"
 OUT = ROOT / "docs/data/segdup_depth_cnv.json.gz"

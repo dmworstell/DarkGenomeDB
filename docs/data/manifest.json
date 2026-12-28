@@ -1,8 +1,8 @@
 {
-  "resource": "PanDarkDB",
+  "resource": "DarkGenomeDB",
   "build_date": "2026-12-27",
-  "release_id": "2026-12-27-c7125fba",
-  "release_short_id": "c7125fba",
+  "release_id": "2026-12-27-1b1dfa0d",
+  "release_short_id": "1b1dfa0d",
   "status": "Pre-alpha research build",
   "license": {
     "code": "MIT",
@@ -1515,7 +1515,7 @@
     }
   },
   "sqlite": {
-    "path": "api/pandarkdb.sqlite",
+    "path": "api/darkgenomedb.sqlite",
     "bytes": 12533760,
     "sha256": "c4eb042bb6327069e1e9d0b7e6c189977064239737572f79dd7dcb144bbe8ef4",
     "table_counts": {
@@ -1546,27 +1546,27 @@
   },
   "assets": {
     "index.html": {
-      "bytes": 78995,
-      "sha256": "b9cad1b5dca91566ed3b13355f11a2ff2da6f98f291842605f59dce8d6633db0"
+      "bytes": 79013,
+      "sha256": "d9fa62cf5d5e532bce5c8486bee98926c88347525be89e5db651ae6ee29a4c95"
     },
     "css/style.css": {
       "bytes": 56557,
       "sha256": "093de87f23407c3f3a5b2f6644464ed063e838f4f01d65c8e7f491e92fb6ca08"
     },
     "js/app.js": {
-      "bytes": 840398,
-      "sha256": "1b445ccb419e90b716428bef542a885c6a99354a38c1c6bc427e24b3720fd06a"
+      "bytes": 840533,
+      "sha256": "256365eb9fa01d9d1a65faeaa1898db2e874a8c6adf66c69ee7f1dc43c643a87"
     },
     "js/expr.js": {
-      "bytes": 253217,
-      "sha256": "e1f7fcc4a88a8b62342ebe6ea4986af46b500979fa2bfa2f418630d31557bbc2"
+      "bytes": 253253,
+      "sha256": "181d2351a2906f9a0c18864b9dca29dc59013909267812afb38b11b0fa837b82"
     }
   },
   "files": {
     "browse_bootstrap.json.gz": {
       "record_unit": "record",
       "count": null,
-      "source_and_release": "PanDarkDB data bundle",
+      "source_and_release": "DarkGenomeDB data bundle",
       "bytes": 12091,
       "sha256": "6b2c99555e9550e3245811afbb2b3dbe295bfe66dde8d9acc75554a6fffd704a"
     },
@@ -1576,6 +1576,13 @@
       "source_and_release": "UCSC GRCh38 cytoBand",
       "bytes": 32009,
       "sha256": "2e50a747e1771930883b364078876da8e70087d42ee2d004361aac11facf7a49"
+    },
+    "darkgenomedb_hprc_proteomics.fasta": {
+      "record_unit": "proteomics FASTA sequence",
+      "count": 85,
+      "source_and_release": "HPRC non-ref & polymorphic dark-ORF proteomics FASTA",
+      "bytes": 16570,
+      "sha256": "c0a76460e49a47ae5493d91f7ebd736b431b4282819545c38629e3e283d148b1"
     },
     "donors_377.json": {
       "record_unit": "phased HPRC donor",
@@ -1717,13 +1724,6 @@
       "bytes": 16312,
       "sha256": "768a2a5a791acef229bf754ce96d7c85832a6550aff72cfc215388b4faba10a9"
     },
-    "pandark_hprc_proteomics.fasta": {
-      "record_unit": "proteomics FASTA sequence",
-      "count": 85,
-      "source_and_release": "HPRC non-ref & polymorphic dark-ORF proteomics FASTA",
-      "bytes": 16570,
-      "sha256": "c0a76460e49a47ae5493d91f7ebd736b431b4282819545c38629e3e283d148b1"
-    },
     "poly_traits.json.gz": {
       "record_unit": "polymorphic retroelement trait",
       "count": 2432,
@@ -1797,9 +1797,9 @@
     "summary.json": {
       "record_unit": "summary document",
       "count": 1,
-      "source_and_release": "PanDarkDB build 2026-12-27 (generated from live docs/data/)",
+      "source_and_release": "DarkGenomeDB build 2026-12-27 (generated from live docs/data/)",
       "bytes": 11950,
-      "sha256": "18e46332ee911df7a501f3a880ff7c22cd59474f6cc85603a889f24a101757bb"
+      "sha256": "714a782074f590a8674c434c8809455169e39dbb6d03577c203da3c35f24608f"
     },
     "tandem_754hap_allele_catalog.tsv.gz": {
       "record_unit": "754-haplotype tandem HERV structural allele",
