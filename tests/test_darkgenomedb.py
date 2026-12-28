@@ -1510,6 +1510,11 @@ console.log(JSON.stringify({ k1p: run(p.k1p), k11: run(p.k11) }));
         for pop_code in ("YRI", "LWK", "GWD", "MSL", "ESN", "ACB", "ASW", "MXL", "PUR", "CLM", "PEL", "CHB", "JPT", "CHS", "CDX", "KHV", "CEU", "TSI", "FIN", "GBR", "IBS", "GIH", "PJL", "BEB", "STU", "ITU"):
             self.assertIn(f"  {pop_code}: '", app_txt, f"Missing POP_FULL_NAME for {pop_code}")
         self.assertIn("buildSpliceHoverHtml", app_txt)
+        self.assertIn("buildSpliceIsoformModel", app_txt)
+        self.assertIn("renderSpliceIsoformComparisonSvg", app_txt)
+        self.assertIn("splices: true", app_txt)
+        self.assertIn("recount3 Splice Isoforms", app_txt)
+        self.assertNotIn("QUAAK flank CN=1 (awaiting R3 QC BAM)", app_txt)
         self.assertIn("data-tip-html-key", app_txt)
         self.assertIn("Poly(A)-selected RNA-seq carries 3&prime; transcript bias", app_txt)
         self.assertIn("Identical LTRs (upper bound &le;", app_txt)

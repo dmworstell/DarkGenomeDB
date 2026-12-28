@@ -304,7 +304,7 @@ function trimText(s, max = 50) {
 }
 
 const PAN_BUILD_DATE = '2026-12-27';
-const PAN_RELEASE_ID = '2026-12-27-1b1dfa0d';
+const PAN_RELEASE_ID = '2026-12-27-aedff201';
 const PAN_UNLOC_MSG = 'Unlocalized group. Locus frequency unavailable.';
 
 function isChm13OnlyRec(r) {
@@ -3160,7 +3160,7 @@ function applyBrowseBootstrap(boot) {
 function ensureBrowseBootstrapIfEmpty() {
   if (fullCatalogLoaded || catalogBootstrapOnly || DB.unified.length) return Promise.resolve(false);
   if (_bootstrapFetchPromise) return _bootstrapFetchPromise;
-  _bootstrapFetchPromise = fetchJsonMaybeGz('data/browse_bootstrap.json.gz?r=1b1dfa0d', { immediate: true })
+  _bootstrapFetchPromise = fetchJsonMaybeGz('data/browse_bootstrap.json.gz?r=aedff201', { immediate: true })
     .then(boot => {
       if (!fullCatalogLoaded && !DB.unified.length && getActiveTabId() === 'browse' && browseView === 'elements' && !activeLookupMode) {
         return applyBrowseBootstrap(boot);
@@ -3175,17 +3175,17 @@ function ensureDetailData() {
   if (detailDataLoaded) return Promise.resolve();
   if (detailDataPromise) return detailDataPromise;
   detailDataPromise = Promise.all([
-    fetchJsonMaybeGz('data/donors_377.json?r=1b1dfa0d'),
-    fetchJsonMaybeGz('data/fasta_catalog.json?r=1b1dfa0d'),
-    fetchJsonMaybeGz('data/hap_diversity.json.gz?r=1b1dfa0d'),
-    fetchJsonMaybeGz('data/hml2_gtex_burn2022.json.gz?r=1b1dfa0d').catch(() => null),
-    fetchJsonMaybeGz('data/hml2_depth_cnv.json?r=1b1dfa0d').catch(() => ({})),
-    fetchJsonMaybeGz('data/segdup_depth_cnv.json.gz?r=1b1dfa0d').catch(() => ({ _meta: {}, loci: {} })),
-    fetchJsonMaybeGz('data/te_cons_profiles.json.gz?r=1b1dfa0d').catch(() => ({ cons: {}, loci: {} })),
-    fetchJsonMaybeGz('data/te_evolution_age.json.gz?r=1b1dfa0d').catch(() => ({ _meta: {}, loci: {}, by_id: {} })),
-    fetchJsonMaybeGz('data/te_sunburst_nets.json.gz?r=1b1dfa0d').catch(() => ({ _meta: {}, loci: {}, by_id: {} })),
-    fetchJsonMaybeGz('data/hap_members.json.gz?r=1b1dfa0d').catch(() => null),
-    fetchJsonMaybeGz('data/provirus_expr_mech.json.gz?r=1b1dfa0d').catch(() => ({ _meta: {}, loci: {} })),
+    fetchJsonMaybeGz('data/donors_377.json?r=aedff201'),
+    fetchJsonMaybeGz('data/fasta_catalog.json?r=aedff201'),
+    fetchJsonMaybeGz('data/hap_diversity.json.gz?r=aedff201'),
+    fetchJsonMaybeGz('data/hml2_gtex_burn2022.json.gz?r=aedff201').catch(() => null),
+    fetchJsonMaybeGz('data/hml2_depth_cnv.json?r=aedff201').catch(() => ({})),
+    fetchJsonMaybeGz('data/segdup_depth_cnv.json.gz?r=aedff201').catch(() => ({ _meta: {}, loci: {} })),
+    fetchJsonMaybeGz('data/te_cons_profiles.json.gz?r=aedff201').catch(() => ({ cons: {}, loci: {} })),
+    fetchJsonMaybeGz('data/te_evolution_age.json.gz?r=aedff201').catch(() => ({ _meta: {}, loci: {}, by_id: {} })),
+    fetchJsonMaybeGz('data/te_sunburst_nets.json.gz?r=aedff201').catch(() => ({ _meta: {}, loci: {}, by_id: {} })),
+    fetchJsonMaybeGz('data/hap_members.json.gz?r=aedff201').catch(() => null),
+    fetchJsonMaybeGz('data/provirus_expr_mech.json.gz?r=aedff201').catch(() => ({ _meta: {}, loci: {} })),
   ]).then(([donors, fasta, hapDiv, hml2Gtex, hml2DepthCnv, segdupDepthCnv, consProfiles, teEvo, teSunburst, hapMembers, provMech]) => {
     DB.donors = donors;
     DB.fasta = fasta;
@@ -3250,22 +3250,22 @@ function ensureFullCatalog(isBackgroundExpr = false) {
   fullCatalogPromise = (async () => {
     try {
       const [cytobands, ncorfs, noncoding, loci, teorfs, traits, epigenome, gwas, hml2, line1, meis, mirnas, lncrnas, pseudos, fiberFire, tandemDoc] = await Promise.all([
-        fetchJsonMaybeGz('data/cytobands_hg38.json?r=1b1dfa0d', fOpts),
-        fetchJsonMaybeGz('data/ncorfs.json.gz?r=1b1dfa0d', fOpts),
-        fetchJsonMaybeGz('data/noncoding_1992.json.gz?r=1b1dfa0d', fOpts),
-        fetchJsonMaybeGz('data/te_loci.json.gz?r=1b1dfa0d', fOpts),
-        fetchJsonMaybeGz('data/te_orfs_16013.json.gz?r=1b1dfa0d', fOpts),
-        fetchJsonMaybeGz('data/poly_traits.json.gz?r=1b1dfa0d', fOpts),
-        fetchJsonMaybeGz('data/epigenome_76.json?r=1b1dfa0d', fOpts),
-        fetchJsonMaybeGz('data/gwas_qtl_441.json?r=1b1dfa0d', fOpts),
-        fetchJsonMaybeGz('data/hml2_322.json?r=1b1dfa0d', fOpts),
-        fetchJsonMaybeGz('data/line1_catalog.json.gz?r=1b1dfa0d', fOpts),
-        fetchJsonMaybeGz('data/mei_alu_sva.json.gz?r=1b1dfa0d', fOpts),
-        fetchJsonMaybeGz('data/mirnas_1918.json.gz?r=1b1dfa0d', fOpts),
-        fetchJsonMaybeGz('data/lncrna_te_exons.json.gz?r=1b1dfa0d', fOpts),
-        fetchJsonMaybeGz('data/pseudogenes_te.json.gz?r=1b1dfa0d', fOpts),
-        fetchJsonMaybeGz('data/fiberseq_fire.json.gz?r=1b1dfa0d', fOpts).catch(() => ({ _meta: {}, loci: {} })),
-        fetchJsonMaybeGz('data/tandem_754hap_locus_summary.json.gz?r=1b1dfa0d', fOpts).catch(() => ({ loci: [] })),
+        fetchJsonMaybeGz('data/cytobands_hg38.json?r=aedff201', fOpts),
+        fetchJsonMaybeGz('data/ncorfs.json.gz?r=aedff201', fOpts),
+        fetchJsonMaybeGz('data/noncoding_1992.json.gz?r=aedff201', fOpts),
+        fetchJsonMaybeGz('data/te_loci.json.gz?r=aedff201', fOpts),
+        fetchJsonMaybeGz('data/te_orfs_16013.json.gz?r=aedff201', fOpts),
+        fetchJsonMaybeGz('data/poly_traits.json.gz?r=aedff201', fOpts),
+        fetchJsonMaybeGz('data/epigenome_76.json?r=aedff201', fOpts),
+        fetchJsonMaybeGz('data/gwas_qtl_441.json?r=aedff201', fOpts),
+        fetchJsonMaybeGz('data/hml2_322.json?r=aedff201', fOpts),
+        fetchJsonMaybeGz('data/line1_catalog.json.gz?r=aedff201', fOpts),
+        fetchJsonMaybeGz('data/mei_alu_sva.json.gz?r=aedff201', fOpts),
+        fetchJsonMaybeGz('data/mirnas_1918.json.gz?r=aedff201', fOpts),
+        fetchJsonMaybeGz('data/lncrna_te_exons.json.gz?r=aedff201', fOpts),
+        fetchJsonMaybeGz('data/pseudogenes_te.json.gz?r=aedff201', fOpts),
+        fetchJsonMaybeGz('data/fiberseq_fire.json.gz?r=aedff201', fOpts).catch(() => ({ _meta: {}, loci: {} })),
+        fetchJsonMaybeGz('data/tandem_754hap_locus_summary.json.gz?r=aedff201', fOpts).catch(() => ({ loci: [] })),
       ]);
       const cytoIdx = buildCytobandIndex(cytobands);
       const yc = makeYieldCtrl(() => (catalogYieldUrgent ? { budgetMs: 12, delayMs: 0 } : { budgetMs: 8, delayMs: 8 }));
@@ -3416,7 +3416,7 @@ async function init() {
 
   if (isPlainBrowseLanding) {
     try {
-      const boot = await fetchJsonMaybeGz('data/browse_bootstrap.json.gz?r=1b1dfa0d', { immediate: true });
+      const boot = await fetchJsonMaybeGz('data/browse_bootstrap.json.gz?r=aedff201', { immediate: true });
       if (applyBrowseBootstrap(boot)) {
         // Yield a frame so Chrome paints the exact first 50 rows and facet totals before starting background load
         await new Promise(r => (typeof requestAnimationFrame === 'function' ? requestAnimationFrame(() => setTimeout(r, 0)) : setTimeout(r, 0)));
@@ -8159,7 +8159,7 @@ function initHapMembers(raw) {
 function ensureMeiHapMembers() {
   if (DB.hapMembersMei) return Promise.resolve(DB.hapMembersMei);
   if (meiHapPromise) return meiHapPromise;
-  meiHapPromise = fetchJsonMaybeGz('data/hap_members_mei.json.gz?r=1b1dfa0d')
+  meiHapPromise = fetchJsonMaybeGz('data/hap_members_mei.json.gz?r=aedff201')
     .then(raw => {
       DB.hapMembersMei = initHapMembers(raw);
       return DB.hapMembersMei;
@@ -10964,6 +10964,7 @@ function renderEpigenomeSchematicSvg(r) {
 let LOCUS_VIEW = { uid: '', chrom: '', origCenter: 0, center: 0, half: 50000 };
 const LOCUS_TRACKS = {
   genes: true,
+  splices: true,
   fire: true,
   pandark: true,
   herv: true,
@@ -10978,7 +10979,7 @@ let ucscNeighTimer = null;
 function toggleLocusTrackLayer(key, checked) {
   LOCUS_TRACKS[key] = Boolean(checked);
   renderLocalLocusTrackInto();
-  if (checked && key !== 'pandark') scheduleUcscNeighborhoodFetch();
+  if (checked && key !== 'pandark' && key !== 'splices') scheduleUcscNeighborhoodFetch();
 }
 
 function fmtWindowBp(half) {
@@ -11453,6 +11454,97 @@ function renderLocalLocusTrackInto() {
     curY += Math.max(1, gLanes.length) * 21 + 4;
   }
 
+  // 2a. Empirical recount3 Splice Isoforms track (coordinate-anchored exons, introns, and red-dashed skipped exons)
+  if (LOCUS_TRACKS.splices && DB.provMech?.loci) {
+    const spliceEntries = [];
+    const seenSpliceUid = new Set();
+    const pushSpliceFor = (rec, isPrimary) => {
+      if (!rec || seenSpliceUid.has(rec.uid)) return;
+      const mRec = lookupRecordMech(rec);
+      if (!mRec || !Array.isArray(mRec.juncs) || !mRec.juncs.length) return;
+      const mod = buildSpliceIsoformModel(rec, mRec);
+      if (!mod || !mod.isoforms.length) return;
+      seenSpliceUid.add(rec.uid);
+      mod.isoforms.forEach(iso => {
+        if (iso.gEnd < winStart || iso.gStart > winEnd) return;
+        spliceEntries.push({ rec, mRec, mod, iso, isPrimary });
+      });
+    };
+    pushSpliceFor(curItem, true);
+    if (!spliceEntries.length) {
+      nearPan.slice(0, 8).forEach(n => {
+        if (spliceEntries.length < 4) pushSpliceFor(n, false);
+      });
+    }
+    if (spliceEntries.length) {
+      const shownIso = spliceEntries.slice(0, 7);
+      const anyExtendsOut = shownIso.some(({ iso }) => iso.gStart < winStart || iso.gEnd > winEnd);
+      const outNote = anyExtendsOut ? ' · arrows show exons beyond window (zoom out)' : '';
+      bodySvg += `<line x1="20" y1="${curY - 4}" x2="520" y2="${curY - 4}" stroke="#e5e9ef" stroke-width="0.9"/>`;
+      bodySvg += `<text x="20" y="${curY + 5}" font-size="7.6" font-weight="700" fill="#6d28d9">recount3 Splice Isoforms (${shownIso.length} isoform${shownIso.length === 1 ? '' : 's'} · dashed red = skipped exon${outNote})</text>`;
+      curY += 13;
+      const rowStep = 22;
+      shownIso.forEach(({ rec, mRec, mod, iso, isPrimary }, idx) => {
+        const yMid = curY + idx * rowStep + 10;
+        const isCancerOnly = iso.isCancerOnly;
+        const baseCol = isCancerOnly ? '#be123c' : (iso.isAnti ? '#c2410c' : '#6d28d9');
+        const tipKey = registerTipHtml(buildSpliceIsoformHoverHtml(rec, mRec, mod, iso));
+        let isoSvg = '';
+        // Draw introns first (peaked carets + strand ticks + skipped-exon ghost boxes)
+        iso.introns.forEach(intr => {
+          if (intr.gE < winStart || intr.gS > winEnd) return;
+          const x1 = Math.max(20, Math.min(520, xOf(Math.max(winStart, intr.gS))));
+          const x2 = Math.max(20, Math.min(520, xOf(Math.min(winEnd, intr.gE))));
+          const leftClip = intr.gS < winStart;
+          const rightClip = intr.gE > winEnd;
+          if (x2 > x1 + 1) {
+            const mx = (x1 + x2) / 2;
+            const yPeak = iso.strand === '+' ? (yMid - 5.2) : (yMid + 5.2);
+            isoSvg += `<path d="M${x1.toFixed(1)},${yMid.toFixed(1)} L${mx.toFixed(1)},${yPeak.toFixed(1)} L${x2.toFixed(1)},${yMid.toFixed(1)}" fill="none" stroke="${baseCol}" stroke-width="1.2" opacity="0.88"/>`;
+            if (x2 - x1 >= 34) {
+              const arr = iso.strand === '+' ? '›' : '‹';
+              isoSvg += `<text x="${mx.toFixed(1)}" y="${(iso.strand === '+' ? yMid - 0.5 : yMid + 4.5).toFixed(1)}" text-anchor="middle" font-size="7" font-weight="700" fill="${baseCol}">${arr}</text>`;
+            }
+          }
+          if (leftClip) isoSvg += `<polygon points="20,${yMid.toFixed(1)} 25,${(yMid - 3).toFixed(1)} 25,${(yMid + 3).toFixed(1)}" fill="${baseCol}"/>`;
+          if (rightClip) isoSvg += `<polygon points="520,${yMid.toFixed(1)} 515,${(yMid - 3).toFixed(1)} 515,${(yMid + 3).toFixed(1)}" fill="${baseCol}"/>`;
+          // Red-dashed skipped exon ghost boxes at exact GRCh38 coordinates!
+          (intr.skippedExons || []).forEach(sk => {
+            if (sk.gE < winStart || sk.gS > winEnd) return;
+            const sx1 = Math.max(20, Math.min(517, xOf(Math.max(winStart, sk.gS))));
+            const sx2 = Math.max(sx1 + 4, Math.min(520, xOf(Math.min(winEnd, sk.gE))));
+            isoSvg += `<rect x="${sx1.toFixed(1)}" y="${(yMid - 3.3).toFixed(1)}" width="${(sx2 - sx1).toFixed(1)}" height="6.6" rx="0.8" fill="rgba(220,38,38,0.10)" stroke="#dc2626" stroke-width="0.95" stroke-dasharray="2,1.5"/>`;
+          });
+        });
+        // Draw retained exon blocks
+        iso.exons.forEach(ex => {
+          if (ex.gE < winStart || ex.gS > winEnd) return;
+          const rawX1 = xOf(Math.max(winStart, ex.gS));
+          const rawX2 = xOf(Math.min(winEnd, ex.gE));
+          const cx = (rawX1 + rawX2) / 2;
+          const bw = Math.max(4.2, rawX2 - rawX1);
+          const x1 = Math.max(20, Math.min(520 - bw, rawX2 - rawX1 < 4.2 ? cx - bw / 2 : rawX1));
+          const exFill = ex.kind === 'host' ? '#1e3a5f' : (ex.kind === 'up_te' || ex.kind === 'dn_te' ? '#b45309' : baseCol);
+          isoSvg += `<rect x="${x1.toFixed(1)}" y="${(yMid - 3.4).toFixed(1)}" width="${bw.toFixed(1)}" height="6.8" rx="1" fill="${exFill}"/>`;
+        });
+        const rawLeft = xOf(Math.max(winStart, iso.gStart));
+        const srcPrefix = isPrimary ? '' : `${trimText(rec.name, 14)}: `;
+        const lblParts = [`${srcPrefix}${iso.shortTitle} (${iso.strand})`];
+        if (iso.cohortShort) lblParts.push(iso.cohortShort);
+        if (iso.shortDiff) lblParts.push(iso.shortDiff);
+        const fullLbl = lblParts.join(' · ');
+        const visLeft = Math.max(20, Math.min(rawLeft, 520 - Math.min(280, fullLbl.length * 4.4)));
+        const maxCh = Math.max(18, Math.floor((520 - visLeft) / 4.4));
+        const lblTxt = trimText(fullLbl, maxCh);
+        bodySvg += `<g style="cursor:help" data-tip-html-key="${tipKey}">
+          <text x="${visLeft.toFixed(1)}" y="${(yMid - 5.5).toFixed(1)}" font-size="7.5" font-weight="600" font-family="Menlo,Consolas,monospace" fill="${baseCol}">${esc(lblTxt)}</text>
+          ${isoSvg}
+        </g>`;
+      });
+      curY += shownIso.length * rowStep + 4;
+    }
+  }
+
   // 2b. Fiber-seq FIRE open chromatin peaks — color-coded per-lineage mini-lanes synchronized with FIRE compendium toggles!
   if (LOCUS_TRACKS.fire) {
     const selTrackCount = FIBER_LINEAGES.filter(([id]) => FIBER_SELECTED.has(id)).length + (FIBER_SELECTED.has('HPRC') ? 1 : 0);
@@ -11751,6 +11843,7 @@ function renderNearbyHtml(r) {
   LOCUS_VIEW = { uid: r.uid, chrom, origCenter: center, center, half: initHalf, origHalf: initHalf };
   const toggleSpecs = [
     ['genes',   'Genes (GENCODE)', '#1e3a5f'],
+    ['splices', 'Splice isoforms', '#6d28d9'],
     ['fire',    'Fiber-seq FIRE',  '#0f766e'],
     ['pandark', 'DarkGenomeDB',    '#1b7340'],
     ['herv',    'HERVs / LTRs',    '#9a5b13'],
@@ -12395,8 +12488,16 @@ function renderTandem754Section(t) {
     return `<div class="bar-row${cpPick ? ' is-hap-pick' : ''}" style="grid-template-columns:68px 1fr 96px;" data-tip="${esc(tip)}"${cpPick ? ` onclick="openHapPick('${cpPick.key}', event)" role="button" tabindex="0"` : ''}><span><i class="prob-swatch" style="background:${col};margin-right:5px;vertical-align:-1px;"></i>${esc(cp)} cop${cp === '1' ? 'y' : 'ies'}${isRef ? ' *' : ''}</span><div class="bar-track"><div class="bar-fill" style="width:${w.toFixed(1)}%;background:${col};"></div></div><span style="text-align:right;">${cnt} · ${pct}%</span></div>`;
   }).join('');
   const ver = t.raw_read_ver;
+  const fmtVerNote = (v) => {
+    const raw = String(v?.note || '');
+    if (v?.status === 'ont_r10_confirmed') return raw;
+    return raw
+      .replace(/clean CN=1 QUAAK flanking block(s?) on CHM13; sample(s?) not yet uploaded to HPRC R3 QC BAM bucket\.?/i,
+        'single-copy diploid flanking sequence passed HPRC assembly QC (CHM13); raw ultra-long read alignments for this donor have not yet been published by HPRC.')
+      .trim();
+  };
   const verHtml = ver
-    ? `<div class="tandem-ver-badge ${ver.status === 'ont_r10_confirmed' ? 'is-ok' : 'is-pending'}">${ver.status === 'ont_r10_confirmed' ? '&#10003; Raw ONT R10 spanning reads verified' : 'QUAAK flank CN=1 (awaiting R3 QC BAM)'}</div><p class="note-line" style="font-size:11.8px;margin:0 0 8px;">${esc(ver.note)}</p>`
+    ? `<div class="tandem-ver-badge ${ver.status === 'ont_r10_confirmed' ? 'is-ok' : 'is-pending'}">${ver.status === 'ont_r10_confirmed' ? '&#10003; Raw ONT R10 spanning reads verified' : 'Assembly-resolved (flanking QC passed; raw read alignments not yet released by HPRC)'}</div><p class="note-line" style="font-size:11.8px;margin:0 0 8px;">${esc(fmtVerNote(ver))}</p>`
     : '';
   const ex = t.expr_rc3;
   const tandemTierMap = {
@@ -12897,6 +12998,820 @@ function renderOnt932Section(r) {
   </div>`;
 }
 
+function lookupRecordConsProfile(r) {
+  const mp = DB.consProfiles?.loci;
+  if (!mp || !r) return null;
+  const x = r.raw || {};
+  return mp[x.id] || (x.lid ? mp[x.lid] : null) || (x.locus_id ? mp[x.locus_id] : null) || (x.loc ? mp[x.loc] : null) || null;
+}
+
+function fmtSpliceBp(bp) {
+  const n = Math.max(0, Math.round(Number(bp) || 0));
+  if (n >= 100000) return `${Math.round(n / 1000)} kb`;
+  if (n >= 1000) return `${(n / 1000).toFixed(1)} kb`;
+  return `${n.toLocaleString()} bp`;
+}
+
+function highlightSpliceIso(el, jIdxCsv) {
+  const sec = el?.closest('.sheet-sec');
+  if (!sec) return;
+  const svg = sec.querySelector('.splice-iso-svg');
+  const want = new Set(String(jIdxCsv || '').split(',').filter(Boolean));
+  if (svg) {
+    svg.classList.toggle('has-hl', want.size > 0);
+    svg.querySelectorAll('.splice-iso-row').forEach(g => {
+      const ids = String(g.getAttribute('data-jidxs') || '').split(',').filter(Boolean);
+      g.classList.toggle('is-hl', want.size > 0 && ids.some(id => want.has(id)));
+    });
+  }
+  sec.querySelectorAll('.splice-junc-row').forEach(tr => {
+    const jid = tr.getAttribute('data-jidx');
+    tr.classList.toggle('is-hl', want.size > 0 && want.has(jid));
+  });
+}
+
+function buildSpliceIsoformModel(r, m) {
+  if (!r || !m || !Array.isArray(m.juncs) || !m.juncs.length) return null;
+  const cacheKey = `${r.uid}|${m.juncs.length}`;
+  if (m._isoCache && m._isoCacheKey === cacheKey) return m._isoCache;
+
+  const cp = lookupRecordConsProfile(r);
+  const elStrand = (cp?.st === '+' || cp?.st === '-') ? cp.st : ((r.strand === '+' || r.strand === '-') ? r.strand : '+');
+  const cpS = (cp && cp.ps > 0 && cp.pe > cp.ps) ? cp.ps : 0;
+  const cpE = cpS ? cp.pe : 0;
+  const rS = Number(r.start || r.raw?.s || 0);
+  const rE = Number(r.end || r.raw?.e || rS);
+  const elS = (rS > 0 && cpS > 0) ? Math.min(rS, cpS) : (cpS || rS || 0);
+  const elE = (rE > 0 && cpE > 0) ? Math.max(rE, cpE) : (cpE || rE || elS);
+  const elLen = Math.max(1, elE - elS + 1);
+  const to53 = pos => elStrand === '+' ? (pos - elS) : (elE - pos);
+  const from53 = u => elStrand === '+' ? Math.round(elS + u) : Math.round(elE - u);
+  const uToGenomic = (uA, uB) => {
+    const p1 = from53(uA), p2 = from53(uB);
+    return [Math.min(p1, p2), Math.max(p1, p2)];
+  };
+
+  // Build real 5'->3' element domains (5' LTR, Gag, Pro, Pol, Env, 3' LTR / ORF1p, ORF2p)
+  const DOM_COL = {
+    "5' LTR": '#334155', "3' LTR": '#334155',
+    Gag: '#1d4ed8', Pro: '#0369a1', Pol: '#0f766e', Env: '#7c3aed',
+    ORF1p: '#1d4ed8', ORF2p: '#0f766e',
+  };
+  const DOM_NAME = { gag: 'Gag', pro: 'Pro', pol: 'Pol', env: 'Env', orf1p: 'ORF1p', orf2p: 'ORF2p' };
+  const domains = [];
+  if (cpS > 0) {
+    const cpU0 = Math.min(to53(cpS), to53(cpE));
+    const cpLen = Math.max(1, cpE - cpS + 1);
+    const l5Bp = (Array.isArray(cp.l5) && cp.l5.length >= 6) ? Number(cp.l5[5] || 0) : 0;
+    const l3Bp = (Array.isArray(cp.l3) && cp.l3.length >= 6) ? Number(cp.l3[5] || 0) : 0;
+    if (l5Bp > 0) {
+      const [gS, gE] = uToGenomic(cpU0, cpU0 + l5Bp);
+      domains.push({ name: "5' LTR", uS: cpU0, uE: cpU0 + l5Bp, gS, gE, col: DOM_COL["5' LTR"], isLtr: true });
+    }
+    const cdef = cp.cons && DB.consProfiles?.cons?.[cp.cons];
+    if (cdef && cdef.genes && Array.isArray(cp.cov) && cp.cov.length) {
+      const totRet = cp.cov.reduce((acc, [a, b]) => acc + Math.max(0, b - a + 1), 0) || 1;
+      const intS = cpU0 + l5Bp;
+      const intLen = Math.max(1, cpLen - l5Bp - l3Bp);
+      const mapC = cpos => {
+        let acc = 0;
+        for (const [a, b] of cp.cov) {
+          if (cpos <= a) return intS + Math.round((acc / totRet) * intLen);
+          if (cpos <= b) return intS + Math.round(((acc + (cpos - a)) / totRet) * intLen);
+          acc += Math.max(0, b - a + 1);
+        }
+        return intS + intLen;
+      };
+      const gb = cp.gb || {};
+      const gEntries = Object.entries(cdef.genes).sort((a, b) => (a[1].s || 0) - (b[1].s || 0));
+      gEntries.forEach(([gn, gd]) => {
+        if (gb[gn] && (gb[gn].cov || 0) < 15) return;
+        const uS = mapC(gd.s || 0);
+        const uE = mapC(gd.e || 0);
+        if (uE - uS >= 60) {
+          const nm = DOM_NAME[gn] || (gn.charAt(0).toUpperCase() + gn.slice(1));
+          const [gS, gE] = uToGenomic(uS, uE);
+          domains.push({ name: nm, uS, uE, gS, gE, col: DOM_COL[nm] || '#475569', isLtr: false });
+        }
+      });
+    }
+    if (l3Bp > 0) {
+      const [gS, gE] = uToGenomic(cpU0 + cpLen - l3Bp, cpU0 + cpLen);
+      domains.push({ name: "3' LTR", uS: cpU0 + cpLen - l3Bp, uE: cpU0 + cpLen, gS, gE, col: DOM_COL["3' LTR"], isLtr: true });
+    }
+  }
+  if (!domains.length && (m.l5 || m.l3) && elLen >= 800) {
+    const ltrEst = Math.min(968, Math.round(elLen * 0.11));
+    if (m.l5) {
+      const [gS, gE] = uToGenomic(0, ltrEst);
+      domains.push({ name: "5' LTR", uS: 0, uE: ltrEst, gS, gE, col: '#334155', isLtr: true });
+    }
+    const iS = m.l5 ? ltrEst : 0, iE = m.l3 ? elLen - ltrEst : elLen;
+    if (iE - iS >= 200) {
+      const [gS, gE] = uToGenomic(iS, iE);
+      domains.push({ name: 'Internal body', uS: iS, uE: iE, gS, gE, col: '#0f766e', isLtr: false });
+    }
+    if (m.l3) {
+      const [gS, gE] = uToGenomic(elLen - ltrEst, elLen);
+      domains.push({ name: "3' LTR", uS: elLen - ltrEst, uE: elLen, gS, gE, col: '#334155', isLtr: true });
+    }
+  }
+
+  const findOverlappingDomains = (uA, uB) => domains
+    .filter(d => {
+      const ov = Math.min(uB, d.uE) - Math.max(uA, d.uS);
+      const dLen = Math.max(1, d.uE - d.uS);
+      return ov >= Math.min(80, dLen * 0.30) && (ov / dLen) >= 0.25;
+    })
+    .map(d => d.name);
+
+  const labelDomainAt = (uA, uB) => {
+    let best = null, bestOv = 0;
+    domains.forEach(d => {
+      const ov = Math.min(uB, d.uE) - Math.max(uA, d.uS);
+      if (ov > bestOv) { bestOv = ov; best = d.name; }
+    });
+    return bestOv >= 15 ? best : '';
+  };
+
+  // Parse all empirical recount3 junctions
+  const parsedJuncs = [];
+  m.juncs.forEach((j, idx) => {
+    const cm = String(j.coord || '').match(/^(chr[\w]+):([\d,]+)-([\d,]+)(?:\(([+-])\))?/);
+    if (!cm) return;
+    const gS = Number(cm[2].replace(/,/g, ''));
+    const gE = Number(cm[3].replace(/,/g, ''));
+    const strand = cm[4] || elStrand;
+    const u1 = to53(gS), u2 = to53(gE);
+    const a53 = Math.min(u1, u2), b53 = Math.max(u1, u2);
+    const bp = Math.max(1, gE - gS + 1);
+    const isAnti = (j.rt === 'ANTISENSE_SPLICE') || (strand !== elStrand);
+    const skippedDomains = findOverlappingDomains(a53, b53);
+    parsedJuncs.push({
+      idx, j, gS, gE, strand, a53, b53, bp, isAnti,
+      rt: j.rt || '', ann: j.ann === 1, tx: j.tx || '',
+      pg: j.pg || '', pte: j.pte || '',
+      tot: Number(j.tot || 0), tum: Number(j.tum || 0),
+      som: Number(j.som || 0), tes: Number(j.tes || 0), pit: Number(j.pit || 0),
+      tc: j.tc || j.top_c || '', tcp: Number(j.tcp || 0), ts: j.ts || '',
+      tier: j.tier || '', skippedDomains,
+      altDonor: null, altAcceptor: null, skippedExons: [],
+    });
+  });
+  if (!parsedJuncs.length) return null;
+
+  // Parse paired cassette exons
+  const parsedCass = (Array.isArray(m.cass) ? m.cass : []).map(c => {
+    const gS = Number(c.s || 0), gE = Number(c.e || 0);
+    const u1 = to53(gS), u2 = to53(gE);
+    const uS = Math.min(u1, u2), uE = Math.max(u1, u2);
+    const st = c.st || elStrand;
+    return { gS, gE, uS, uE, bp: Number(c.bp || (gE - gS + 1)), st, isAnti: st !== elStrand, inf: Boolean(c.inf), tc: c.tc || '' };
+  }).filter(c => c.gE >= c.gS && c.bp > 0);
+
+  // Detect competing alternative 5' donors & 3' acceptors among same-strand junctions
+  parsedJuncs.forEach(p => {
+    parsedJuncs.forEach(q => {
+      if (p.idx === q.idx || p.isAnti !== q.isAnti) return;
+      // Same acceptor, different donor (or vice-versa for antisense)
+      const sameEnd = Math.abs(p.b53 - q.b53) <= 5 && Math.abs(p.a53 - q.a53) >= 15;
+      const sameStart = Math.abs(p.a53 - q.a53) <= 5 && Math.abs(p.b53 - q.b53) >= 15;
+      if (sameEnd) {
+        const delta = q.a53 - p.a53;
+        if (!p.altDonor || Math.abs(delta) < Math.abs(p.altDonor.delta)) {
+          p.altDonor = { other: q, delta, isAnti: p.isAnti };
+        }
+      }
+      if (sameStart) {
+        const delta = q.b53 - p.b53;
+        if (!p.altAcceptor || Math.abs(delta) < Math.abs(p.altAcceptor.delta)) {
+          p.altAcceptor = { other: q, delta, isAnti: p.isAnti };
+        }
+      }
+    });
+  });
+
+  // Helper to build an isoform record from an ordered, non-overlapping list of junctions
+  const extSpan = Math.min(620, Math.max(240, Math.round(elLen * 0.065)));
+  const buildIsoFromJuncs = (jList, opts = {}) => {
+    const sorted = [...jList].sort((a, b) => a.a53 - b.a53);
+    const isAnti = sorted[0].isAnti;
+    const strand = sorted[0].strand;
+    const exons = [];
+    const first = sorted[0];
+    const last = sorted[sorted.length - 1];
+
+    // Leftmost exon (5' on sense, 3' on antisense)
+    if (first.a53 < 0) {
+      const uS = first.a53 - extSpan, uE = first.a53;
+      const [gS, gE] = uToGenomic(uS, uE);
+      const isTeEx = first.rt === 'UPSTREAM_TE_LTR_SPLICE_IN' || (Boolean(first.pte) && !first.pg);
+      const exLbl = first.pte || first.pg || 'Upstream exon';
+      exons.push({ uS, uE, gS, gE, bp: uE - uS, kind: isTeEx ? 'up_te' : 'host', isInternal: false, label: exLbl, distBp: Math.abs(first.a53) });
+    } else {
+      const uS = first.a53 <= 120 ? Math.max(0, first.a53 - 260) : 0;
+      const uE = Math.max(uS + 20, first.a53);
+      const [gS, gE] = uToGenomic(uS, uE);
+      exons.push({ uS, uE, gS, gE, bp: uE - uS, kind: 'te', isInternal: false, label: uS === 0 ? "5' exon" : 'TE exon' });
+    }
+
+    // Exact internal exons between consecutive junctions
+    for (let i = 0; i < sorted.length - 1; i++) {
+      const uS = sorted[i].b53 + 1;
+      const uE = sorted[i + 1].a53 - 1;
+      if (uE > uS) {
+        const [gS, gE] = uToGenomic(uS, uE);
+        const bp = Math.max(1, gE - gS + 1);
+        const dom = labelDomainAt(uS, uE);
+        exons.push({ uS, uE, gS, gE, bp, kind: 'te', isInternal: true, dom, label: dom ? `${fmtSpliceBp(bp)} ${dom} exon` : `${fmtSpliceBp(bp)} exon` });
+      }
+    }
+
+    // Rightmost exon (3' on sense, 5' on antisense)
+    if (last.b53 > elLen) {
+      const uS = last.b53, uE = last.b53 + extSpan;
+      const [gS, gE] = uToGenomic(uS, uE);
+      const isTeEx = Boolean(last.pte) && !last.pg;
+      const exLbl = last.pg || last.pte || 'Downstream exon';
+      exons.push({ uS, uE, gS, gE, bp: uE - uS, kind: isTeEx ? 'dn_te' : 'host', isInternal: false, label: exLbl, distBp: Math.abs(last.b53 - elLen) });
+    } else {
+      const uS = last.b53;
+      const uE = (elLen - last.b53) <= 120 ? Math.min(elLen, last.b53 + 260) : elLen;
+      const [gS, gE] = uToGenomic(uS, uE);
+      exons.push({ uS, uE, gS, gE, bp: Math.max(1, uE - uS), kind: 'te', isInternal: false, label: uE >= elLen - 10 ? "3' exon" : 'TE exon' });
+    }
+
+    const introns = sorted.map(p => ({
+      ...p,
+      skippedExons: [],
+    }));
+
+    const jIdxs = sorted.map(p => p.idx);
+    const maxTot = Math.max(...sorted.map(p => p.tot));
+    const minTot = Math.min(...sorted.map(p => p.tot));
+    const maxTum = Math.max(...sorted.map(p => p.tum));
+    const maxSom = Math.max(...sorted.map(p => p.som));
+    const maxTes = Math.max(...sorted.map(p => p.tes));
+    const isCancerOnly = sorted.some(p => p.tier === 'CANCER_SPECIFIC_STRICT') && sorted.every(p => p.som === 0);
+    // Only assign an annotated GENCODE transcript ID when ALL introns in this isoform carry that same transcript ID
+    const sharedTx = sorted.every(p => p.tx && p.tx === sorted[0].tx) ? sorted[0].tx : '';
+    const txName = opts.tx || sharedTx;
+    const allAnn = sorted.every(p => p.ann);
+
+    // For multi-junction isoforms, attribute the cohort badge to the rate-limiting (distinguishing) junction when not a single shared GENCODE tx
+    const repList = (sorted.length > 1 && !sharedTx)
+      ? [[...sorted].sort((a, b) => a.tot - b.tot)[0]]
+      : sorted;
+    const bestCancerJ = [...repList].sort((a, b) => (b.tcp - a.tcp) || (b.tum - a.tum))[0];
+    const bestSomJ = [...repList].sort((a, b) => b.som - a.som)[0];
+    const repTes = Math.max(...repList.map(p => p.tes));
+    let cohortShort = '';
+    if (isCancerOnly && bestCancerJ?.tc) cohortShort = `Cancer-only · ${bestCancerJ.tc} ${bestCancerJ.tcp.toFixed(1)}%`;
+    else if (bestCancerJ?.tc && bestCancerJ.tcp >= 5 && bestCancerJ.tum >= bestSomJ.som * 0.35) cohortShort = `${bestCancerJ.tc} ${bestCancerJ.tcp.toFixed(1)}%`;
+    else if (bestSomJ?.som > 0) cohortShort = `${bestSomJ.ts ? trimText(bestSomJ.ts.split(' - ')[0], 14) : 'GTEx'} (${bestSomJ.som.toLocaleString()})`;
+    else if (repTes > 0) cohortShort = `Testis (${repTes})`;
+    else if (bestCancerJ?.tc) cohortShort = `${bestCancerJ.tc} (${bestCancerJ.tum})`;
+
+    const intEx0 = exons.find(e => e.isInternal);
+    const shortTitle = txName
+      ? txName
+      : (sorted.length > 1
+        ? (last.rt === 'DOWNSTREAM_SPLICE_OUT'
+          ? `Splice → ${last.pte || last.pg || 'downstream'}`
+          : (intEx0
+            ? (isAnti ? `Novel antisense (+${fmtSpliceBp(intEx0.bp)})` : `Novel (+${fmtSpliceBp(intEx0.bp)} exon)`)
+            : (isAnti ? 'Novel antisense (multi-exon)' : 'Novel multi-exon')))
+        : (first.rt === 'UPSTREAM_TE_LTR_SPLICE_IN' ? `Up ${first.pte || 'TE/LTR'} splice`
+          : (first.rt === 'UPSTREAM_HOST_SPLICE_IN' ? `Up ${first.pg || 'host'} splice`
+            : (first.rt === 'DOWNSTREAM_SPLICE_OUT' ? `Splice → ${first.pg || first.pte || 'downstream'}`
+              : (isAnti ? `Antisense (${first.pg || 'novel'})` : (allAnn ? 'GENCODE splice' : 'Novel internal'))))));
+
+    const gStart = Math.min(...exons.map(e => e.gS), ...introns.map(i => i.gS));
+    const gEnd = Math.max(...exons.map(e => e.gE), ...introns.map(i => i.gE));
+    const uMin = Math.min(...exons.map(e => e.uS), ...introns.map(i => i.a53));
+    const uMax = Math.max(...exons.map(e => e.uE), ...introns.map(i => i.b53));
+
+    return {
+      key: jIdxs.join(','),
+      jIdxs, isAnti, strand, txName, allAnn, isCancerOnly,
+      shortTitle, cohortShort, maxTot, minTot, maxTum, maxSom, maxTes,
+      exons, introns, gStart, gEnd, uMin, uMax,
+      shortDiff: '', fullDiff: '',
+    };
+  };
+
+  // Reconstruct isoforms per strand group (sense first, antisense second)
+  const buildForGroup = (grpJuncs, grpCass) => {
+    const out = [];
+    const seenKeys = new Set();
+    const coveredAsPrimary = new Set();
+    const emit = (jList, opts = {}) => {
+      const k = [...jList].sort((a, b) => a.a53 - b.a53).map(p => p.idx).join(',');
+      if (seenKeys.has(k)) return;
+      seenKeys.add(k);
+      out.push(buildIsoFromJuncs(jList, opts));
+    };
+
+    // Pass 1: Multi-junction annotated GENCODE transcripts sharing identical tx
+    const byTx = new Map();
+    grpJuncs.forEach(p => {
+      if (!p.tx) return;
+      if (!byTx.has(p.tx)) byTx.set(p.tx, []);
+      byTx.get(p.tx).push(p);
+    });
+    byTx.forEach((list, tx) => {
+      if (list.length < 2) return;
+      const s = [...list].sort((a, b) => a.a53 - b.a53);
+      const chain = [s[0]];
+      for (let i = 1; i < s.length; i++) {
+        if (s[i].a53 >= chain[chain.length - 1].b53 + 10) chain.push(s[i]);
+      }
+      if (chain.length >= 2) {
+        emit(chain, { tx });
+        chain.forEach(p => coveredAsPrimary.add(p.idx));
+      }
+    });
+
+    // Pass 2: Cassette-exon or same-cancer chained 2-intron isoforms
+    // Prefer chaining two uncovered junctions first (e.g. 1q22 OV 2-step Np9 splice), then novel+annotated pairs with compatible context!
+    const chainPairs = [];
+    for (let i = 0; i < grpJuncs.length; i++) {
+      for (let j = 0; j < grpJuncs.length; j++) {
+        if (i === j) continue;
+        const p = grpJuncs[i], q = grpJuncs[j];
+        const gap = q.a53 - p.b53;
+        if (gap < 15 || gap > 3500) continue;
+        const pk = `${p.idx},${q.idx}`;
+        if (seenKeys.has(pk)) continue;
+        // Never chain a testis-only/silent junction (0 tum & 0 som) to a broad somatic/tumor junction!
+        const pActive = p.tum > 0 || p.som > 0;
+        const qActive = q.tum > 0 || q.som > 0;
+        if (pActive !== qActive && Math.max(p.tot, q.tot) >= 50) continue;
+        // Never chain a different annotated transcript's junction onto another annotated transcript's junction
+        if (p.tx && q.tx && p.tx !== q.tx) continue;
+        const matchesCass = grpCass.some(c => Math.abs(c.uS - (p.b53 + 1)) <= 6 && Math.abs(c.uE - (q.a53 - 1)) <= 6);
+        const sameCohortCompact = !p.ann && !q.ann && gap <= 600 && ((p.tc && p.tc === q.tc) || (p.ts && p.ts === q.ts));
+        if (matchesCass || sameCohortCompact) {
+          const bothUncov = (!coveredAsPrimary.has(p.idx) && !coveredAsPrimary.has(q.idx)) ? 1 : 0;
+          chainPairs.push({ p, q, gap, matchesCass, bothUncov, score: bothUncov * 2e6 + (matchesCass ? 1e6 : 0) + Math.min(p.tot, q.tot) });
+        }
+      }
+    }
+    chainPairs.sort((a, b) => b.score - a.score);
+    chainPairs.forEach(({ p, q }) => {
+      if (coveredAsPrimary.has(p.idx) && coveredAsPrimary.has(q.idx)) return;
+      // Do not attach an already-chained Pass 1 junction (like 1q22 J1) to a novel partner if that novel partner already chained cleanly
+      if ((coveredAsPrimary.has(p.idx) || coveredAsPrimary.has(q.idx)) && Math.min(p.tot, q.tot) < 50 && !q.tx && !p.tx) return;
+      emit([p, q]);
+      const pDominantAnn = p.tx && p.tot >= q.tot * 2.5;
+      const qDominantAnn = q.tx && q.tot >= p.tot * 2.5;
+      if (!pDominantAnn) coveredAsPrimary.add(p.idx);
+      if (!qDominantAnn) coveredAsPrimary.add(q.idx);
+    });
+
+    // Pass 3: Every remaining junction gets its own crisp isoform row
+    grpJuncs.forEach(p => {
+      if (!coveredAsPrimary.has(p.idx)) emit([p], { tx: p.tx });
+    });
+
+    out.sort((a, b) => (b.allAnn - a.allAnn) * 0 + (b.minTot - a.minTot) || (b.maxTot - a.maxTot));
+    return out;
+  };
+
+  const senseIso = buildForGroup(parsedJuncs.filter(p => !p.isAnti), parsedCass.filter(c => !c.isAnti));
+  const antiIso = buildForGroup(parsedJuncs.filter(p => p.isAnti), parsedCass.filter(c => c.isAnti));
+  const isoforms = [...senseIso, ...antiIso];
+
+  // Cross-isoform structural diff: find skipped exons inside every intron relative to competing same-strand isoforms
+  const annotateGroupDiffs = (grpIsos, grpCass) => {
+    // Collect candidate alternative exons (internal exons from all isoforms + cassette exons + retained exon shoulders)
+    const candInternal = [];
+    grpIsos.forEach(iso => {
+      iso.exons.forEach(ex => {
+        if (ex.isInternal) candInternal.push({ uS: ex.uS, uE: ex.uE, gS: ex.gS, gE: ex.gE, bp: ex.bp, dom: ex.dom || labelDomainAt(ex.uS, ex.uE), from: iso.shortTitle, priority: 3 });
+      });
+    });
+    grpCass.forEach(c => {
+      if (!candInternal.some(e => Math.abs(e.uS - c.uS) <= 10 && Math.abs(e.uE - c.uE) <= 10)) {
+        candInternal.push({ uS: c.uS, uE: c.uE, gS: c.gS, gE: c.gE, bp: c.bp, dom: labelDomainAt(c.uS, c.uE), from: 'paired cassette', priority: 2 });
+      }
+    });
+
+    grpIsos.forEach(iso => {
+      const skippedSummary = [];
+      const includedExons = iso.exons.filter(e => e.isInternal);
+      iso.introns.forEach(intr => {
+        const skips = [];
+        // 1. Internal / cassette exons strictly inside this intron
+        candInternal.forEach(ex => {
+          if (ex.uS >= intr.a53 + 6 && ex.uE <= intr.b53 - 6 && (ex.uE - ex.uS) < (intr.b53 - intr.a53) * 0.90) {
+            skips.push({ ...ex, kind: 'cassette' });
+          }
+        });
+        // 2. Extended retained terminal exon shoulders from competing internal isoforms
+        // Skip synthetic [0..donor] shoulders on external upstream splice-in introns (which already report Excises 5' LTR!)
+        if (intr.a53 >= 0 && intr.b53 <= elLen) {
+          grpIsos.forEach(other => {
+            if (other.key === iso.key) return;
+            other.exons.forEach(ex => {
+              if (ex.isInternal || ex.kind !== 'te') return;
+              // Left shoulder retained in other isoform, excised by this intron
+              if (ex.uS <= intr.a53 + 12 && ex.uE >= intr.a53 + 140 && ex.uE <= intr.b53 - 120) {
+                const sU = Math.max(ex.uS, intr.a53 + 2), eU = ex.uE;
+                if ((eU - sU) < (intr.b53 - intr.a53) * 0.88) {
+                  const [gS, gE] = uToGenomic(sU, eU);
+                  skips.push({ uS: sU, uE: eU, gS, gE, bp: eU - sU, dom: labelDomainAt(sU, eU), from: other.shortTitle, priority: 1, kind: 'shoulder' });
+                }
+              }
+              // Right shoulder retained in other isoform, excised by this intron
+              if (ex.uE >= intr.b53 - 12 && ex.uS >= intr.a53 + 120 && ex.uS <= intr.b53 - 140) {
+                const sU = ex.uS, eU = Math.min(ex.uE, intr.b53 - 2);
+                if ((eU - sU) < (intr.b53 - intr.a53) * 0.88) {
+                  const [gS, gE] = uToGenomic(sU, eU);
+                  skips.push({ uS: sU, uE: eU, gS, gE, bp: eU - sU, dom: labelDomainAt(sU, eU), from: other.shortTitle, priority: 1, kind: 'shoulder' });
+                }
+              }
+            });
+          });
+        }
+
+        // Deduplicate overlapping skipped candidates (highest priority / tightest cassette exon first, max 2 per intron)
+        skips.sort((a, b) => (b.priority - a.priority) || (a.bp - b.bp));
+        const kept = [];
+        skips.forEach(sk => {
+          if (kept.length >= 2) return;
+          const dup = kept.some(k => {
+            const ov = Math.min(k.uE, sk.uE) - Math.max(k.uS, sk.uS);
+            return ov > Math.min(k.bp, sk.bp) * 0.45;
+          });
+          if (!dup) {
+            kept.push({
+              ...sk,
+              label: sk.dom ? `${fmtSpliceBp(sk.bp)} ${sk.dom} exon` : `${fmtSpliceBp(sk.bp)} exon`,
+            });
+          }
+        });
+        kept.sort((a, b) => a.uS - b.uS);
+        intr.skippedExons = kept;
+        // Mirror back onto canonical parsedJuncs entry so table row hover uses the exact same skippedExons!
+        const pj = parsedJuncs.find(x => x.idx === intr.idx);
+        if (pj && (!pj.skippedExons.length || kept.length > pj.skippedExons.length)) {
+          pj.skippedExons = kept;
+        }
+        kept.forEach(sk => skippedSummary.push(sk.label));
+      });
+
+      // Build concise shortDiff & rich fullDiff
+      const uniqDoms = [...new Set(iso.introns.flatMap(i => i.skippedDomains))];
+      const uniqSkips = [...new Set(skippedSummary)];
+      const shortBits = [];
+      const fullBits = [];
+
+      if (includedExons.length) {
+        const incLbl = includedExons.map(e => e.label).join(' + ');
+        shortBits.push(`Includes ${incLbl}`);
+        fullBits.push(`Retains internal exon: ${incLbl}`);
+      }
+      if (uniqSkips.length) {
+        shortBits.push(`Skips ${uniqSkips[0]}`);
+        fullBits.push(`Skips ${uniqSkips.join(' and ')} present in competing isoform(s)`);
+      }
+      if (uniqDoms.length) {
+        const domStr = uniqDoms.length >= 3 && uniqDoms[0] === 'Gag' && uniqDoms[uniqDoms.length - 1] === 'Env'
+          ? 'Gag–Env'
+          : uniqDoms.join(' · ');
+        if (shortBits.length < 2) shortBits.push(`Excises ${domStr}`);
+        fullBits.push(`Excises ${uniqDoms.join(', ')}`);
+      }
+      if (!shortBits.length) {
+        const altD = iso.introns.find(i => i.altDonor)?.altDonor;
+        const altA = iso.introns.find(i => i.altAcceptor)?.altAcceptor;
+        if (altD) {
+          const sgn = altD.delta > 0 ? `+${fmtSpliceBp(altD.delta)}` : `−${fmtSpliceBp(-altD.delta)}`;
+          shortBits.push(`Alt 5′ donor (${sgn})`);
+          fullBits.push(`Uses alternative 5′ splice site (${fmtSpliceBp(Math.abs(altD.delta))} from competing junction)`);
+        } else if (altA) {
+          shortBits.push(`Alt 3′ acceptor (${fmtSpliceBp(Math.abs(altA.delta))})`);
+          fullBits.push(`Uses alternative 3′ splice site (${fmtSpliceBp(Math.abs(altA.delta))} from competing junction)`);
+        } else {
+          const ex0 = iso.exons[0], exN = iso.exons[iso.exons.length - 1];
+          if (ex0.distBp) shortBits.push(`Up ${fmtSpliceBp(ex0.distBp)} donor`);
+          else if (exN.distBp) shortBits.push(`Down ${fmtSpliceBp(exN.distBp)} acceptor`);
+          else shortBits.push(`${fmtSpliceBp(iso.introns[0].bp)} intron`);
+        }
+      }
+      iso.shortDiff = shortBits.slice(0, 2).join(' · ');
+      iso.fullDiff = fullBits.join('; ') || `Splices across ${iso.introns.map(i => fmtSpliceBp(i.bp)).join(' + ')}`;
+    });
+  };
+
+  annotateGroupDiffs(senseIso, parsedCass.filter(c => !c.isAnti));
+  annotateGroupDiffs(antiIso, parsedCass.filter(c => c.isAnti));
+
+  const model = { elS, elE, elLen, elStrand, to53, from53, domains, parsedJuncs, parsedCass, isoforms };
+  m._isoCache = model;
+  m._isoCacheKey = cacheKey;
+  return model;
+}
+
+// Piece-wise 5'->3' axis: strictly linear inside [0, elLen], log-compressed flank zones only when distal partners exist
+function makeSpliceAxis(elLen, minU, maxU, xLeft, xRight) {
+  const W = xRight - xLeft;
+  const tol = Math.max(400, elLen * 0.22);
+  const hasFarUp = minU < -tol;
+  const hasFarDn = maxU > elLen + tol;
+  const upW = hasFarUp ? Math.round(W * 0.21) : 0;
+  const dnW = hasFarDn ? Math.round(W * 0.21) : 0;
+  const gapL = hasFarUp ? 12 : 0;
+  const gapR = hasFarDn ? 12 : 0;
+  const xElemL = xLeft + upW + gapL;
+  const xElemR = xRight - dnW - gapR;
+  const elemW = Math.max(80, xElemR - xElemL);
+  const linMin = hasFarUp ? 0 : Math.min(0, minU - 80);
+  const linMax = hasFarDn ? elLen : Math.max(elLen, maxU + 80);
+  const linSpan = Math.max(1, linMax - linMin);
+  const upMaxDist = hasFarUp ? Math.max(1, -minU) : 1;
+  const dnMaxDist = hasFarDn ? Math.max(1, maxU - elLen) : 1;
+  const upDen = Math.log10(1 + upMaxDist / 280);
+  const dnDen = Math.log10(1 + dnMaxDist / 280);
+
+  const xOf = u => {
+    if (hasFarUp && u < 0) {
+      const f = Math.min(1, Math.log10(1 + (-u) / 280) / Math.max(0.01, upDen));
+      return xLeft + (1 - f) * Math.max(20, upW - 6);
+    }
+    if (hasFarDn && u > elLen) {
+      const f = Math.min(1, Math.log10(1 + (u - elLen) / 280) / Math.max(0.01, dnDen));
+      return xElemR + gapR + f * Math.max(20, dnW - 6);
+    }
+    return xElemL + ((u - linMin) / linSpan) * elemW;
+  };
+  return { xOf, hasFarUp, hasFarDn, xElemL, xElemR, xLeft, xRight, gapL, gapR };
+}
+
+function renderDomainTrackSvg(model, axis, yTop, barH, opts = {}) {
+  const { elLen, domains } = model;
+  const { xOf, hasFarUp, hasFarDn, xElemL, xElemR, xLeft, xRight } = axis;
+  const x0 = xOf(0), x1 = xOf(elLen);
+  const parts = [];
+  // Baseline across plot
+  parts.push(`<line x1="${xLeft}" y1="${(yTop + barH / 2).toFixed(1)}" x2="${xRight}" y2="${(yTop + barH / 2).toFixed(1)}" stroke="#cbd5e1" stroke-width="1.2"/>`);
+  // Break marks for compressed flank zones
+  if (hasFarUp) {
+    const bx = xElemL - 6;
+    parts.push(`<line x1="${(bx - 3).toFixed(1)}" y1="${yTop}" x2="${(bx + 1).toFixed(1)}" y2="${yTop + barH}" stroke="#94a3b8" stroke-width="1.1"/>`);
+    parts.push(`<line x1="${(bx + 1).toFixed(1)}" y1="${yTop}" x2="${(bx + 5).toFixed(1)}" y2="${yTop + barH}" stroke="#94a3b8" stroke-width="1.1"/>`);
+    if (opts.flankLabels) parts.push(`<text x="${(xLeft + (xElemL - 12 - xLeft) / 2).toFixed(1)}" y="${(yTop + barH / 2 + 2.8).toFixed(1)}" text-anchor="middle" font-size="6.8" fill="#64748b">Upstream flank</text>`);
+  }
+  if (hasFarDn) {
+    const bx = xElemR + 6;
+    parts.push(`<line x1="${(bx - 4).toFixed(1)}" y1="${yTop}" x2="${bx.toFixed(1)}" y2="${yTop + barH}" stroke="#94a3b8" stroke-width="1.1"/>`);
+    parts.push(`<line x1="${bx.toFixed(1)}" y1="${yTop}" x2="${(bx + 4).toFixed(1)}" y2="${yTop + barH}" stroke="#94a3b8" stroke-width="1.1"/>`);
+    if (opts.flankLabels) parts.push(`<text x="${(xElemR + 12 + (xRight - xElemR - 12) / 2).toFixed(1)}" y="${(yTop + barH / 2 + 2.8).toFixed(1)}" text-anchor="middle" font-size="6.8" fill="#64748b">Downstream flank</text>`);
+  }
+  // Element body background
+  parts.push(`<rect x="${x0.toFixed(1)}" y="${yTop}" width="${Math.max(4, x1 - x0).toFixed(1)}" height="${barH}" rx="2" fill="#e2e8f0" stroke="#94a3b8" stroke-width="0.8"/>`);
+  if (domains.length) {
+    // Draw domains cleanly (avoid overlapping label collisions)
+    let lastLblX = -999;
+    domains.forEach(d => {
+      const dx1 = xOf(d.uS), dx2 = xOf(d.uE);
+      const dw = Math.max(3, dx2 - dx1);
+      parts.push(`<rect x="${dx1.toFixed(1)}" y="${yTop}" width="${dw.toFixed(1)}" height="${barH}" rx="1.5" fill="${d.col}" opacity="${d.isLtr ? '0.92' : '0.84'}" stroke="#ffffff" stroke-width="0.6"/>`);
+      const cx = dx1 + dw / 2;
+      const lbl = dw >= 32 ? d.name : (dw >= 18 ? d.name.replace("' LTR", "'") : '');
+      if (lbl && cx - (lbl.length * 2.2) > lastLblX + 2) {
+        parts.push(`<text x="${cx.toFixed(1)}" y="${(yTop + barH / 2 + 2.8).toFixed(1)}" text-anchor="middle" font-size="7.2" font-weight="700" fill="#ffffff">${esc(lbl)}</text>`);
+        lastLblX = cx + lbl.length * 2.2;
+      }
+    });
+  } else {
+    const cx = (x0 + x1) / 2;
+    parts.push(`<text x="${cx.toFixed(1)}" y="${(yTop + barH / 2 + 2.8).toFixed(1)}" text-anchor="middle" font-size="7.3" font-weight="700" fill="#334155">${esc(opts.elemLbl || 'TE body')} (${fmtSpliceBp(elLen)})</text>`);
+  }
+  return parts.join('');
+}
+
+function renderSingleIsoformLaneSvg(iso, axis, yMid, opts = {}) {
+  const { xOf } = axis;
+  const focusJIdx = opts.focusJIdx;
+  const baseCol = iso.isCancerOnly ? '#be123c' : (iso.isAnti ? '#c2410c' : '#0f766e');
+  const parts = [];
+  const usedBottomLbls = [];
+  const placeBottomLbl = (cx, txt, col, yOff = 12) => {
+    const hw = Math.max(14, txt.length * 2.1);
+    if (usedBottomLbls.some(([a, b]) => cx - hw < b + 4 && cx + hw > a - 4)) return;
+    usedBottomLbls.push([cx - hw, cx + hw]);
+    parts.push(`<text x="${cx.toFixed(1)}" y="${(yMid + yOff).toFixed(1)}" text-anchor="middle" font-size="6.2" font-weight="700" fill="${col}">${esc(txt)}</text>`);
+  };
+  // Draw introns with peaked carets & red-dashed skipped exon boxes
+  iso.introns.forEach(intr => {
+    const x1 = xOf(intr.a53), x2 = xOf(intr.b53);
+    const isFocus = focusJIdx == null || focusJIdx === intr.idx;
+    const strokeCol = (focusJIdx != null && isFocus) ? (iso.isCancerOnly ? '#be123c' : '#0b57a4') : (iso.isAnti ? '#c2410c' : '#0b57a4');
+    const op = isFocus ? '0.95' : '0.45';
+    const sw = (focusJIdx != null && isFocus) ? '2.0' : '1.45';
+    const mx = (x1 + x2) / 2;
+    const yPeak = iso.isAnti ? (yMid + 10.5) : (yMid - 10.5);
+    parts.push(`<path d="M${x1.toFixed(1)},${yMid.toFixed(1)} L${mx.toFixed(1)},${yPeak.toFixed(1)} L${x2.toFixed(1)},${yMid.toFixed(1)}" fill="none" stroke="${strokeCol}" stroke-width="${sw}" opacity="${op}"/>`);
+    // Direction arrowhead at intron peak
+    if (x2 - x1 >= 22) {
+      const dir = iso.isAnti ? '‹' : '›';
+      parts.push(`<text x="${mx.toFixed(1)}" y="${(iso.isAnti ? yPeak + 6.5 : yPeak - 1.8).toFixed(1)}" text-anchor="middle" font-size="6.8" font-weight="700" fill="${strokeCol}" opacity="${op}">${fmtSpliceBp(intr.bp)} ${dir}</text>`);
+    }
+    // Red-dashed skipped exon boxes (the key visual indicator of isoform variation!)
+    (intr.skippedExons || []).forEach(sk => {
+      const sx1 = xOf(sk.uS), sx2 = xOf(sk.uE);
+      const rawW = sx2 - sx1;
+      const bw = Math.max(7, rawW);
+      const rx = rawW < 7 ? (sx1 + sx2) / 2 - bw / 2 : sx1;
+      parts.push(`<rect x="${rx.toFixed(1)}" y="${(yMid - 4.8).toFixed(1)}" width="${bw.toFixed(1)}" height="9.6" rx="1.2" fill="rgba(220,38,38,0.10)" stroke="#dc2626" stroke-width="1.15" stroke-dasharray="2.5,1.8"/>`);
+      if (bw >= 38) {
+        parts.push(`<text x="${(rx + bw / 2).toFixed(1)}" y="${(yMid + 2.5).toFixed(1)}" text-anchor="middle" font-size="6.3" font-weight="700" fill="#b91c1c">skip ${fmtSpliceBp(sk.bp)}</text>`);
+      } else if (opts.showTinySkipLabels && (x2 - x1) >= 44) {
+        placeBottomLbl(rx + bw / 2, `✕ ${fmtSpliceBp(sk.bp)}`, '#b91c1c', 11.5);
+      }
+    });
+  });
+
+  // Draw retained exons on top
+  iso.exons.forEach(ex => {
+    const rx1 = xOf(ex.uS), rx2 = xOf(ex.uE);
+    const rawW = rx2 - rx1;
+    const bw = Math.max(7, rawW);
+    let x1 = rawW < 7 ? (rx1 + rx2) / 2 - bw / 2 : rx1;
+    if (rawW < 7 && (ex.kind === 'host' || ex.kind === 'up_te') && ex.uE <= 0) x1 = Math.max(axis.xLeft, rx2 - bw);
+    else if (rawW < 7 && (ex.kind === 'host' || ex.kind === 'dn_te') && ex.uS >= iso.introns[iso.introns.length - 1].b53) x1 = Math.min(axis.xRight - bw, rx1);
+    const fill = ex.kind === 'host' ? '#1e3a5f' : (ex.kind === 'up_te' || ex.kind === 'dn_te' ? '#b45309' : baseCol);
+    parts.push(`<rect x="${x1.toFixed(1)}" y="${(yMid - 5).toFixed(1)}" width="${bw.toFixed(1)}" height="10" rx="1.5" fill="${fill}"/>`);
+    if (ex.isInternal && bw >= 36) {
+      parts.push(`<text x="${(x1 + bw / 2).toFixed(1)}" y="${(yMid + 2.5).toFixed(1)}" text-anchor="middle" font-size="6.3" font-weight="700" fill="#ffffff">${fmtSpliceBp(ex.bp)}</text>`);
+    } else if (ex.isInternal && opts.showTinySkipLabels) {
+      placeBottomLbl(x1 + bw / 2, fmtSpliceBp(ex.bp), fill, 12);
+    } else if ((ex.kind === 'host' || ex.kind === 'up_te' || ex.kind === 'dn_te') && ex.distBp) {
+      const sideSign = ex.uE <= 0 ? '−' : '+';
+      placeBottomLbl(x1 + bw / 2, `${sideSign}${fmtSpliceBp(ex.distBp)}`, fill, 12);
+    }
+  });
+  return parts.join('');
+}
+
+function buildSpliceIsoformHoverHtml(r, m, model, iso, focusJIdx = null) {
+  const focusIntr = focusJIdx != null ? (iso.introns.find(i => i.idx === focusJIdx) || iso.introns[0]) : iso.introns[0];
+  const minU = Math.min(0, iso.uMin, ...model.isoforms.map(x => x.uMin));
+  const maxU = Math.max(model.elLen, iso.uMax, ...model.isoforms.map(x => x.uMax));
+  const axis = makeSpliceAxis(model.elLen, minU, maxU, 14, 402);
+
+  // Faint vertical guides for element boundaries and skipped exons
+  const guides = [];
+  const x0 = axis.xOf(0), x1 = axis.xOf(model.elLen);
+  guides.push(`<line x1="${x0.toFixed(1)}" y1="22" x2="${x0.toFixed(1)}" y2="122" stroke="#e2e8f0" stroke-width="0.9" stroke-dasharray="2,2"/>`);
+  guides.push(`<line x1="${x1.toFixed(1)}" y1="22" x2="${x1.toFixed(1)}" y2="122" stroke="#e2e8f0" stroke-width="0.9" stroke-dasharray="2,2"/>`);
+  model.domains.forEach(d => {
+    if (!d.isLtr) return;
+    const lx = axis.xOf(d.uS === 0 ? d.uE : d.uS);
+    guides.push(`<line x1="${lx.toFixed(1)}" y1="22" x2="${lx.toFixed(1)}" y2="122" stroke="#e2e8f0" stroke-width="0.8" stroke-dasharray="2,2"/>`);
+  });
+
+  // Lane 1: Reference element domains (5'->3')
+  const lane1 = renderDomainTrackSvg(model, axis, 25, 16, { elemLbl: trimText(r.name || 'TE', 22), flankLabels: true });
+
+  // Lane 2 (if competing isoform exists on same strand): pick the peer that directly retains an exon skipped here (or skips an exon retained here)!
+  const focusSkips = (focusIntr?.skippedExons || iso.introns.flatMap(i => i.skippedExons || []));
+  const sameStrandPeers = model.isoforms.filter(o => o.key !== iso.key && o.isAnti === iso.isAnti);
+  const peer = sameStrandPeers.find(o => focusSkips.some(sk => o.exons.some(ex => ex.uS <= sk.uS + 15 && ex.uE >= sk.uE - 15)))
+    || sameStrandPeers.find(o => o.introns.some(i => (i.skippedExons || []).some(sk => iso.exons.some(ex => ex.uS <= sk.uS + 15 && ex.uE >= sk.uE - 15))))
+    || sameStrandPeers.find(o => o.exons.some(e => e.isInternal) || o.introns.some(i => i.skippedExons.length))
+    || sameStrandPeers[0];
+
+  const svgH = peer ? 136 : 104;
+  let lanePeer = '';
+  let yMain = 76;
+  if (peer) {
+    lanePeer = `<text x="14" y="55" font-size="7" font-weight="600" fill="#64748b">Competing form (${esc(trimText(peer.shortTitle, 26))}${peer.cohortShort ? ' · ' + esc(peer.cohortShort) : ''}):</text>
+      <g opacity="0.52">${renderSingleIsoformLaneSvg(peer, axis, 68, {})}</g>`;
+    yMain = 108;
+  }
+
+  const laneMain = `<text x="14" y="${(yMain - 14).toFixed(1)}" font-size="7.3" font-weight="700" fill="${iso.isCancerOnly ? '#be123c' : (iso.isAnti ? '#c2410c' : '#0b57a4')}">This ${focusJIdx != null ? 'splice / isoform' : 'isoform'} (${esc(iso.shortTitle)} · ${esc(iso.strand)} strand):</text>
+    ${renderSingleIsoformLaneSvg(iso, axis, yMain, { focusJIdx, showTinySkipLabels: true })}`;
+
+  const titleTxt = focusJIdx != null && focusIntr
+    ? `${iso.shortTitle} · ${focusIntr.j.coord}`
+    : `${iso.shortTitle} (${iso.strand} strand · ${iso.introns.length} intron${iso.introns.length === 1 ? '' : 's'})`;
+
+  const statusBits = [];
+  if (iso.allAnn) statusBits.push('GENCODE v50 annotated');
+  else if (iso.introns.some(i => i.ann)) statusBits.push('Partially annotated + novel splice');
+  else statusBits.push('Novel unannotated splice');
+  if (iso.isCancerOnly) statusBits.push('Cancer-only');
+  if (iso.cohortShort) statusBits.push(iso.cohortShort);
+
+  const diffBullets = [];
+  if (iso.fullDiff) diffBullets.push(iso.fullDiff);
+  if (focusIntr?.altDonor) {
+    const ad = focusIntr.altDonor;
+    diffBullets.push(`Alternative 5′ splice site (${fmtSpliceBp(Math.abs(ad.delta))} shifted vs. ${ad.other.tx || ad.other.j.coord})`);
+  }
+  if (focusIntr?.altAcceptor) {
+    const aa = focusIntr.altAcceptor;
+    diffBullets.push(`Alternative 3′ splice site (${fmtSpliceBp(Math.abs(aa.delta))} shifted vs. ${aa.other.tx || aa.other.j.coord})`);
+  }
+
+  return `<div class="pt-title">${esc(titleTxt)}</div>
+    <svg viewBox="0 0 416 ${svgH}" width="416" height="${svgH}" style="display:block;width:100%;height:auto;background:#f8fafc;border:1px solid #e2e8f0;border-radius:3px;margin:4px 0;">
+      <text x="14" y="13" font-size="7.5" font-weight="700" fill="#334155">Element architecture (5&prime; &rarr; 3&prime;, ${esc(model.elStrand)} strand · ${fmtSpliceBp(model.elLen)})</text>
+      <text x="402" y="13" text-anchor="end" font-size="6.8" fill="#dc2626">dashed red = skipped exon</text>
+      ${guides.join('')}
+      ${lane1}
+      ${lanePeer}
+      ${laneMain}
+    </svg>
+    <div class="pt-line"><strong>${esc(statusBits.join(' · '))}</strong></div>
+    ${diffBullets.map(b => `<div class="pt-line">${esc(b)}</div>`).join('')}`;
+}
+
+function renderSpliceIsoformComparisonSvg(r, m, model) {
+  if (!model || !model.isoforms.length) return '';
+  const shown = model.isoforms.slice(0, 7);
+  const minU = Math.min(0, ...shown.map(i => i.uMin));
+  const maxU = Math.max(model.elLen, ...shown.map(i => i.uMax));
+  const X_L = 178, X_R = 608;
+  const axis = makeSpliceAxis(model.elLen, minU, maxU, X_L, X_R);
+
+  const hasSense = shown.some(i => !i.isAnti);
+  const hasAnti = shown.some(i => i.isAnti);
+  const hasSplit = hasSense && hasAnti;
+  const rowH = 34;
+  let yCur = 54;
+  const rowLayouts = [];
+  let antiDividerY = null;
+  shown.forEach(iso => {
+    if (hasSplit && iso.isAnti && antiDividerY == null) {
+      antiDividerY = yCur + 4;
+      yCur += 15;
+    }
+    rowLayouts.push({ iso, yMid: yCur + 15 });
+    yCur += rowH;
+  });
+  const svgH = yCur + 8;
+
+  // Vertical reference guide lines aligned across all stacked isoforms
+  const guides = [];
+  const x0 = axis.xOf(0), x1 = axis.xOf(model.elLen);
+  guides.push(`<line x1="${x0.toFixed(1)}" y1="22" x2="${x0.toFixed(1)}" y2="${svgH - 6}" stroke="#cbd5e1" stroke-width="0.9" stroke-dasharray="2.5,2"/>`);
+  guides.push(`<line x1="${x1.toFixed(1)}" y1="22" x2="${x1.toFixed(1)}" y2="${svgH - 6}" stroke="#cbd5e1" stroke-width="0.9" stroke-dasharray="2.5,2"/>`);
+  model.domains.forEach(d => {
+    const lx = axis.xOf(d.uS);
+    if (lx > x0 + 6 && lx < x1 - 6) {
+      guides.push(`<line x1="${lx.toFixed(1)}" y1="38" x2="${lx.toFixed(1)}" y2="${svgH - 6}" stroke="#e2e8f0" stroke-width="0.7" stroke-dasharray="2,2.5"/>`);
+    }
+  });
+
+  const refBand = renderDomainTrackSvg(model, axis, 22, 16, { elemLbl: trimText(r.name || 'TE', 22), flankLabels: true });
+  const dividerSvg = antiDividerY != null
+    ? `<line x1="6" y1="${antiDividerY}" x2="${X_R}" y2="${antiDividerY}" stroke="#fed7aa" stroke-width="0.9" stroke-dasharray="3,2"/>
+       <text x="6" y="${antiDividerY + 10}" font-size="7.2" font-weight="700" fill="#c2410c">Antisense strand (${esc(model.elStrand === '+' ? '−' : '+')} strand, transcribed &larr; 3&prime;..5&prime;)</text>`
+    : '';
+
+  const rowsSvg = rowLayouts.map(({ iso, yMid }, idx) => {
+    const tipKey = registerTipHtml(buildSpliceIsoformHoverHtml(r, m, model, iso));
+    const jCsv = iso.jIdxs.join(',');
+    const titleCol = iso.isCancerOnly ? '#be123c' : (iso.isAnti ? '#c2410c' : '#0f172a');
+    const rowBg = idx % 2 === 1 ? `<rect x="2" y="${(yMid - 15).toFixed(1)}" width="612" height="${rowH - 2}" rx="2" fill="#f1f5f9" opacity="0.55"/>` : '';
+    const subTxt = trimText(iso.shortDiff || iso.cohortShort || '', 31);
+    const topRightBadge = iso.cohortShort ? ` · ${trimText(iso.cohortShort, 16)}` : '';
+    const mainLbl = trimText(`${iso.shortTitle}${topRightBadge}`, 30);
+    return `<g class="splice-iso-row" data-jidxs="${esc(jCsv)}" data-tip-html-key="${tipKey}"
+        onmouseenter="highlightSpliceIso(this,'${esc(jCsv)}')" onmouseleave="highlightSpliceIso(this,'')">
+      ${rowBg}
+      <text x="6" y="${(yMid - 2).toFixed(1)}" font-size="7.9" font-weight="700" fill="${titleCol}">${esc(mainLbl)}</text>
+      <text x="6" y="${(yMid + 8.5).toFixed(1)}" font-size="7.0" fill="${iso.shortDiff.startsWith('Skips') ? '#b91c1c' : '#475569'}">${esc(subTxt)}</text>
+      ${renderSingleIsoformLaneSvg(iso, axis, yMid, { showTinySkipLabels: true })}
+    </g>`;
+  }).join('');
+
+  return `<div class="splice-iso-card">
+    <div class="splice-iso-head">
+      <span><strong>Spliced isoform structures</strong> (5&prime;&rarr;3&prime; along ${esc(r.name)}, ${esc(model.elStrand)} strand &middot; aligned to element domains)</span>
+      <span class="splice-iso-leg">
+        <span><i style="display:inline-block;width:9px;height:6px;background:#0f766e;border-radius:1px;"></i>Retained TE exon</span>
+        <span><i style="display:inline-block;width:9px;height:6px;background:#1e3a5f;border-radius:1px;"></i>Host exon</span>
+        <span><i style="display:inline-block;width:9px;height:6px;background:rgba(220,38,38,0.12);border:1px dashed #dc2626;border-radius:1px;"></i>Skipped exon</span>
+        ${hasAnti ? `<span><i style="display:inline-block;width:9px;height:6px;background:#c2410c;border-radius:1px;"></i>Antisense</span>` : ''}
+      </span>
+    </div>
+    <svg class="splice-iso-svg" viewBox="0 0 616 ${svgH}" width="100%" style="display:block;height:auto;background:#ffffff;border:1px solid #e2e8f0;border-radius:2px;">
+      <text x="6" y="14" font-size="7.6" font-weight="700" fill="#334155">Reference element</text>
+      <text x="6" y="33" font-size="7.0" fill="#64748b">${fmtSpliceBp(model.elLen)} (${esc(model.elStrand)} strand)</text>
+      ${guides.join('')}
+      ${refBand}
+      ${dividerSvg}
+      ${rowsSvg}
+    </svg>
+  </div>`;
+}
+
 function renderProvirusExprMechSection(r) {
   const pm = DB.provMech?.loci;
   if (!pm) return '';
@@ -13085,100 +14000,19 @@ function renderProvirusExprMechSection(r) {
     covStripHtml = `<div style="margin-top:8px;">${buildW6Strip(m.w6, `<strong>Directional RNA-seq profile (5&prime;&rarr;3&prime;)</strong> in peak cohort (${bgHtml}${stepNote}; 24 GTEx/TCGA BigWig cohorts):`, '#0b57a4', '#1d4ed8')}${biasNoteHtml}</div>`;
   }
 
-  // Empirical recount3 splice junctions (tagged Annotated vs Novel + Cancer-only + SVG hover schematic!)
-  const buildSpliceHoverHtml = (j, rtLbl) => {
+  // Empirical recount3 splice junctions (coordinate-anchored stacked isoform diagram + 2-lane hover comparison!)
+  const spliceModel = buildSpliceIsoformModel(r, m);
+  const buildSpliceHoverHtml = (j, rtLbl, jIdx) => {
+    if (spliceModel) {
+      const iso = spliceModel.isoforms.find(x => x.jIdxs.includes(jIdx)) || spliceModel.isoforms[0];
+      if (iso) return buildSpliceIsoformHoverHtml(r, m, spliceModel, iso, jIdx);
+    }
     const cm = String(j.coord || '').match(/^(chr[\w]+):([\d,]+)-([\d,]+)(?:\(([+-])\))?/);
     const iStart = cm ? Number(cm[2].replace(/,/g, '')) : 0;
     const iEnd = cm ? Number(cm[3].replace(/,/g, '')) : 0;
-    const iStrand = cm ? (cm[4] || r.strand || '+') : (r.strand || '+');
     const iBp = (iEnd > iStart) ? (iEnd - iStart + 1) : 0;
-    const spanTxt = iBp >= 1000 ? `${(iBp / 1000).toFixed(1)} kb intron` : (iBp > 0 ? `${iBp.toLocaleString()} bp intron` : 'intron');
-    const teShort = trimText(r.name || 'TE', 18);
-    const partnerShort = trimText(j.pg || j.pte || (j.rt === 'UPSTREAM_TE_LTR_SPLICE_IN' ? 'Upstream TE/LTR' : 'Host / distal exon'), 18);
-    const rt = j.rt || '';
-    let svgBody = '';
-    let desc = '';
-
-    const drawArc = (x1, x2, yBase, yPeak, col, lbl) => {
-      const mx = (x1 + x2) / 2;
-      return `<path d="M${x1},${yBase} Q${mx},${yPeak} ${x2},${yBase}" fill="none" stroke="${col}" stroke-width="1.9" stroke-dasharray="4,2"/>
-        <circle cx="${x1}" cy="${yBase}" r="2.7" fill="${col}"/>
-        <polygon points="${x2 - 4},${yBase - 5} ${x2 + 1},${yBase - 1} ${x2 - 4},${yBase + 3}" fill="${col}"/>
-        <rect x="${(mx - 42).toFixed(1)}" y="${(yPeak + 2).toFixed(1)}" width="84" height="14" rx="3" fill="#ffffff" stroke="${col}" stroke-width="0.7"/>
-        <text x="${mx.toFixed(1)}" y="${(yPeak + 12).toFixed(1)}" text-anchor="middle" font-size="8.2" font-weight="700" fill="${col}">${esc(lbl)}</text>`;
-    };
-
-    if (rt === 'UPSTREAM_HOST_SPLICE_IN' || rt === 'UPSTREAM_TE_LTR_SPLICE_IN') {
-      const isTeUp = rt === 'UPSTREAM_TE_LTR_SPLICE_IN';
-      const upCol = isTeUp ? '#b45309' : '#1e3a5f';
-      const upTag = isTeUp ? 'Upstream TE / LTR' : 'Upstream host exon';
-      svgBody = `
-        <text x="12" y="13" font-size="8.2" font-weight="600" fill="#475569">5&prime; &rarr; 3&prime; transcription (${esc(iStrand)} strand)</text>
-        <line x1="12" y1="68" x2="352" y2="68" stroke="#cbd5e1" stroke-width="1.5"/>
-        <rect x="16" y="55" width="102" height="26" rx="3" fill="${upCol}"/>
-        <text x="67" y="66" text-anchor="middle" font-size="8.4" font-weight="700" fill="#ffffff">${esc(partnerShort)}</text>
-        <text x="67" y="76" text-anchor="middle" font-size="7.3" fill="#e2e8f0">${upTag}</text>
-        <rect x="236" y="55" width="112" height="26" rx="3" fill="#0f766e"/>
-        <text x="292" y="66" text-anchor="middle" font-size="8.4" font-weight="700" fill="#ffffff">${esc(teShort)}</text>
-        <text x="292" y="76" text-anchor="middle" font-size="7.3" fill="#ccfbf1">Acceptor inside TE</text>
-        ${drawArc(118, 236, 55, 22, '#0b57a4', spanTxt)}
-        <text x="118" y="94" text-anchor="middle" font-size="7.5" fill="#475569">5&prime; donor (GT)</text>
-        <text x="236" y="94" text-anchor="middle" font-size="7.5" fill="#0f766e">3&prime; acceptor (AG)</text>`;
-      desc = isTeUp
-        ? `An upstream TE or LTR donates a 5′ splice site and splices across a ${spanTxt} into an acceptor inside ${r.name}.`
-        : `An upstream host-gene exon (${j.pg || 'partner'}) splices across a ${spanTxt} into an acceptor inside ${r.name}, exonizing TE sequence into the transcript.`;
-    } else if (rt === 'DOWNSTREAM_SPLICE_OUT') {
-      svgBody = `
-        <text x="12" y="13" font-size="8.2" font-weight="600" fill="#475569">5&prime; &rarr; 3&prime; transcription (${esc(iStrand)} strand)</text>
-        <line x1="12" y1="68" x2="352" y2="68" stroke="#cbd5e1" stroke-width="1.5"/>
-        <rect x="16" y="55" width="112" height="26" rx="3" fill="#0f766e"/>
-        <text x="72" y="66" text-anchor="middle" font-size="8.4" font-weight="700" fill="#ffffff">${esc(teShort)}</text>
-        <text x="72" y="76" text-anchor="middle" font-size="7.3" fill="#ccfbf1">Donor inside TE / LTR</text>
-        <rect x="246" y="55" width="102" height="26" rx="3" fill="#1e3a5f"/>
-        <text x="297" y="66" text-anchor="middle" font-size="8.4" font-weight="700" fill="#ffffff">${esc(partnerShort)}</text>
-        <text x="297" y="76" text-anchor="middle" font-size="7.3" fill="#e2e8f0">Downstream exon</text>
-        ${drawArc(128, 246, 55, 22, '#0b57a4', spanTxt)}
-        <text x="128" y="94" text-anchor="middle" font-size="7.5" fill="#0f766e">5&prime; donor (TE)</text>
-        <text x="246" y="94" text-anchor="middle" font-size="7.5" fill="#475569">3&prime; acceptor</text>`;
-      desc = `Transcription from or through ${r.name} uses a 5′ splice donor inside the TE and splices across a ${spanTxt} into a downstream exon${j.pg ? ' (' + j.pg + ')' : ''}.`;
-    } else if (rt === 'INTERNAL_SPLICE' || rt === 'INTERNAL_VIRAL_SPLICE') {
-      svgBody = `
-        <text x="12" y="13" font-size="8.2" font-weight="600" fill="#475569">Internal splicing within TE body (${esc(iStrand)} strand)</text>
-        <line x1="12" y1="68" x2="352" y2="68" stroke="#cbd5e1" stroke-width="1.5"/>
-        <rect x="20" y="55" width="324" height="26" rx="3" fill="#e6f4f1" stroke="#0f766e" stroke-width="1.1"/>
-        <rect x="20" y="55" width="76" height="26" rx="3" fill="#0f766e"/>
-        <text x="58" y="71" text-anchor="middle" font-size="8.1" font-weight="700" fill="#ffffff">5&prime; exon</text>
-        <rect x="260" y="55" width="84" height="26" rx="3" fill="#0f766e"/>
-        <text x="302" y="71" text-anchor="middle" font-size="8.1" font-weight="700" fill="#ffffff">3&prime; exon</text>
-        <text x="178" y="71" text-anchor="middle" font-size="7.6" fill="#475569">Excised internal region</text>
-        ${drawArc(96, 260, 55, 20, '#0b57a4', spanTxt)}
-        <text x="182" y="94" text-anchor="middle" font-size="7.6" fill="#0f766e">${esc(teShort)} (both ends inside element)</text>`;
-      desc = `Both splice donor and acceptor lie inside ${r.name}, excising an internal ${spanTxt} (typical of retroviral Env/Rec/Np9 subgenomic splicing or internal TE intron removal).`;
-    } else {
-      // ANTISENSE_SPLICE
-      svgBody = `
-        <text x="12" y="13" font-size="8.2" font-weight="600" fill="#9a3412">Antisense spliced transcript (opposite TE strand)</text>
-        <rect x="74" y="21" width="216" height="16" rx="2" fill="#e2e8f0" stroke="#94a3b8"/>
-        <text x="182" y="32" text-anchor="middle" font-size="7.8" font-weight="600" fill="#475569">${esc(teShort)} (sense orientation 5&prime;&rarr;3&prime;)</text>
-        <line x1="12" y1="74" x2="352" y2="74" stroke="#fed7aa" stroke-width="1.5"/>
-        <rect x="24" y="63" width="96" height="22" rx="3" fill="#c2410c"/>
-        <text x="72" y="77" text-anchor="middle" font-size="8" font-weight="700" fill="#ffffff">Antisense exon</text>
-        <rect x="244" y="63" width="96" height="22" rx="3" fill="#c2410c"/>
-        <text x="292" y="77" text-anchor="middle" font-size="8" font-weight="700" fill="#ffffff">${esc(partnerShort)}</text>
-        <path d="M244,63 Q182,36 120,63" fill="none" stroke="#c2410c" stroke-width="1.9" stroke-dasharray="4,2"/>
-        <polygon points="124,58 119,63 125,67" fill="#c2410c"/>
-        <rect x="140" y="42" width="84" height="13" rx="3" fill="#ffffff" stroke="#c2410c" stroke-width="0.7"/>
-        <text x="182" y="51.2" text-anchor="middle" font-size="8" font-weight="700" fill="#c2410c">${esc(spanTxt)}</text>
-        <text x="182" y="96" text-anchor="middle" font-size="7.5" fill="#9a3412">&larr; 3&prime; &nbsp;&nbsp; Antisense RNA direction (${esc(iStrand)} strand) &nbsp;&nbsp; 5&prime; &larr;</text>`;
-      desc = `Spliced RNA transcribed on the strand opposite ${r.name} (intron ${spanTxt}${j.pg ? ', partner ' + j.pg : ''}).`;
-    }
-    const statusBits = [j.ann === 1 ? 'GENCODE v50 annotated' : 'Unannotated novel junction'];
-    if (j.tier === 'CANCER_SPECIFIC_STRICT') statusBits.push('Cancer-specific');
-    if (j.tx) statusBits.push(j.tx);
     return `<div class="pt-title">${esc(rtLbl)} · <span class="mono" style="font-size:10.5px;font-weight:500;">${esc(j.coord)}</span></div>
-      <svg viewBox="0 0 364 102" width="380" height="106" style="display:block;width:100%;height:auto;background:#f8fafc;border:1px solid #e2e8f0;border-radius:3px;margin:4px 0;">${svgBody}</svg>
-      <div class="pt-line"><strong>${esc(statusBits.join(' · '))}</strong></div>
-      <div class="pt-line">${esc(desc)}</div>`;
+      <div class="pt-line">Intron ${fmtSpliceBp(iBp)} (${j.ann === 1 ? 'GENCODE v50 annotated' : 'Novel'})</div>`;
   };
 
   let juncHtml = '';
@@ -13191,9 +14025,14 @@ function renderProvirusExprMechSection(r) {
       DOWNSTREAM_SPLICE_OUT: 'TE → downstream',
       ANTISENSE_SPLICE: 'Antisense splice',
     };
-    const jRows = m.juncs.map(j => {
+    const isoSvgHtml = spliceModel ? renderSpliceIsoformComparisonSvg(r, m, spliceModel) : '';
+    const jRows = m.juncs.map((j, jIdx) => {
       const rtLbl = RT_LBL[j.rt] || j.rt;
-      const tipKey = registerTipHtml(buildSpliceHoverHtml(j, rtLbl));
+      const tipKey = registerTipHtml(buildSpliceHoverHtml(j, rtLbl, jIdx));
+      const pj = spliceModel?.parsedJuncs?.find(x => x.idx === jIdx);
+      const diffNotes = [];
+      if (pj?.skippedExons?.length) diffNotes.push(`skips ${pj.skippedExons.map(s => s.label).join(', ')}`);
+      else if (pj?.skippedDomains?.length) diffNotes.push(`excises ${pj.skippedDomains.join('·')}`);
       const pTxt = [j.pg, j.pte, j.tx].filter(Boolean).join(' · ') || '—';
       const annTag = j.ann === 1 ? '<span class="mech-tag mech-tag-ann">GENCODE</span>' : '<span class="mech-tag mech-tag-nov">Novel</span>';
       const csTag = j.tier === 'CANCER_SPECIFIC_STRICT' ? '<span class="mech-tag mech-tag-cs">Cancer-only</span>' : '';
@@ -13205,15 +14044,15 @@ function renderProvirusExprMechSection(r) {
       if (j.tes > 0) gtexBits.push(`${j.tes.toLocaleString()} testis`);
       if (j.pit > 0) gtexBits.push(`${j.pit.toLocaleString()} pit`);
       const gtexTxt = gtexBits.length ? gtexBits.join(' · ') : '0';
-      return `<tr>
-        <td class="junc-hover-cell" data-tip-html-key="${tipKey}" tabindex="0"><strong class="junc-hover-lbl">${esc(rtLbl)}</strong>${annTag}${csTag}<div class="note-line mono" style="font-size:10.5px;">${esc(j.coord)}</div></td>
+      return `<tr class="splice-junc-row" data-jidx="${jIdx}" onmouseenter="highlightSpliceIso(this,'${jIdx}')" onmouseleave="highlightSpliceIso(this,'')">
+        <td class="junc-hover-cell" data-tip-html-key="${tipKey}" tabindex="0"><strong class="junc-hover-lbl">${esc(rtLbl)}</strong>${annTag}${csTag}<div class="note-line mono" style="font-size:10.5px;">${esc(j.coord)}${diffNotes.length ? ` · <span style="color:#b91c1c;font-family:var(--sans);">${esc(diffNotes[0])}</span>` : ''}</div></td>
         <td style="font-size:11.5px;">${esc(pTxt)}</td>
         <td class="mono" style="font-size:11.5px;">${tcgaTxt}</td>
         <td style="font-size:11.5px;">${gtexTxt}</td>
       </tr>`;
     }).join('');
-    juncHtml = `<div style="margin-top:8px;">
-      <div class="note-line" style="font-size:11.2px;margin-bottom:4px;"><strong>Empirical recount3 splice junctions</strong> (28,858 GTEx v8 + TCGA samples, &ge;3 reads/sample &middot; hover any splice direction for schematic):</div>
+    juncHtml = `${isoSvgHtml}<div style="margin-top:8px;">
+      <div class="note-line" style="font-size:11.2px;margin-bottom:4px;"><strong>Empirical recount3 splice junctions</strong> (28,858 GTEx v8 + TCGA samples, &ge;3 reads/sample &middot; hover any row to highlight &amp; compare isoform structure):</div>
       <div class="table-surface"><table>
         <thead><tr><th>Splice direction &amp; intron</th><th>Partner / GENCODE</th><th>TCGA</th><th>GTEx v8</th></tr></thead>
         <tbody>${jRows}</tbody>
