@@ -110,7 +110,7 @@ class DarkGenomeHandler(BaseHTTPRequestHandler):
             conn = sqlite3.connect(DB_PATH)
             live_counts = {
                 tbl: conn.execute(f"SELECT COUNT(*) FROM {tbl}").fetchone()[0]
-                for tbl in ("ncorfs", "te_loci", "te_orfs", "poly_traits", "noncoding_genes", "epigenome", "hml2_all_grch38", "nonref_herv")
+                for tbl in ("ncorfs", "te_loci", "te_orfs", "poly_traits", "noncoding_genes", "epigenome", "hml2_all_grch38", "nonref_herv", "panherv_1k_ont", "panherv_1k_ont_conv")
             }
             conn.close()
             mc = manifest.get("counts", {})
@@ -123,6 +123,8 @@ class DarkGenomeHandler(BaseHTTPRequestHandler):
                 "epigenome": mc.get("epigenome_leads"),
                 "hml2_all_grch38": mc.get("rm424_all_hml2_primary"),
                 "nonref_herv": mc.get("nonref_herv_clusters"),
+                "panherv_1k_ont": mc.get("panherv_1k_ont_loci"),
+                "panherv_1k_ont_conv": mc.get("panherv_1k_ont_conversions"),
             }
             mismatches = [
                 f"{k}: sqlite={live_counts[k]} != manifest={expected[k]}"
@@ -801,6 +803,69 @@ class DarkGenomeHandler(BaseHTTPRequestHandler):
             page = out[offset:offset + limit]
             return self._send_json({"metric": doc.get("metric"), "summary": doc.get("summary", {}), "matched": len(out), "offset": offset, "limit": limit, "returned": len(page), "results": page})
 
+        if u.path == "/api/panherv_1k_ont":
+            kind = (qs.get("kind", ["loci"])[0] or "loci").strip().lower()
+            if kind == "summary":
+                pp = os.path.join(DATA_DIR, "panherv_1k_ont_1019.json.gz")
+                if not os.path.isfile(pp):
+                    return self._send_json({"error": "Pan-HERV 1k-ONT bundle not installed"}, 404)
+                if "ph1k_meta" not in _EXPR_CACHE:
+                    with gzip.open(pp, "rt", encoding="utf-8") as fh:
+                        doc = json.load(fh)
+                    _EXPR_CACHE["ph1k_meta"] = {
+                        "_meta": doc.get("_meta", {}),
+                        "conversion_gradient": doc.get("conversion_gradient", []),
+                        "beast2_families": doc.get("beast2_families", []),
+                        "chm13_superfamilies": doc.get("chm13_superfamilies", []),
+                    }
+                return self._send_json(_EXPR_CACHE["ph1k_meta"])
+            sf = (qs.get("superfamily", [""])[0] or "").strip()
+            chrom_f = (qs.get("chrom", [""])[0] or "").strip()
+            min_c = int(qs.get("min_carriers", ["0"])[0] or 0)
+            if kind == "conversions":
+                sql = "SELECT * FROM panherv_1k_ont_conv WHERE n_carriers >= ?"
+                params = [min_c]
+                if sf:
+                    sql += " AND superfamily = ?"
+                    params.append(sf)
+                if chrom_f:
+                    sql += " AND chrom = ?"
+                    params.append(chrom_f)
+                if q:
+                    sql += " AND (locus_id LIKE ? OR superfamily LIKE ? OR ltr_family LIKE ? OR int_family LIKE ? OR chrom LIKE ?)"
+                    params.extend([f"%{q}%"] * 5)
+                sql += " ORDER BY n_carriers DESC LIMIT ? OFFSET ?"
+                params.extend([limit, offset])
+                rows = query_db(sql, params)
+                return self._send_json({"kind": "conversions", "cohort_n": 1019, "offset": offset, "limit": limit, "returned": len(rows), "results": rows})
+            cls_f = (qs.get("cls", [""])[0] or "").strip()
+            flag_f = (qs.get("flag", [""])[0] or "").strip()
+            geo_f = (qs.get("geo", [""])[0] or "").strip()
+            sql = "SELECT * FROM panherv_1k_ont WHERE n_carriers >= ?"
+            params = [min_c]
+            if sf:
+                sql += " AND superfamily = ?"
+                params.append(sf)
+            if cls_f:
+                sql += " AND polished_class = ?"
+                params.append(cls_f)
+            if flag_f:
+                sql += " AND age_evidence_flag = ?"
+                params.append(flag_f)
+            if geo_f:
+                sql += " AND geo_pattern = ?"
+                params.append(geo_f)
+            if chrom_f:
+                sql += " AND chrom = ?"
+                params.append(chrom_f)
+            if q:
+                sql += " AND (locus_id LIKE ? OR superfamily LIKE ? OR top_ltr LIKE ? OR top_int LIKE ? OR chrom LIKE ? OR age_evidence_flag LIKE ?)"
+                params.extend([f"%{q}%"] * 6)
+            sql += " ORDER BY n_carriers DESC LIMIT ? OFFSET ?"
+            params.extend([limit, offset])
+            rows = query_db(sql, params)
+            return self._send_json({"kind": "loci", "cohort_n": 1019, "offset": offset, "limit": limit, "returned": len(rows), "results": rows})
+
         if u.path == "/api/fasta":
             fasta_path = os.path.join(DATA_DIR, "darkgenomedb_hprc_proteomics.fasta")
             with open(fasta_path, "rb") as fh:
@@ -814,7 +879,7 @@ class DarkGenomeHandler(BaseHTTPRequestHandler):
             self.wfile.write(body)
             return
 
-        return self._send_json({"error": "Not found", "endpoints": ["/api/health", "/api/manifest", "/api/files/<relpath>", "/api/ncorfs", "/api/te_loci", "/api/te_orfs", "/api/hml2_all", "/api/nonref_herv", "/api/shards/herv", "/api/shards/te", "/api/expr/groups", "/api/expr/search", "/api/expr/locus", "/api/expr/junctions", "/api/expr/exonized", "/api/tandem_herv", "/api/kidney_medulla", "/api/traits", "/api/noncoding", "/api/epigenome", "/api/fasta"]}, 404)
+        return self._send_json({"error": "Not found", "endpoints": ["/api/health", "/api/manifest", "/api/files/<relpath>", "/api/ncorfs", "/api/te_loci", "/api/te_orfs", "/api/hml2_all", "/api/nonref_herv", "/api/panherv_1k_ont", "/api/shards/herv", "/api/shards/te", "/api/expr/groups", "/api/expr/search", "/api/expr/locus", "/api/expr/junctions", "/api/expr/exonized", "/api/tandem_herv", "/api/kidney_medulla", "/api/traits", "/api/noncoding", "/api/epigenome", "/api/fasta"]}, 404)
 
 
 PanDarkHandler = DarkGenomeHandler

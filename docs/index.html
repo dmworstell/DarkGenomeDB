@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>DarkGenomeDB — Human Dark-Genome Pangenome Atlas</title>
   <link rel="icon" type="image/svg+xml" href="img/favicon.svg" />
-  <link rel="stylesheet" href="css/style.css?r=02f0ec33" />
+  <link rel="stylesheet" href="css/style.css?r=fba97587" />
 </head>
 <body>
 <svg xmlns="http://www.w3.org/2000/svg" style="display:none" aria-hidden="true">
@@ -228,12 +228,14 @@
               <div>
                 <h1 id="portal-title">Human Dark-Genome Pangenome Catalog</h1>
                 <div class="ctx-meta">
-                  <span id="load-note">Pre-alpha research build (2026-12-27) &middot; <a href="data/manifest.json" target="_blank" rel="noopener">manifest.json</a> &middot; 77,030 catalog records &middot; GRCh38 / T2T-CHM13 &middot; HPRC Rel. 2&ndash;3 (377 / 292 / 231 donors) &middot; Fiber-seq FIRE &middot; HGSVC3</span>
+                  <span id="load-note">Pre-alpha research build (2026-12-30) &middot; <a href="data/manifest.json" target="_blank" rel="noopener">manifest.json</a> &middot; 77,030 catalog records &middot; GRCh38 / T2T-CHM13 &middot; HPRC Rel. 2&ndash;3 (377 / 292 / 231 donors) &middot; 1KG-ONT Vienna (1,019) &middot; Fiber-seq FIRE &middot; HGSVC3</span>
                   <span class="sep-dot">&middot;</span>
-                  <span>Try: <button type="button" class="act-link" onclick="loadExampleSet('hml2_1q22')">HML-2 1q22</button><span class="sep-dot">&middot;</span><button type="button" class="act-link" onclick="loadExampleSet('tandem_herv')">Tandem HERVs</button></span>
+                  <span>Try: <button type="button" class="act-link" onclick="loadExampleSet('hml2_1q22')">HML-2 1q22</button><span class="sep-dot">&middot;</span><button type="button" class="act-link" onclick="loadExampleSet('tandem_herv')">Tandem HERVs</button><span class="sep-dot">&middot;</span><button type="button" class="act-link" onclick="openPanHerv1kOntBrowser('loci')">Pan-HERV 1k-ONT (1,019)</button></span>
                   <details class="inline-menu" id="examples-menu">
                     <summary>More examples &#9662;</summary>
                     <div class="inline-menu-pop">
+                      <button type="button" onclick="openPanHerv1kOntBrowser('loci');closeInlineMenus()">Pan-HERV 1KG-ONT Vienna (1,019 genomes · 1,180 Tier 2 loci)</button>
+                      <button type="button" onclick="openPanHerv1kOntBrowser('conversions');closeInlineMenus()">1KG-ONT Ref-Provirus Deletions (170 solo-LTR + 42 empty-site · 183&times; gradient)</button>
                       <button type="button" onclick="loadExampleSet('hml2_1q22');closeInlineMenus()">HML-2 1q22 (single locus)</button>
                       <button type="button" onclick="loadExampleSet('ctx_switch');closeInlineMenus()">Context-switching TEs (healthy vs cancer)</button>
                       <button type="button" onclick="loadExampleSet('host_pc_exon');closeInlineMenus()">Host protein-coding exonized TEs (non-self)</button>
@@ -608,6 +610,16 @@
                 <td style="white-space:nowrap;"><button class="btn btn-sm" onclick="exportGwas('tsv')">TSV</button> <button class="btn btn-sm" onclick="exportGwas('csv')">CSV</button></td>
               </tr>
               <tr>
+                <td><strong>1KG-ONT Vienna Pan-HERV Tier 2 loci (n=1,019)</strong></td>
+                <td class="note-line">1,180 polished non-ref/tandem HERV loci across 27 superfamilies (from 40,105 Tier 1 loci), 5-superpop freqs, ORFs, BEAST 2.6.6, internal clocks &amp; 7-primate orthology (364 audited proviruses)</td>
+                <td style="white-space:nowrap;"><button class="btn btn-sm" onclick="exportPanHerv1kOnt('loci','tsv')">TSV</button> <button class="btn btn-sm" onclick="exportPanHerv1kOnt('loci','csv')">CSV</button> <button class="btn btn-sm" onclick="exportPanHerv1kOnt('loci','bed')">BED6</button></td>
+              </tr>
+              <tr>
+                <td><strong>1KG-ONT Vienna provirus conversions &amp; deletions (n=1,019)</strong></td>
+                <td class="note-line">212 recurrent (&ge;2) GRCh38 provirus deletion events (170 solo-LTR conversions + 42 empty-site deletions) demonstrating a 183&times; monotonic recombination gradient across 13,215 proviruses</td>
+                <td style="white-space:nowrap;"><button class="btn btn-sm" onclick="exportPanHerv1kOnt('conversions','tsv')">TSV</button> <button class="btn btn-sm" onclick="exportPanHerv1kOnt('conversions','csv')">CSV</button> <button class="btn btn-sm" onclick="exportPanHerv1kOnt('conversions','bed')">BED6</button></td>
+              </tr>
+              <tr>
                 <td><strong>377 HPRC individual donor burdens</strong></td>
                 <td class="note-line">Per-sample superpopulation, population, karyotype, intact/rescued HERV ORFs, active L1s, proviruses &amp; solo-LTRs</td>
                 <td style="white-space:nowrap;"><button class="btn btn-sm" onclick="exportDonors('tsv')">TSV</button> <button class="btn btn-sm" onclick="exportDonors('csv')">CSV</button></td>
@@ -638,7 +650,8 @@
               <table>
                 <thead><tr><th>Dataset</th><th>File</th></tr></thead>
                 <tbody>
-                  <tr><td><strong>Dated release manifest (2026-12-27)</strong> — counts, units, SHA-256</td><td><a href="data/manifest.json" download>manifest.json</a></td></tr>
+                  <tr><td><strong>Dated release manifest (2026-12-30)</strong> — counts, units, SHA-256</td><td><a href="data/manifest.json" download>manifest.json</a></td></tr>
+                  <tr><td><strong>Pan-HERV 1KG-ONT Vienna (n=1,019)</strong> — 1,180 Tier 2 loci, 212 ref-provirus deletions (170 solo-LTR + 42 empty-site), 364 orthology/internal-clock audits, 8/8 BEAST2</td><td><a href="data/panherv_1k_ont_1019.json.gz" download>panherv_1k_ont_1019.json.gz</a></td></tr>
                   <tr><td>Polymorphic Alu, SVA &amp; MEIs (14,790; 13,192 Alu/SVA)</td><td><a href="data/mei_alu_sva.json.gz" download>mei_alu_sva.json.gz</a></td></tr>
                   <tr><td>miRNAs (1,918), lncRNAs (28,668, GENCODE v50) &amp; pseudogenes (14,466, GENCODE v50)</td><td><a href="data/mirnas_1918.json.gz" download>mirnas_1918.json.gz</a> &middot; <a href="data/lncrna_te_exons.json.gz" download>lncrna_te_exons.json.gz</a> &middot; <a href="data/pseudogenes_te.json.gz" download>pseudogenes_te.json.gz</a></td></tr>
                   <tr><td>HML-2 catalog incl. 28 folded solo-LTRs (314 records; legacy filename) &amp; 754-hap KCON Rec 8467</td><td><a href="data/hml2_322.json" download>hml2_322.json</a> &middot; <a href="data/hml2_rebuild_754hap.json.gz" download>hml2_rebuild_754hap.json.gz</a></td></tr>
@@ -657,7 +670,7 @@
           </div>
 
           <div>
-            <div class="sec-head"><h2>Three HPRC series, local API &amp; citation</h2></div>
+            <div class="sec-head"><h2>Cohort series, local API &amp; citation</h2></div>
             <div class="table-wrap" style="margin-bottom:12px;">
               <table>
                 <thead><tr><th>Series</th><th>Donors / Haps</th><th>Scope</th></tr></thead>
@@ -665,6 +678,7 @@
                   <tr><td><strong>Domain survey</strong></td><td class="mono">377 (368 + 9 NA) / up to 754</td><td class="note-line">HPRC Rel. 2&ndash;3 TE &amp; non-HML-2 Pfam ATG-ORF survey (sex-gated: chrX 561, chrY 190)</td></tr>
                   <tr><td><strong>HML-2 structural</strong></td><td class="mono">292 / 584</td><td class="note-line">Artifact-filtered HPRC HML-2 series; 103 summaries (99 localized structural summaries, 21 dual provirus + solo-LTR; 4 unlocalized buckets excluded)</td></tr>
                   <tr><td><strong>Rel. 2 graph &amp; ncORF</strong></td><td class="mono">231 / 462 (463 w/ CHM13)</td><td class="note-line">Minigraph-cactus wave VCF &amp; GENCODE Phase-I Ribo-seq genotyping</td></tr>
+                  <tr><td><strong>1KG-ONT Pan-HERV</strong></td><td class="mono">1,019 (1,006 + 13 UNK)</td><td class="note-line">1KG-ONT Vienna long-read genome-wide Pan-HERV Tier 1 &amp; Tier 2 discovery (40,105 non-ref/tandem loci, 1,180 polished, 212 ref-provirus deletions [170 solo-LTR + 42 empty-site], 364 primate-orthology &amp; internal-clock audits, 8/8 converged BEAST 2.6.6)</td></tr>
                 </tbody>
               </table>
             </div>
@@ -673,7 +687,8 @@
             </p>
             <div class="code-block" style="margin-bottom:14px;">python3 api/server.py --port 8010
 curl "http://127.0.0.1:8010/api/health"   # live SQLite COUNT(*) vs manifest.json
-curl "http://127.0.0.1:8010/api/manifest" # dated release manifest (2026-12-27)
+curl "http://127.0.0.1:8010/api/manifest" # dated release manifest (2026-12-30)
+curl "http://127.0.0.1:8010/api/panherv_1k_ont?flag=HUMAN_SPECIFIC_CONCORDANT_YOUNG"
 curl "http://127.0.0.1:8010/api/ncorfs?q=ERVV-2"</div>
             <p style="font-size:13px;color:var(--muted);margin:0;line-height:1.6;">
               Worstell D., Coffin Lab, Tufts University, 2026.<br/>
@@ -729,12 +744,12 @@ curl "http://127.0.0.1:8010/api/ncorfs?q=ERVV-2"</div>
   </div>
 
   <footer class="site-footer">
-    <span>DarkGenomeDB &middot; <span id="pan-footer-rel">2026-12-27</span> &middot; <a href="data/manifest.json" target="_blank" rel="noopener">manifest.json</a> &middot; Coffin Lab, Tufts University &middot; MIT / CC-BY 4.0</span>
+    <span>DarkGenomeDB &middot; <span id="pan-footer-rel">2026-12-30</span> &middot; <a href="data/manifest.json" target="_blank" rel="noopener">manifest.json</a> &middot; Coffin Lab, Tufts University &middot; MIT / CC-BY 4.0</span>
     <span><a href="https://github.com/dmworstell/DarkGenomeDB" target="_blank" rel="noopener">GitHub</a> &middot; <a href="https://dmworstell.github.io/DarkEpi/" target="_blank" rel="noopener">DarkEpi</a></span>
   </footer>
 
   <div id="pan-tip" class="pan-tip" role="tooltip" aria-hidden="true"></div>
-  <script src="js/app.js?r=02f0ec33"></script>
-  <script src="js/expr.js?r=02f0ec33"></script>
+  <script src="js/app.js?r=fba97587"></script>
+  <script src="js/expr.js?r=fba97587"></script>
 </body>
 </html>

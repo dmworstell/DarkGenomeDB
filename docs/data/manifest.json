@@ -1,8 +1,8 @@
 {
   "resource": "DarkGenomeDB",
-  "build_date": "2026-12-27",
-  "release_id": "2026-12-27-02f0ec33",
-  "release_short_id": "02f0ec33",
+  "build_date": "2026-12-30",
+  "release_id": "2026-12-30-fba97587",
+  "release_short_id": "fba97587",
   "status": "Pre-alpha research build",
   "license": {
     "code": "MIT",
@@ -63,6 +63,26 @@
       "max_chrX_haplotypes": 346,
       "max_chrY_haplotypes": 116,
       "source": "HPRC Release 2 minigraph-cactus graph & GENCODE Phase-I Ribo-seq ORF genotyping"
+    },
+    "panherv_1k_ont_1019": {
+      "donors": 1019,
+      "superpopulation_assigned": 1006,
+      "superpopulation_unassigned": 13,
+      "superpopulation_counts": {
+        "AFR": 273,
+        "AMR": 164,
+        "EAS": 190,
+        "EUR": 180,
+        "SAS": 199,
+        "UNK": 13
+      },
+      "tier1_insertion_loci": 40105,
+      "tier1_deletion_loci": 7313,
+      "tier2_polished_loci": 1180,
+      "tier2_conversions_ge2": 212,
+      "tier2_orthology_clock_audited": 364,
+      "beast2_chains_converged": 8,
+      "source": "1KG-ONT Vienna long-read Pan-HERV Tier 1 & Tier 2 discovery (n=1,019 verified CRAMs, 6.13 TB; Dfam 4.0 + MAFFT + IQ-TREE 3 + BEAST 2.6.6 + 7-assembly UCSC primate/CHM13 orthology & internal-clock gene-conversion audit; kept strictly distinct from HPRC cohorts)"
     }
   },
   "counts": {
@@ -134,7 +154,13 @@
     "tandem_herv_754hap_loci": 228,
     "public_kidney_herv_rows": 35847,
     "te_evolution_age_loci": 25286,
-    "te_sunburst_loci": 11204
+    "te_sunburst_loci": 11204,
+    "panherv_1k_ont_loci": 1180,
+    "panherv_1k_ont_conversions": 212,
+    "panherv_1k_ont_audited_proviruses": 364,
+    "panherv_1k_ont_tier1_insertions": 40105,
+    "panherv_1k_ont_tier1_deletions": 7313,
+    "panherv_1k_ont_beast2_converged": 8
   },
   "deduplication_note": "Default browser catalog displays 77,030 catalog records (identifier-deduplicated across files, NOT a count of distinct genomic loci or rows in a single SQLite table, because a transcript, an overlapping TE, an ORF, and a regulatory annotation can share a physical interval): 314 HML-2 records (103 with structural summaries: 99 localized + 4 unlocalized buckets) + 9,173 TE loci (9,358 total minus 185 IDs overlapping hml2_322.json) + 14,790 MEIs + 1,918 miRNAs + 28,668 lncRNAs + 14,466 pseudogenes + 7,391 ncORF records (7,380 distinct IDs; 11 appear in two tracks) + 136 other ncRNAs (1,992 total minus 1,856 overlapping lncRNA/pseudogene tables) + 76 epigenome leads + 98 standalone classified tandem/segdup HERV arrays (168 total classified arrays minus 70 attached to overlapping GRCh38 HML-2/HERV records). The optional 13,904 per-ORF TE rows (te_orfs_16013.json.gz) are separate. All 213 records in sololtr_217.json are folded into hml2_322.json (28) and te_loci.json.gz (185).",
   "orf_calling_rules": {
@@ -1516,8 +1542,8 @@
   },
   "sqlite": {
     "path": "api/darkgenomedb.sqlite",
-    "bytes": 12533760,
-    "sha256": "c4eb042bb6327069e1e9d0b7e6c189977064239737572f79dd7dcb144bbe8ef4",
+    "bytes": 12951552,
+    "sha256": "154286a2c76401751d7496a4c6c4948e27508ec860ca05875c860f581651cb6c",
     "table_counts": {
       "ncorfs": 7391,
       "te_loci": 9358,
@@ -1526,7 +1552,9 @@
       "noncoding_genes": 1992,
       "epigenome": 76,
       "hml2_all_grch38": 1259,
-      "nonref_herv": 473
+      "nonref_herv": 473,
+      "panherv_1k_ont": 1180,
+      "panherv_1k_ont_conv": 212
     },
     "ncorfs_primary_key": [
       "id",
@@ -1546,20 +1574,20 @@
   },
   "assets": {
     "index.html": {
-      "bytes": 79013,
-      "sha256": "5990ec2190b366c03decbe4b9c15dfc69e6302ff66def680fd2ccb43df156434"
+      "bytes": 81734,
+      "sha256": "b18eb5a5c81ff3ca584f5b30a6d3a3cbb6ba4f919669a2edf34f4d748b55be88"
     },
     "css/style.css": {
       "bytes": 57330,
       "sha256": "a1aeb147ce3945073e409ae387aaceb0cba425daefdf7d6e057f59c3844416e9"
     },
     "js/app.js": {
-      "bytes": 885101,
-      "sha256": "8881bda27c7835f7021c45b1bfd23a247d787e0447918b3b874df2ba0a4a03b9"
+      "bytes": 907130,
+      "sha256": "0bb813322fef9ceb48a81703540c0be4c88e6e8ce58ed55351b8dbd9ba6bf3c9"
     },
     "js/expr.js": {
       "bytes": 253253,
-      "sha256": "7be6af839afcf841e8b744bab11a946fa41c0609d16de7747875e36c95b7a5ee"
+      "sha256": "2ff4c6320293493eda337cc0a510ed9fbecdc21ca6b3f054c051a5e3f997b8f1"
     }
   },
   "files": {
@@ -1724,6 +1752,13 @@
       "bytes": 16312,
       "sha256": "768a2a5a791acef229bf754ce96d7c85832a6550aff72cfc215388b4faba10a9"
     },
+    "panherv_1k_ont_1019.json.gz": {
+      "record_unit": "1KG-ONT Vienna (n=1,019) Pan-HERV Tier 2 locus model",
+      "count": 1180,
+      "source_and_release": "Full-cohort 1,019 1KG-ONT Vienna long-read Pan-HERV discovery (1,180 polished non-ref/tandem loci across 27 superfamilies, 212 recurrent GRCh38 provirus deletion events [170 solo-LTR conversions + 42 empty-site deletions], 364 primate-orthology + internal-clock audited proviruses, 8/8 converged BEAST 2.6.6 chains, 183x age-vs-conversion gradient, CHM13v2.0 cross-check)",
+      "bytes": 65033,
+      "sha256": "314d950e1c7927e2be8bfa0508a9af62cff7270b6bd54c3d51f02457547bde90"
+    },
     "poly_traits.json.gz": {
       "record_unit": "polymorphic retroelement trait",
       "count": 2432,
@@ -1797,9 +1832,9 @@
     "summary.json": {
       "record_unit": "summary document",
       "count": 1,
-      "source_and_release": "DarkGenomeDB build 2026-12-27 (generated from live docs/data/)",
-      "bytes": 11950,
-      "sha256": "1779fc107c8d60f645f091ead98b52528e198f4d7432cfcfc0e771693420d4c7"
+      "source_and_release": "DarkGenomeDB build 2026-12-30 (generated from live docs/data/)",
+      "bytes": 13061,
+      "sha256": "d0d2698d222474b0f1fb90013ae3a3809cbb19efdef12a4bf70cdc26a60eadcd"
     },
     "tandem_754hap_allele_catalog.tsv.gz": {
       "record_unit": "754-haplotype tandem HERV structural allele",

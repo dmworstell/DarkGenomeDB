@@ -52,8 +52,8 @@ class TestDarkGenomeDB(unittest.TestCase):
         cls.fiberseq = load_json("fiberseq_fire.json.gz")
 
     def test_manifest_and_summary_checksums_and_counts(self):
-        self.assertEqual(self.manifest["build_date"], "2026-12-27")
-        self.assertEqual(self.summary["build_date"], "2026-12-27")
+        self.assertEqual(self.manifest["build_date"], "2026-12-30")
+        self.assertEqual(self.summary["build_date"], "2026-12-30")
         self.assertNotIn("version", self.summary)
         self.assertEqual(self.manifest["counts"]["browser_catalog_records"], 77030)
         self.assertEqual(self.manifest["counts"]["te_loci_overlapping_hml2_deduped"], 185)
@@ -68,7 +68,7 @@ class TestDarkGenomeDB(unittest.TestCase):
         conn = sqlite3.connect(SQLITE)
         counts = {
             tbl: conn.execute(f"SELECT COUNT(*) FROM {tbl}").fetchone()[0]
-            for tbl in ("ncorfs", "te_loci", "te_orfs", "poly_traits", "noncoding_genes", "epigenome", "hml2_all_grch38", "nonref_herv")
+            for tbl in ("ncorfs", "te_loci", "te_orfs", "poly_traits", "noncoding_genes", "epigenome", "hml2_all_grch38", "nonref_herv", "panherv_1k_ont", "panherv_1k_ont_conv")
         }
         pk_cols = [r[1] for r in conn.execute("PRAGMA table_info(ncorfs)").fetchall() if r[5] > 0]
         conn.close()
@@ -83,6 +83,8 @@ class TestDarkGenomeDB(unittest.TestCase):
                 "epigenome": 76,
                 "hml2_all_grch38": 1259,
                 "nonref_herv": 473,
+                "panherv_1k_ont": 1180,
+                "panherv_1k_ont_conv": 212,
             },
         )
         self.assertEqual(pk_cols, ["id", "track"])
@@ -161,7 +163,7 @@ class TestDarkGenomeDB(unittest.TestCase):
         self.assertIn("77,030 catalog records", readme_txt)
         self.assertIn("pooled fiber percentage", js_txt)
         self.assertNotIn("version: 1.0.0", cff_txt)
-        self.assertIn('version: "2026-12-27"', cff_txt)
+        self.assertIn('version: "2026-12-30"', cff_txt)
         self.assertNotIn("return `Intact ${orfNm} ORF", js_txt)
         self.assertIn("ORF restoration call (377-donor survey)", js_txt)
         self.assertIn("trimText(r.how, 190)", js_txt)
@@ -405,7 +407,7 @@ console.log(JSON.stringify({ k102: run(p.k102), k107: run(p.k107), k3q: run(p.k3
         # Release ID & manifest checks
         rid = self.manifest["release_id"]
         sid = self.manifest["release_short_id"]
-        self.assertEqual(rid, f"2026-12-27-{sid}")
+        self.assertEqual(rid, f"2026-12-30-{sid}")
         self.assertEqual(self.summary["release_id"], rid)
         with open(os.path.join(DOCS, "js", "app.js"), encoding="utf-8") as fh_js:
             js_txt = fh_js.read()
@@ -952,7 +954,7 @@ vm.runInNewContext(body, ctx);
             app_js = fh.read()
         with open(os.path.join(DOCS, "js", "expr.js"), encoding="utf-8") as fh:
             expr_js = fh.read()
-        self.assertIn("const PAN_BUILD_DATE = '2026-12-27';", app_js)
+        self.assertIn("const PAN_BUILD_DATE = '2026-12-30';", app_js)
         self.assertNotIn("/754", app_js)
         self.assertNotIn("/ 754", app_js)
         self.assertNotIn("MAX_EXPORT_ROWS", expr_js)
@@ -1557,6 +1559,57 @@ console.log(JSON.stringify({ k1p: run(p.k1p), k11: run(p.k11) }));
         self.assertIn("lit", pm["loci"]["HML6_19q13.43b"])
         self.assertIn("burn", pm["loci"]["GEVE_HML-2_chr3_101696709"])
         self.assertGreaterEqual(pm["_meta"]["counts_by_exonization"]["NEVER_EXON"], 6000)
+
+    def test_panherv_1k_ont_1019_integration(self):
+        ph = load_json("panherv_1k_ont_1019.json.gz")
+        meta = ph["_meta"]
+        self.assertEqual(meta["n_samples"], 1019)
+        self.assertEqual(meta["superpopulation_assigned"], 1006)
+        self.assertEqual(meta["superpopulation_unassigned"], 13)
+        self.assertEqual(len(ph["loci"]), 1180)
+        self.assertEqual(len(ph["conversions"]), 212)
+        self.assertEqual(meta["tier2_orthology_clock_audited"], 364)
+        self.assertEqual(meta["beast2_chains_converged"], 8)
+        self.assertEqual(meta["beast2_chains_total"], 8)
+        self.assertGreaterEqual(meta["beast2_min_ess"], 200.0)
+        # All concordant young human-specific proviruses across 1,019 genomes are ERV2_HML2
+        young = [x for x in ph["loci"] if x.get("flag") == "HUMAN_SPECIFIC_CONCORDANT_YOUNG"]
+        self.assertEqual(len(young), 3)
+        self.assertTrue(all(x["sf"] == "ERV2_HML2" for x in young))
+        # Direct ape-proven LTR gene-conversion resets preserved
+        resets = [x for x in ph["loci"] if x.get("flag") == "ANCIENT_APE_ORTHOLOG_LTR_RESET"]
+        self.assertEqual(len(resets), 9)
+        # 183x monotonic conversion gradient across 13,215 GRCh38 paired-LTR proviruses
+        rates = [g["conversion_rate_pct"] for g in ph["conversion_gradient"]]
+        self.assertEqual(len(rates), 5)
+        self.assertEqual(rates, sorted(rates, reverse=True))
+        self.assertGreater(rates[0], 60.0)
+        self.assertLess(rates[-1], 1.0)
+        # Cohort block in manifest & summary
+        self.assertEqual(self.manifest["cohorts"]["panherv_1k_ont_1019"]["donors"], 1019)
+        self.assertEqual(self.summary["counts"]["panherv_1k_ont_loci"], 1180)
+        self.assertEqual(self.summary["counts"]["panherv_1k_ont_conversions"], 212)
+        # Live API check for /api/panherv_1k_ont
+        sys.path.insert(0, os.path.join(ROOT, "api"))
+        import server as api_server
+        srv = ThreadingHTTPServer(("127.0.0.1", 0), api_server.DarkGenomeHandler)
+        port = srv.server_address[1]
+        th = threading.Thread(target=srv.serve_forever, daemon=True)
+        th.start()
+        try:
+            with urlopen(f"http://127.0.0.1:{port}/api/panherv_1k_ont?flag=HUMAN_SPECIFIC_CONCORDANT_YOUNG") as resp:
+                body = json.loads(resp.read().decode("utf-8"))
+                self.assertEqual(body["cohort_n"], 1019)
+                self.assertEqual(body["returned"], 3)
+            with urlopen(f"http://127.0.0.1:{port}/api/panherv_1k_ont?kind=conversions&superfamily=ERV1_HERVH&limit=5") as resp:
+                body = json.loads(resp.read().decode("utf-8"))
+                self.assertEqual(body["returned"], 5)
+            with urlopen(f"http://127.0.0.1:{port}/api/panherv_1k_ont?kind=summary") as resp:
+                body = json.loads(resp.read().decode("utf-8"))
+                self.assertEqual(body["_meta"]["n_samples"], 1019)
+        finally:
+            srv.shutdown()
+            srv.server_close()
 
 
 if __name__ == "__main__":

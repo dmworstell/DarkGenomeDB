@@ -303,8 +303,8 @@ function trimText(s, max = 50) {
   return (sp > max * 0.55 ? cut.slice(0, sp) : cut).replace(/[.,;:\s]+$/, '') + '…';
 }
 
-const PAN_BUILD_DATE = '2026-12-27';
-const PAN_RELEASE_ID = '2026-12-27-02f0ec33';
+const PAN_BUILD_DATE = '2026-12-30';
+const PAN_RELEASE_ID = '2026-12-30-fba97587';
 const PAN_UNLOC_MSG = 'Unlocalized group. Locus frequency unavailable.';
 
 function isChm13OnlyRec(r) {
@@ -3160,7 +3160,7 @@ function applyBrowseBootstrap(boot) {
 function ensureBrowseBootstrapIfEmpty() {
   if (fullCatalogLoaded || catalogBootstrapOnly || DB.unified.length) return Promise.resolve(false);
   if (_bootstrapFetchPromise) return _bootstrapFetchPromise;
-  _bootstrapFetchPromise = fetchJsonMaybeGz('data/browse_bootstrap.json.gz?r=02f0ec33', { immediate: true })
+  _bootstrapFetchPromise = fetchJsonMaybeGz('data/browse_bootstrap.json.gz?r=fba97587', { immediate: true })
     .then(boot => {
       if (!fullCatalogLoaded && !DB.unified.length && getActiveTabId() === 'browse' && browseView === 'elements' && !activeLookupMode) {
         return applyBrowseBootstrap(boot);
@@ -3175,18 +3175,19 @@ function ensureDetailData() {
   if (detailDataLoaded) return Promise.resolve();
   if (detailDataPromise) return detailDataPromise;
   detailDataPromise = Promise.all([
-    fetchJsonMaybeGz('data/donors_377.json?r=02f0ec33'),
-    fetchJsonMaybeGz('data/fasta_catalog.json?r=02f0ec33'),
-    fetchJsonMaybeGz('data/hap_diversity.json.gz?r=02f0ec33'),
-    fetchJsonMaybeGz('data/hml2_gtex_burn2022.json.gz?r=02f0ec33').catch(() => null),
-    fetchJsonMaybeGz('data/hml2_depth_cnv.json?r=02f0ec33').catch(() => ({})),
-    fetchJsonMaybeGz('data/segdup_depth_cnv.json.gz?r=02f0ec33').catch(() => ({ _meta: {}, loci: {} })),
-    fetchJsonMaybeGz('data/te_cons_profiles.json.gz?r=02f0ec33').catch(() => ({ cons: {}, loci: {} })),
-    fetchJsonMaybeGz('data/te_evolution_age.json.gz?r=02f0ec33').catch(() => ({ _meta: {}, loci: {}, by_id: {} })),
-    fetchJsonMaybeGz('data/te_sunburst_nets.json.gz?r=02f0ec33').catch(() => ({ _meta: {}, loci: {}, by_id: {} })),
-    fetchJsonMaybeGz('data/hap_members.json.gz?r=02f0ec33').catch(() => null),
-    fetchJsonMaybeGz('data/provirus_expr_mech.json.gz?r=02f0ec33').catch(() => ({ _meta: {}, loci: {} })),
-  ]).then(([donors, fasta, hapDiv, hml2Gtex, hml2DepthCnv, segdupDepthCnv, consProfiles, teEvo, teSunburst, hapMembers, provMech]) => {
+    fetchJsonMaybeGz('data/donors_377.json?r=fba97587'),
+    fetchJsonMaybeGz('data/fasta_catalog.json?r=fba97587'),
+    fetchJsonMaybeGz('data/hap_diversity.json.gz?r=fba97587'),
+    fetchJsonMaybeGz('data/hml2_gtex_burn2022.json.gz?r=fba97587').catch(() => null),
+    fetchJsonMaybeGz('data/hml2_depth_cnv.json?r=fba97587').catch(() => ({})),
+    fetchJsonMaybeGz('data/segdup_depth_cnv.json.gz?r=fba97587').catch(() => ({ _meta: {}, loci: {} })),
+    fetchJsonMaybeGz('data/te_cons_profiles.json.gz?r=fba97587').catch(() => ({ cons: {}, loci: {} })),
+    fetchJsonMaybeGz('data/te_evolution_age.json.gz?r=fba97587').catch(() => ({ _meta: {}, loci: {}, by_id: {} })),
+    fetchJsonMaybeGz('data/te_sunburst_nets.json.gz?r=fba97587').catch(() => ({ _meta: {}, loci: {}, by_id: {} })),
+    fetchJsonMaybeGz('data/hap_members.json.gz?r=fba97587').catch(() => null),
+    fetchJsonMaybeGz('data/provirus_expr_mech.json.gz?r=fba97587').catch(() => ({ _meta: {}, loci: {} })),
+    fetchJsonMaybeGz('data/panherv_1k_ont_1019.json.gz?r=fba97587').catch(() => null),
+  ]).then(([donors, fasta, hapDiv, hml2Gtex, hml2DepthCnv, segdupDepthCnv, consProfiles, teEvo, teSunburst, hapMembers, provMech, panHerv1k]) => {
     DB.donors = donors;
     DB.fasta = fasta;
     DB.hapDiv = hapDiv;
@@ -3198,6 +3199,8 @@ function ensureDetailData() {
     DB.teSunburst = teSunburst || { _meta: {}, loci: {}, by_id: {} };
     DB.hapMembers = initHapMembers(hapMembers);
     DB.provMech = provMech || { _meta: {}, loci: {} };
+    DB.panHerv1kOnt = panHerv1k || null;
+    DB.panHerv1kOntIdx = buildPanHerv1kOntIndex(panHerv1k);
     detailDataLoaded = true;
     attachMechFlagsToCatalog();
     populateCohortStratControls();
@@ -3250,22 +3253,22 @@ function ensureFullCatalog(isBackgroundExpr = false) {
   fullCatalogPromise = (async () => {
     try {
       const [cytobands, ncorfs, noncoding, loci, teorfs, traits, epigenome, gwas, hml2, line1, meis, mirnas, lncrnas, pseudos, fiberFire, tandemDoc] = await Promise.all([
-        fetchJsonMaybeGz('data/cytobands_hg38.json?r=02f0ec33', fOpts),
-        fetchJsonMaybeGz('data/ncorfs.json.gz?r=02f0ec33', fOpts),
-        fetchJsonMaybeGz('data/noncoding_1992.json.gz?r=02f0ec33', fOpts),
-        fetchJsonMaybeGz('data/te_loci.json.gz?r=02f0ec33', fOpts),
-        fetchJsonMaybeGz('data/te_orfs_16013.json.gz?r=02f0ec33', fOpts),
-        fetchJsonMaybeGz('data/poly_traits.json.gz?r=02f0ec33', fOpts),
-        fetchJsonMaybeGz('data/epigenome_76.json?r=02f0ec33', fOpts),
-        fetchJsonMaybeGz('data/gwas_qtl_441.json?r=02f0ec33', fOpts),
-        fetchJsonMaybeGz('data/hml2_322.json?r=02f0ec33', fOpts),
-        fetchJsonMaybeGz('data/line1_catalog.json.gz?r=02f0ec33', fOpts),
-        fetchJsonMaybeGz('data/mei_alu_sva.json.gz?r=02f0ec33', fOpts),
-        fetchJsonMaybeGz('data/mirnas_1918.json.gz?r=02f0ec33', fOpts),
-        fetchJsonMaybeGz('data/lncrna_te_exons.json.gz?r=02f0ec33', fOpts),
-        fetchJsonMaybeGz('data/pseudogenes_te.json.gz?r=02f0ec33', fOpts),
-        fetchJsonMaybeGz('data/fiberseq_fire.json.gz?r=02f0ec33', fOpts).catch(() => ({ _meta: {}, loci: {} })),
-        fetchJsonMaybeGz('data/tandem_754hap_locus_summary.json.gz?r=02f0ec33', fOpts).catch(() => ({ loci: [] })),
+        fetchJsonMaybeGz('data/cytobands_hg38.json?r=fba97587', fOpts),
+        fetchJsonMaybeGz('data/ncorfs.json.gz?r=fba97587', fOpts),
+        fetchJsonMaybeGz('data/noncoding_1992.json.gz?r=fba97587', fOpts),
+        fetchJsonMaybeGz('data/te_loci.json.gz?r=fba97587', fOpts),
+        fetchJsonMaybeGz('data/te_orfs_16013.json.gz?r=fba97587', fOpts),
+        fetchJsonMaybeGz('data/poly_traits.json.gz?r=fba97587', fOpts),
+        fetchJsonMaybeGz('data/epigenome_76.json?r=fba97587', fOpts),
+        fetchJsonMaybeGz('data/gwas_qtl_441.json?r=fba97587', fOpts),
+        fetchJsonMaybeGz('data/hml2_322.json?r=fba97587', fOpts),
+        fetchJsonMaybeGz('data/line1_catalog.json.gz?r=fba97587', fOpts),
+        fetchJsonMaybeGz('data/mei_alu_sva.json.gz?r=fba97587', fOpts),
+        fetchJsonMaybeGz('data/mirnas_1918.json.gz?r=fba97587', fOpts),
+        fetchJsonMaybeGz('data/lncrna_te_exons.json.gz?r=fba97587', fOpts),
+        fetchJsonMaybeGz('data/pseudogenes_te.json.gz?r=fba97587', fOpts),
+        fetchJsonMaybeGz('data/fiberseq_fire.json.gz?r=fba97587', fOpts).catch(() => ({ _meta: {}, loci: {} })),
+        fetchJsonMaybeGz('data/tandem_754hap_locus_summary.json.gz?r=fba97587', fOpts).catch(() => ({ loci: [] })),
       ]);
       const cytoIdx = buildCytobandIndex(cytobands);
       const yc = makeYieldCtrl(() => (catalogYieldUrgent ? { budgetMs: 12, delayMs: 0 } : { budgetMs: 8, delayMs: 8 }));
@@ -3416,7 +3419,7 @@ async function init() {
 
   if (isPlainBrowseLanding) {
     try {
-      const boot = await fetchJsonMaybeGz('data/browse_bootstrap.json.gz?r=02f0ec33', { immediate: true });
+      const boot = await fetchJsonMaybeGz('data/browse_bootstrap.json.gz?r=fba97587', { immediate: true });
       if (applyBrowseBootstrap(boot)) {
         // Yield a frame so Chrome paints the exact first 50 rows and facet totals before starting background load
         await new Promise(r => (typeof requestAnimationFrame === 'function' ? requestAnimationFrame(() => setTimeout(r, 0)) : setTimeout(r, 0)));
@@ -8165,7 +8168,7 @@ function initHapMembers(raw) {
 function ensureMeiHapMembers() {
   if (DB.hapMembersMei) return Promise.resolve(DB.hapMembersMei);
   if (meiHapPromise) return meiHapPromise;
-  meiHapPromise = fetchJsonMaybeGz('data/hap_members_mei.json.gz?r=02f0ec33')
+  meiHapPromise = fetchJsonMaybeGz('data/hap_members_mei.json.gz?r=fba97587')
     .then(raw => {
       DB.hapMembersMei = initHapMembers(raw);
       return DB.hapMembersMei;
@@ -14830,6 +14833,7 @@ function openRecordSheet(r, pushUrl = true, navOpts = null) {
     body += renderEvolutionaryAgeSection(r);
     body += renderHaplotypeSunburstSection(r);
     if (r.kind === 'hml2') body += renderOnt932Section(r);
+    body += renderPanHerv1kOntSection(r);
   }
   if (topSchematic) topSchematic = wrapTopSchematicAccessible(topSchematic, r);
   if (topSchematic) body = topSchematic + body;
@@ -15149,5 +15153,314 @@ function dl(name, data, mime) {
   a.click();
   setTimeout(() => URL.revokeObjectURL(url), 10000);
 }
+
+function buildPanHerv1kOntIndex(doc) {
+  const lociByChr = {};
+  const convByChr = {};
+  if (!doc || typeof doc !== 'object') return { lociByChr, convByChr };
+  for (const x of (doc.loci || [])) {
+    if (!x.c) continue;
+    (lociByChr[x.c] || (lociByChr[x.c] = [])).push(x);
+  }
+  for (const x of (doc.conversions || [])) {
+    if (!x.c) continue;
+    (convByChr[x.c] || (convByChr[x.c] = [])).push(x);
+  }
+  return { lociByChr, convByChr };
+}
+
+const PH1K_FLAG_META = {
+  HUMAN_SPECIFIC_CONCORDANT_YOUNG: { lbl: 'Concordant young human-specific', bg: '#dcfce7', fg: '#166534' },
+  UNRESOLVED_ORTHOLOGY_YOUNG_CLOCK: { lbl: 'Young LTR clock (orthology unmapped)', bg: '#fef3c7', fg: '#92400e' },
+  ANCIENT_APE_ORTHOLOG_LTR_RESET: { lbl: 'Ancient ape ortholog — LTR gene-conversion reset', bg: '#fee2e2', fg: '#991b1b' },
+  GENE_CONVERSION_SUSPECT_HIGH_INTERNAL_DIV: { lbl: 'Gene-conversion suspect (high internal div)', bg: '#ffedd5', fg: '#9a3412' },
+  EMPTY_IN_APES_BUT_HIGH_INTERNAL_DIV: { lbl: 'Empty in apes, high internal divergence', bg: '#ffedd5', fg: '#9a3412' },
+  EMPTY_IN_APES_HIGH_INTERNAL_OR_REF_ERV: { lbl: 'Tandem/internal expansion or high internal div', bg: '#f1f5f9', fg: '#475569' },
+  HUMAN_SEGDUP_OR_CNV_OF_ANCIENT_ERV: { lbl: 'Human segdup / CNV of ancient ERV', bg: '#e0f2fe', fg: '#075985' },
+  ANCIENT_APE_ORTHOLOG_CONCORDANT: { lbl: 'Concordant ancestral primate ortholog', bg: '#f1f5f9', fg: '#334155' },
+  ANCIENT_OR_COMPLEX_UNMAPPED: { lbl: 'Ancient / complex unmapped region', bg: '#f1f5f9', fg: '#64748b' },
+};
+
+function fmtPh1kFlagBadge(flag) {
+  if (!flag) return '';
+  const m = PH1K_FLAG_META[flag] || { lbl: flag, bg: '#f1f5f9', fg: '#334155' };
+  return `<span style="display:inline-block;padding:1px 7px;border-radius:10px;font-size:11px;font-weight:600;background:${m.bg};color:${m.fg};">${esc(m.lbl)}</span>`;
+}
+
+function renderPh1kOrthoStrip(osp) {
+  if (!osp || osp.length < 7) return '';
+  const spMeta = [
+    ['CHM13', 'T2T-CHM13v2.0 (0 Ma)'],
+    ['Chimp', 'panTro6 (~6 Ma)'],
+    ['Bonobo', 'panPan3 (~6 Ma)'],
+    ['Gorilla', 'gorGor6 (~9 Ma)'],
+    ['Orang', 'ponAbe3 (~15 Ma)'],
+    ['Gibbon', 'nomLeu3 (~20 Ma)'],
+    ['Macaque', 'rheMac10 (~25 Ma)'],
+  ];
+  const stMap = {
+    E: ['Empty', 'pc-abs'],
+    P: ['Provirus', 'pc-pres'],
+    S: ['Solo-LTR', 'pc-part'],
+    L: ['Large ins', 'pc-pres'],
+    D: ['Deleted', 'pc-abs'],
+    A: ['Ambig', 'pc-unk'],
+    C: ['Segdup', 'pc-unk'],
+    U: ['Unmapped', 'pc-unk'],
+  };
+  const cells = spMeta.map(([nm, desc], i) => {
+    const [lbl, cls] = stMap[osp[i]] || ['Unmapped', 'pc-unk'];
+    return `<div class="phylo-cell ${cls}" title="${esc(desc + ': ' + lbl)}"><strong>${esc(nm)}</strong><span>${esc(lbl)}</span></div>`;
+  }).join('');
+  return `<div style="margin-top:6px;"><div style="font-size:11.2px;margin-bottom:3px;"><strong>7-assembly UCSC chain orthology (1k-ONT audit)</strong></div><div class="phylo-strip" style="grid-template-columns:repeat(7,minmax(0,1fr));">${cells}</div></div>`;
+}
+
+function renderPanHerv1kOntSection(r) {
+  if (!DB.panHerv1kOntIdx || !r || !r.c || !(r.s > 0)) return '';
+  const c = r.c;
+  const s = r.s;
+  const e = r.e || r.s;
+  const insHits = (DB.panHerv1kOntIdx.lociByChr[c] || []).filter(x => x.bp >= s - 1500 && x.bp <= e + 1500);
+  const convHits = (DB.panHerv1kOntIdx.convByChr[c] || []).filter(x => x.e >= s - 500 && x.s <= e + 500);
+  if (!insHits.length && !convHits.length) return '';
+
+  const blocks = [];
+  for (const x of insHits.slice(0, 3)) {
+    const rows = [];
+    const cfPct = x.cf != null ? `${(x.cf * 100).toFixed(1)}%` : '—';
+    rows.push(`<dt>Tier 2 non-ref / tandem locus</dt><dd><strong>${esc(x.id)}</strong> · ${esc(x.sf)} · <code>${esc(x.cls)}</code> (${esc(x.ltr)} / ${esc(x.int)}, ${x.len.toLocaleString()} bp)</dd>`);
+    rows.push(`<dt>Carriers (n=1,019 1k-ONT)</dt><dd><strong>${x.nc.toLocaleString()} / 1,019</strong> (${cfPct}; hom ${x.hom}, het ${x.het}; ${x.tsd} TSD-supported)${x.geo ? ` · <span class="note-line">${esc(x.geo)}</span>` : ''}</dd>`);
+    if (x.sp) {
+      const spTxt = ['AFR', 'AMR', 'EAS', 'EUR', 'SAS'].map(k => `${k} ${((x.sp[k] || 0) * 100).toFixed(1)}%`).join(' · ');
+      rows.push(`<dt>Superpopulations (1,006 assigned)</dt><dd class="mono" style="font-size:11.5px;">${esc(spTxt)}</dd>`);
+    }
+    if (x.orf > 0) {
+      rows.push(`<dt>Polished max ORF</dt><dd><strong>${x.orf} aa</strong>${x.mot ? ` · <span class="mono" style="font-size:11.2px;">${esc(x.mot)}</span>` : ' · <span class="note-line">no retroviral catalytic motifs</span>'}</dd>`);
+    }
+    if (x.ltr_ma != null || x.b2_ma != null) {
+      const parts = [];
+      if (x.ltr_ma != null) parts.push(`5′–3′ LTR K2P <strong>${fmtAgeMa(x.ltr_ma)}</strong>${x.ltr_nc_ma != null ? ` (non-CpG ${fmtAgeMa(x.ltr_nc_ma)})` : ''}`);
+      if (x.b2_ma != null) parts.push(`BEAST 2.6.6 <strong>${fmtAgeMa(x.b2_ma)}</strong> [95% HPD ${fmtAgeMa(x.b2_lo)}–${fmtAgeMa(x.b2_hi)}, PP(mono)=${Number(x.b2_pp || 0).toFixed(2)}]`);
+      rows.push(`<dt>LTR &amp; Bayesian clocks</dt><dd>${parts.join(' · ')}</dd>`);
+    }
+    if (x.int_k2p != null || x.ltr_dfam != null) {
+      const ip = [];
+      if (x.int_k2p != null) ip.push(`INT vs Dfam ${(x.int_k2p * 100).toFixed(2)}%${x.int_nc_k2p != null ? ` (non-CpG ${(x.int_nc_k2p * 100).toFixed(2)}%)` : ''}`);
+      if (x.ltr_dfam != null) ip.push(`LTR vs Dfam ${(x.ltr_dfam * 100).toFixed(2)}%`);
+      if (x.gc_idx != null) ip.push(`GC index ${x.gc_idx}x`);
+      rows.push(`<dt>Internal clock (gene-conv check)</dt><dd>${esc(ip.join(' · '))}</dd>`);
+    }
+    if (x.flag) {
+      const bnd = [x.o_lo != null ? `≥${x.o_lo} Ma` : '', x.o_hi != null ? `<${x.o_hi} Ma` : ''].filter(Boolean).join(', ');
+      rows.push(`<dt>Age-evidence verdict</dt><dd>${fmtPh1kFlagBadge(x.flag)}${bnd ? ` <span class="note-line">(${esc(bnd)})</span>` : ''}</dd>`);
+    }
+    blocks.push(`<dl class="kv">${rows.join('')}</dl>${renderPh1kOrthoStrip(x.osp)}`);
+  }
+
+  for (const cv of convHits.slice(0, 3)) {
+    const cfPct = cv.cf != null ? `${(cv.cf * 100).toFixed(1)}%` : '—';
+    const cvLbl = cv.dcls === 'EMPTY_SITE_DELETION' ? 'GRCh38 empty-site provirus deletion (1k-ONT)' : 'GRCh38 solo-LTR conversion (1k-ONT)';
+    blocks.push(`<dl class="kv">
+      <dt>${cvLbl}</dt>
+      <dd><strong>${cv.nc.toLocaleString()} / 1,019</strong> carriers (${cfPct}; hom ${cv.hom}, het ${cv.het}) · ${esc(cv.sf)} (${esc(cv.ltr)} / ${esc(cv.int)}) · Δ${cv.len.toLocaleString()} bp · GRCh38 div ${cv.div != null ? cv.div + '%' : '—'}</dd>
+    </dl>`);
+  }
+
+  return `<div class="sheet-sec">
+    <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:6px;">
+      <h4 style="margin:0;">1KG-ONT Vienna Pan-HERV Discovery (n=1,019)</h4>
+      <button type="button" class="act-link" style="font-size:11.5px;" onclick="openPanHerv1kOntBrowser()">Open full 1,019-genome explorer &rarr;</button>
+    </div>
+    <p class="note-line" style="font-size:11.3px;margin:0 0 6px;">Separate long-read cohort denominator (n=1,019 1KG-ONT Vienna CRAMs; 1,006 superpop-assigned) kept strictly distinct from HPRC 377/292 series.</p>
+    ${blocks.join('<hr style="border:0;border-top:1px solid var(--border);margin:8px 0;" />')}
+  </div>`;
+}
+
+let ph1kUiState = { tab: 'loci', sf: '', cls: '', flag: '', geo: '', q: '', page: 1 };
+
+function exportPanHerv1kOnt(kind, fmt) {
+  const ensure = DB.panHerv1kOnt
+    ? Promise.resolve(DB.panHerv1kOnt)
+    : fetchJsonMaybeGz('data/panherv_1k_ont_1019.json.gz?r=fba97587').then(d => { DB.panHerv1kOnt = d; DB.panHerv1kOntIdx = buildPanHerv1kOntIndex(d); return d; });
+  ensure.then(doc => {
+    if (!doc) return;
+    const sep = fmt === 'csv' ? ',' : '\t';
+    const escCell = v => {
+      const s = v == null ? '' : String(v);
+      return fmt === 'csv' && /[",\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s.replace(/[\t\r\n]+/g, ' ');
+    };
+    if (kind === 'conversions') {
+      const rows = doc.conversions || [];
+      if (fmt === 'bed') {
+        const lines = rows.map(x => [x.c, Math.max(0, x.s - 1), x.e, `${x.id}|${x.sf}|n=${x.nc}/1019`, Math.min(1000, x.nc), '.'].join('\t'));
+        return dl('DarkGenomeDB_PanHERV_1kONT_1019_conversions.bed', lines.join('\n') + '\n', 'text/plain');
+      }
+      const hdr = ['locus_id', 'chrom', 'start', 'end', 'del_len', 'superfamily', 'ltr_family', 'int_family', 'n_carriers_1019', 'carrier_freq', 'n_hom_del', 'n_het_del', 'grch38_pct_div'];
+      const lines = [hdr.join(sep)].concat(rows.map(x => [x.id, x.c, x.s, x.e, x.len, x.sf, x.ltr, x.int, x.nc, x.cf, x.hom, x.het, x.div].map(escCell).join(sep)));
+      return dl(`DarkGenomeDB_PanHERV_1kONT_1019_conversions.${fmt}`, lines.join('\n') + '\n', fmt === 'csv' ? 'text/csv' : 'text/tab-separated-values');
+    }
+    const rows = doc.loci || [];
+    if (fmt === 'bed') {
+      const lines = rows.map(x => [x.c, Math.max(0, x.bp - 1), x.bp + 1, `${x.id}|${x.sf}|${x.cls}|n=${x.nc}/1019`, Math.min(1000, x.nc), '.'].join('\t'));
+      return dl('DarkGenomeDB_PanHERV_1kONT_1019_loci.bed', lines.join('\n') + '\n', 'text/plain');
+    }
+    const hdr = ['locus_id', 'chrom', 'bp_median', 'superfamily', 'polished_class', 'top_ltr', 'top_int', 'n_carriers_1019', 'carrier_freq', 'n_hom', 'n_het', 'n_tsd', 'cons_len', 'max_orf_aa', 'motifs', 'geo_pattern', 'AFR_freq', 'AMR_freq', 'EAS_freq', 'EUR_freq', 'SAS_freq', 'ltr53_age_myr', 'ltr53_noncpg_age_myr', 'beast2_mrca_myr', 'int_dfam_k2p', 'int_dfam_noncpg_k2p', 'ortho_7sp', 'ortho_lo_myr', 'ortho_hi_myr', 'age_evidence_flag'];
+    const lines = [hdr.join(sep)].concat(rows.map(x => [
+      x.id, x.c, x.bp, x.sf, x.cls, x.ltr, x.int, x.nc, x.cf, x.hom, x.het, x.tsd, x.len, x.orf, x.mot,
+      x.geo || '', (x.sp || {}).AFR ?? '', (x.sp || {}).AMR ?? '', (x.sp || {}).EAS ?? '', (x.sp || {}).EUR ?? '', (x.sp || {}).SAS ?? '',
+      x.ltr_ma ?? '', x.ltr_nc_ma ?? '', x.b2_ma ?? '', x.int_k2p ?? '', x.int_nc_k2p ?? '', x.osp || '', x.o_lo ?? '', x.o_hi ?? '', x.flag || '',
+    ].map(escCell).join(sep)));
+    return dl(`DarkGenomeDB_PanHERV_1kONT_1019_loci.${fmt}`, lines.join('\n') + '\n', fmt === 'csv' ? 'text/csv' : 'text/tab-separated-values');
+  });
+}
+
+function renderPanHerv1kOntBrowserBody() {
+  const doc = DB.panHerv1kOnt;
+  const host = document.getElementById('ph1k-browser-root');
+  if (!doc || !host) return;
+  const meta = doc._meta || {};
+  const isConv = ph1kUiState.tab === 'conversions';
+  const sfs = [...new Set((isConv ? doc.conversions : doc.loci).map(x => x.sf))].sort();
+  const ql = (ph1kUiState.q || '').trim().toLowerCase();
+
+  let filtered = [];
+  if (isConv) {
+    filtered = (doc.conversions || []).filter(x => {
+      if (ph1kUiState.sf && x.sf !== ph1kUiState.sf) return false;
+      if (ql && !`${x.id} ${x.c}:${x.s}-${x.e} ${x.sf} ${x.ltr} ${x.int}`.toLowerCase().includes(ql)) return false;
+      return true;
+    });
+  } else {
+    filtered = (doc.loci || []).filter(x => {
+      if (ph1kUiState.sf && x.sf !== ph1kUiState.sf) return false;
+      if (ph1kUiState.cls && x.cls !== ph1kUiState.cls) return false;
+      if (ph1kUiState.flag && (x.flag || '') !== ph1kUiState.flag) return false;
+      if (ph1kUiState.geo && (x.geo || '') !== ph1kUiState.geo) return false;
+      if (ql && !`${x.id} ${x.c}:${x.bp} ${x.sf} ${x.cls} ${x.ltr} ${x.int} ${x.mot || ''} ${x.flag || ''}`.toLowerCase().includes(ql)) return false;
+      return true;
+    });
+  }
+
+  const perPage = 40;
+  const pages = Math.max(1, Math.ceil(filtered.length / perPage));
+  if (ph1kUiState.page > pages) ph1kUiState.page = pages;
+  const slice = filtered.slice((ph1kUiState.page - 1) * perPage, ph1kUiState.page * perPage);
+
+  const gradRows = (doc.conversion_gradient || []).map(g =>
+    `<tr><td class="mono">${esc(g.grch38_div_bin.replace(/^\d+_/, ''))}</td><td>${g.paired_ltr_proviruses.toLocaleString()}</td><td><strong>${g.polymorphic_conv_loci}</strong></td><td><strong>${Number(g.conversion_rate_pct).toFixed(2)}%</strong></td></tr>`
+  ).join('');
+  const b2Rows = (doc.beast2_families || []).map(b =>
+    `<tr><td class="mono" style="font-size:11.5px;">${esc(b.fam)}</td><td><strong>${b.th_med} Ma</strong> [${b.th_lo}–${b.th_hi}]</td><td class="mono">${b.post_ess} / ${b.th_ess}</td><td>${b.pass ? 'PASS' : 'Check'}</td></tr>`
+  ).join('');
+
+  let tableHtml = '';
+  if (isConv) {
+    tableHtml = `<div class="table-wrap"><table>
+      <thead><tr><th>GRCh38 Locus</th><th>Event &amp; Superfamily</th><th>LTR / INT</th><th>Carriers (/1,019)</th><th>Hom / Het</th><th>Δ bp</th><th>GRCh38 Div</th></tr></thead>
+      <tbody>${slice.map(x => `<tr>
+        <td class="mono" style="font-size:11.5px;">${esc(x.c)}:${x.s.toLocaleString()}–${x.e.toLocaleString()}<br/><span class="note-line">${esc(x.id)}</span></td>
+        <td style="font-size:11.5px;"><code>${esc(x.cls)}</code><br/>${esc(x.sf)}</td>
+        <td class="mono" style="font-size:11.3px;">${esc(x.ltr)} / ${esc(x.int)}</td>
+        <td><strong>${x.nc}</strong> (${(x.cf * 100).toFixed(1)}%)</td>
+        <td class="mono">${x.hom} / ${x.het}</td>
+        <td class="mono">${x.len.toLocaleString()}</td>
+        <td class="mono">${x.div != null ? x.div + '%' : '—'}</td>
+      </tr>`).join('') || '<tr><td colspan="7" class="note-line">No matching events.</td></tr>'}</tbody>
+    </table></div>`;
+  } else {
+    tableHtml = `<div class="table-wrap"><table>
+      <thead><tr><th>Locus &amp; Family</th><th>Class / Len</th><th>Carriers (/1,019)</th><th>Clocks (LTR / BEAST2 / INT)</th><th>7-Sp Ortho &amp; Verdict</th></tr></thead>
+      <tbody>${slice.map(x => {
+        const clk = [
+          x.ltr_ma != null ? `LTR ${fmtAgeMa(x.ltr_ma)}` : '',
+          x.b2_ma != null ? `B2 ${fmtAgeMa(x.b2_ma)}` : '',
+          x.int_nc_k2p != null ? `INTnc ${(x.int_nc_k2p * 100).toFixed(1)}%` : (x.int_k2p != null ? `INT ${(x.int_k2p * 100).toFixed(1)}%` : ''),
+        ].filter(Boolean).join(' · ') || '—';
+        return `<tr>
+          <td class="mono" style="font-size:11.3px;"><strong>${esc(x.c)}:${x.bp.toLocaleString()}</strong><br/>${esc(x.sf)} (${esc(x.ltr)})<br/><span class="note-line">${esc(x.id)}${x.orf >= 300 ? ` · ${x.orf}aa ORF` : ''}</span></td>
+          <td style="font-size:11.5px;"><code>${esc(x.cls)}</code><br/><span class="mono note-line">${x.len.toLocaleString()} bp</span></td>
+          <td><strong>${x.nc}</strong> (${(x.cf * 100).toFixed(1)}%)<br/><span class="note-line" style="font-size:11px;">${esc(x.geo || '')}</span></td>
+          <td style="font-size:11.5px;">${clk}</td>
+          <td style="font-size:11.3px;">${x.osp ? `<code title="CHM13,Chimp,Bonobo,Gorilla,Orang,Gibbon,Macaque">${esc(x.osp)}</code> ` : ''}${fmtPh1kFlagBadge(x.flag)}</td>
+        </tr>`;
+      }).join('') || '<tr><td colspan="5" class="note-line">No matching loci.</td></tr>'}</tbody>
+    </table></div>`;
+  }
+
+  host.innerHTML = `
+    <div style="background:var(--bg-alt,#f8fafc);border:1px solid var(--border);border-radius:6px;padding:10px 12px;margin-bottom:12px;font-size:12.2px;line-height:1.5;">
+      <strong>1,019 / 1,019 1KG-ONT Vienna genomes</strong> (${meta.total_cram_tb} TB scanned; ${meta.superpopulation_assigned} superpop-assigned: AFR 273 · SAS 199 · EAS 190 · EUR 180 · AMR 164 · UNK 13) &middot;
+      <strong>${(meta.tier1_insertion_loci || 0).toLocaleString()}</strong> Tier 1 non-ref/tandem loci &middot;
+      <strong>${(meta.tier2_polished_loci || 0).toLocaleString()}</strong> polished Tier 2 loci &middot;
+      <strong>${meta.tier2_orthology_clock_audited || 0}</strong> orthology+internal-clock audited proviruses &middot;
+      <strong>${meta.tier2_conversions_ge2 || 0}</strong> recurrent solo-LTR conversions &middot;
+      <strong>${meta.beast2_chains_converged || 0}/${meta.beast2_chains_total || 8}</strong> BEAST 2.6.6 converged (min ESS ${meta.beast2_min_ess}).<br/>
+      <span class="note-line">${esc(meta.key_finding || '')}</span>
+    </div>
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:10px;margin-bottom:12px;">
+      <details style="border:1px solid var(--border);border-radius:6px;padding:8px 10px;">
+        <summary style="cursor:pointer;font-weight:600;font-size:12.2px;">183&times; Solo-LTR Conversion Gradient (13,215 GRCh38 proviruses)</summary>
+        <div class="table-wrap" style="margin-top:6px;"><table><thead><tr><th>Div Bin</th><th>Paired Proviruses</th><th>Poly Conv</th><th>Rate</th></tr></thead><tbody>${gradRows}</tbody></table></div>
+      </details>
+      <details style="border:1px solid var(--border);border-radius:6px;padding:8px 10px;">
+        <summary style="cursor:pointer;font-weight:600;font-size:12.2px;">BEAST 2.6.6 Converged Crown Ages (8/8 ESS &ge; 1,318)</summary>
+        <div class="table-wrap" style="margin-top:6px;"><table><thead><tr><th>Clade</th><th>Crown Age (95% HPD)</th><th>ESS (post/TH)</th><th>QC</th></tr></thead><tbody>${b2Rows}</tbody></table></div>
+      </details>
+    </div>
+    <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-bottom:10px;">
+      <button type="button" class="btn btn-sm ${!isConv ? 'btn-primary' : ''}" onclick="ph1kUiState.tab='loci';ph1kUiState.sf='';ph1kUiState.page=1;renderPanHerv1kOntBrowserBody()">Polished Loci (${(doc.loci || []).length.toLocaleString()})</button>
+      <button type="button" class="btn btn-sm ${isConv ? 'btn-primary' : ''}" onclick="ph1kUiState.tab='conversions';ph1kUiState.sf='';ph1kUiState.page=1;renderPanHerv1kOntBrowserBody()">Solo-LTR Conversions (${(doc.conversions || []).length.toLocaleString()})</button>
+      <span style="margin-left:auto;font-size:11.5px;">Export:
+        <button type="button" class="act-link" onclick="exportPanHerv1kOnt(ph1kUiState.tab,'tsv')">TSV</button> &middot;
+        <button type="button" class="act-link" onclick="exportPanHerv1kOnt(ph1kUiState.tab,'csv')">CSV</button> &middot;
+        <button type="button" class="act-link" onclick="exportPanHerv1kOnt(ph1kUiState.tab,'bed')">BED6</button>
+      </span>
+    </div>
+    <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px;">
+      <input type="text" placeholder="Filter coord, family, LTR, flag..." value="${esc(ph1kUiState.q)}" oninput="ph1kUiState.q=this.value;ph1kUiState.page=1;renderPanHerv1kOntBrowserBody()" style="min-width:190px;padding:4px 8px;border:1px solid var(--border);border-radius:4px;font-size:12px;" />
+      <select onchange="ph1kUiState.sf=this.value;ph1kUiState.page=1;renderPanHerv1kOntBrowserBody()" style="padding:4px 6px;border:1px solid var(--border);border-radius:4px;font-size:12px;">
+        <option value="">All superfamilies (${sfs.length})</option>
+        ${sfs.map(s => `<option value="${esc(s)}" ${ph1kUiState.sf === s ? 'selected' : ''}>${esc(s)}</option>`).join('')}
+      </select>
+      ${!isConv ? `
+        <select onchange="ph1kUiState.cls=this.value;ph1kUiState.page=1;renderPanHerv1kOntBrowserBody()" style="padding:4px 6px;border:1px solid var(--border);border-radius:4px;font-size:12px;">
+          <option value="">All classes</option>
+          ${['FULL_PROVIRUS', 'PROVIRUS_AT_REF_SOLO_LTR', 'TRUNCATED_PROVIRUS', 'SOLO_LTR', 'TANDEM_EXPANSION'].map(v => `<option value="${v}" ${ph1kUiState.cls === v ? 'selected' : ''}>${v}</option>`).join('')}
+        </select>
+        <select onchange="ph1kUiState.flag=this.value;ph1kUiState.page=1;renderPanHerv1kOntBrowserBody()" style="padding:4px 6px;border:1px solid var(--border);border-radius:4px;font-size:12px;">
+          <option value="">All age-evidence verdicts</option>
+          ${Object.entries(PH1K_FLAG_META).map(([k, v]) => `<option value="${k}" ${ph1kUiState.flag === k ? 'selected' : ''}>${esc(v.lbl)}</option>`).join('')}
+        </select>
+        <select onchange="ph1kUiState.geo=this.value;ph1kUiState.page=1;renderPanHerv1kOntBrowserBody()" style="padding:4px 6px;border:1px solid var(--border);border-radius:4px;font-size:12px;">
+          <option value="">All geo patterns</option>
+          ${['COSMOPOLITAN', 'MULTI_POP', 'AFR_ONLY', 'NON_AFR_ONLY', 'EAS_ONLY', 'SAS_ONLY', 'EUR_ONLY', 'AMR_ONLY'].map(v => `<option value="${v}" ${ph1kUiState.geo === v ? 'selected' : ''}>${v}</option>`).join('')}
+        </select>` : ''}
+      <span class="note-line" style="align-self:center;font-size:11.8px;">${filtered.length.toLocaleString()} matching</span>
+    </div>
+    ${tableHtml}
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-top:8px;font-size:12px;">
+      <span class="note-line">Page ${ph1kUiState.page} of ${pages}</span>
+      <span style="display:flex;gap:6px;">
+        <button type="button" class="btn btn-sm" ${ph1kUiState.page <= 1 ? 'disabled' : ''} onclick="ph1kUiState.page--;renderPanHerv1kOntBrowserBody()">&larr; Prev</button>
+        <button type="button" class="btn btn-sm" ${ph1kUiState.page >= pages ? 'disabled' : ''} onclick="ph1kUiState.page++;renderPanHerv1kOntBrowserBody()">Next &rarr;</button>
+      </span>
+    </div>`;
+}
+
+function openPanHerv1kOntBrowser(initialTab) {
+  if (initialTab) ph1kUiState.tab = initialTab;
+  ph1kUiState.page = 1;
+  openSheet(
+    'Pan-HERV 1KG-ONT Vienna Discovery (n=1,019)',
+    'Full-cohort long-read Tier 1 & Tier 2 catalog · 7-primate orthology & internal-clock gene-conversion audit · BEAST 2.6.6',
+    '<div id="ph1k-browser-root"><p class="note-line">Loading 1,019-genome Pan-HERV bundle...</p></div>'
+  );
+  const ensure = DB.panHerv1kOnt
+    ? Promise.resolve(DB.panHerv1kOnt)
+    : fetchJsonMaybeGz('data/panherv_1k_ont_1019.json.gz?r=fba97587').then(d => { DB.panHerv1kOnt = d; DB.panHerv1kOntIdx = buildPanHerv1kOntIndex(d); return d; });
+  ensure.then(() => renderPanHerv1kOntBrowserBody());
+}
+window.openPanHerv1kOntBrowser = openPanHerv1kOntBrowser;
+window.exportPanHerv1kOnt = exportPanHerv1kOnt;
 
 init();

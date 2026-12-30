@@ -1,7 +1,7 @@
 {
-  "build_date": "2026-12-27",
-  "release_id": "2026-12-27-02f0ec33",
-  "release_short_id": "02f0ec33",
+  "build_date": "2026-12-30",
+  "release_id": "2026-12-30-fba97587",
+  "release_short_id": "fba97587",
   "status": "Pre-alpha research build",
   "cohorts": {
     "domain_survey_377": {
@@ -58,6 +58,26 @@
       "max_chrX_haplotypes": 346,
       "max_chrY_haplotypes": 116,
       "source": "HPRC Release 2 minigraph-cactus graph & GENCODE Phase-I Ribo-seq ORF genotyping"
+    },
+    "panherv_1k_ont_1019": {
+      "donors": 1019,
+      "superpopulation_assigned": 1006,
+      "superpopulation_unassigned": 13,
+      "superpopulation_counts": {
+        "AFR": 273,
+        "AMR": 164,
+        "EAS": 190,
+        "EUR": 180,
+        "SAS": 199,
+        "UNK": 13
+      },
+      "tier1_insertion_loci": 40105,
+      "tier1_deletion_loci": 7313,
+      "tier2_polished_loci": 1180,
+      "tier2_conversions_ge2": 212,
+      "tier2_orthology_clock_audited": 364,
+      "beast2_chains_converged": 8,
+      "source": "1KG-ONT Vienna long-read Pan-HERV Tier 1 & Tier 2 discovery (n=1,019 verified CRAMs, 6.13 TB; Dfam 4.0 + MAFFT + IQ-TREE 3 + BEAST 2.6.6 + 7-assembly UCSC primate/CHM13 orthology & internal-clock gene-conversion audit; kept strictly distinct from HPRC cohorts)"
     }
   },
   "counts": {
@@ -129,7 +149,13 @@
     "tandem_herv_754hap_loci": 228,
     "public_kidney_herv_rows": 35847,
     "te_evolution_age_loci": 25286,
-    "te_sunburst_loci": 11204
+    "te_sunburst_loci": 11204,
+    "panherv_1k_ont_loci": 1180,
+    "panherv_1k_ont_conversions": 212,
+    "panherv_1k_ont_audited_proviruses": 364,
+    "panherv_1k_ont_tier1_insertions": 40105,
+    "panherv_1k_ont_tier1_deletions": 7313,
+    "panherv_1k_ont_beast2_converged": 8
   },
   "ncorf_tracks": {
     "Aim (a) HPRC Non-Ref ORF": 26,
@@ -146,7 +172,9 @@
     "noncoding_genes": 1992,
     "epigenome": 76,
     "hml2_all_grch38": 1259,
-    "nonref_herv": 473
+    "nonref_herv": 473,
+    "panherv_1k_ont": 1180,
+    "panherv_1k_ont_conv": 212
   },
   "te_classes": {
     "HERV_Retroviridae": 3899,
