@@ -1726,6 +1726,112 @@ console.log(JSON.stringify(ctx.out));
         if outs[3]["t3Ids"]:
             self.assertIn("male donors", outs[3]["prob"])
 
+        # Verify overlap bitmasks in ont1019_donor_states.json.gz, accurate 2x split-read & internal Body bar labels, and live deduplication + concordance
+        ods = load_json("ont1019_donor_states.json.gz")
+        om = ods["_meta"]
+        self.assertEqual(om["donors"], 1019)
+        self.assertEqual(om["overlap_hprc377"], 91)
+        self.assertEqual(om["overlap_hml2_292"], 58)
+        self.assertEqual(om["overlap_hgsvc3"], 16)
+        self.assertEqual(om["overlap_any_hprc_hgsvc3"], 107)
+        self.assertEqual(om["unique_non_hprc377"], 928)
+        self.assertEqual(om["unique_non_hml2_292"], 961)
+        self.assertEqual(om["unique_non_any"], 912)
+        with open(app_js, encoding="utf-8") as fh_a:
+            app_full = fh_a.read()
+        self.assertNotIn("2× depth call", app_full)
+        self.assertNotIn("3&prime; body bars", app_full)
+        self.assertIn("2× split-read (unconfirmed)", app_full)
+        self.assertIn("internal Body bars", app_full)
+        self.assertIn("function computeOnt1019HprcConcordance(", app_full)
+
+        # Live Node VM verification of non-HPRC deduplication & HiFi vs ONT concordance on 1q22, 3q13.2, HERVH_17p12, HERVH_1q31.1b
+        q3 = next(x for x in self.hml2 if x.get("loc") == "HML-2_3q13.2")
+        h17 = next(x for x in self.te_loci if x.get("id") == "HERVH_17p12")
+        h1q = next(x for x in self.te_loci if x.get("id") == "HERVH_1q31.1b")
+        conc_recs = [
+            {"kind": "hml2", "subId": k102["id"], "name": k102["loc"], "chrom": k102["c"], "start": k102["s"], "end": k102["e"], "raw": k102, "cnv": k102.get("cnv")},
+            {"kind": "hml2", "subId": q3["id"], "name": q3["loc"], "chrom": q3["c"], "start": q3["s"], "end": q3["e"], "raw": q3, "cnv": q3.get("cnv")},
+            {"kind": "locus", "subId": h17["id"], "name": h17["id"], "chrom": h17["c"], "start": h17["s"], "end": h17["e"], "raw": h17},
+            {"kind": "locus", "subId": h1q["id"], "name": h1q["id"], "chrom": h1q["c"], "start": h1q["s"], "end": h1q["e"], "raw": h1q},
+        ]
+        node_conc = r"""
+const fs = require('fs'), zlib = require('zlib'), vm = require('vm');
+const src = fs.readFileSync(process.argv[1], 'utf8');
+const s1 = src.indexOf('function initHapMembers(');
+const e1 = src.indexOf('\nfunction formatHapPreview(', s1);
+const s2 = src.indexOf('function buildPanHerv1kOntIndex(');
+const e2 = src.indexOf('\nlet ph1kUiState =', s2);
+const ph2 = JSON.parse(zlib.gunzipSync(fs.readFileSync(process.argv[2])).toString('utf8'));
+const ph3 = JSON.parse(zlib.gunzipSync(fs.readFileSync(process.argv[3])).toString('utf8'));
+const ods = JSON.parse(zlib.gunzipSync(fs.readFileSync(process.argv[4])).toString('utf8'));
+const hm = JSON.parse(zlib.gunzipSync(fs.readFileSync(process.argv[5])).toString('utf8'));
+const recs = JSON.parse(process.argv[6]);
+const DB = {};
+const ctx = {
+  DB,
+  esc: v => String(v ?? '').replace(/[&<>"]/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[m])),
+  fmtAgeMa: v => v == null ? '—' : Number(v).toFixed(2) + ' Ma',
+  trimText: (v, n) => String(v ?? '').slice(0, n || 50),
+  humanizePfamDomains: v => String(v ?? ''),
+  popAbbrHtml: p => String(p ?? ''),
+  isChrXPar: () => false,
+  fmtDeltaPct: (a, b) => `(${(a - b >= 0 ? '+' : '')}${(a - b).toFixed(1)}%)`,
+  registerHapPick: () => ({ key: 'hp1', preview: 'p' }),
+  registerConcordancePick: (_t, _s, rows) => ({ key: 'hp_c', preview: 'c:' + rows.length }),
+  renderProbRow: (title, sub, segs, extra) => `${title} | ${sub} | ${segs.map(g => `${g.lbl}:${g.pct.toFixed(1)}%`).join(',')} | ${extra || ''}`,
+  fetchJsonMaybeGz: async () => null,
+  window: {},
+  Number, String, Boolean, Array, Object, Set, Map, Math, JSON, Promise,
+};
+vm.runInNewContext(src.slice(s1, e1) + '\n' + src.slice(s2, e2) + `
+DB.hapMembers = initHapMembers(hm);
+DB.ont1019Donors = initOnt1019Donors(ods);
+DB.panHerv1kOnt = ph2; DB.panHerv1kOntIdx = buildPanHerv1kOntIndex(ph2);
+DB.panHervT3 = ph3; DB.panHervT3Idx = buildPanHervT3Index(ph3);
+out = recs.map(r => {
+  const d = computeOnt1019InteractiveData(r, new Set(), '', { excludeHprc: true });
+  return {
+    name: r.name,
+    isDeduped: d.isDeduped,
+    allDonors: d.allDonors,
+    nExcluded: d.nExcluded,
+    conc: d.concordance ? { ov: d.concordance.nOverlap, ag: d.concordance.nAgree, t2x: d.concordance.nT2xOnPP, prov: d.concordance.nProvAgree } : null,
+    structRow: d.structRowHtml,
+    pres: renderOnt1019PresenceSub(r),
+    anc: appendOnt1019AncestryToSection('', r),
+  };
+});`, Object.assign(ctx, { ph2, ph3, ods, hm, recs }));
+console.log(JSON.stringify(ctx.out));
+"""
+        ev2 = subprocess.run(
+            [
+                "node", "-e", node_conc, app_js,
+                os.path.join(DATA, "panherv_1k_ont_1019.json.gz"),
+                os.path.join(DATA, "panherv_1k_ont_tier3_1019.json.gz"),
+                os.path.join(DATA, "ont1019_donor_states.json.gz"),
+                os.path.join(DATA, "hap_members.json.gz"),
+                json.dumps(conc_recs),
+            ],
+            capture_output=True, text=True, check=True,
+        )
+        couts = json.loads(ev2.stdout)
+        # 1q22: 58 shared HPRC donors excluded -> 951 non-HPRC ONT donors; 53/58 agree (4 t2x split-read on P/P)
+        self.assertTrue(couts[0]["isDeduped"])
+        self.assertEqual((couts[0]["allDonors"], couts[0]["nExcluded"]), (951, 58))
+        self.assertEqual(couts[0]["conc"], {"ov": 58, "ag": 53, "t2x": 4, "prov": 57})
+        self.assertIn("1000G ONT (non-HPRC)", couts[0]["structRow"])
+        self.assertIn("2× split-read (unconfirmed)", couts[0]["structRow"])
+        self.assertIn("HiFi vs ONT QC: 53/58 (91.4%)", couts[0]["structRow"])
+        self.assertIn("1000G ONT (non-HPRC)", couts[0]["anc"])
+        # 3q13.2: 58 shared excluded; 55/58 agree (all 3 mismatches = 2x split-read on P/P)
+        self.assertEqual(couts[1]["conc"], {"ov": 58, "ag": 55, "t2x": 3, "prov": 58})
+        # HERVH_17p12: 91 shared HPRC-377 donors excluded out of 1,013 called ONT donors -> 922 non-HPRC ONT donors; 91/91 exact match
+        self.assertEqual((couts[2]["allDonors"], couts[2]["nExcluded"]), (922, 91))
+        self.assertEqual(couts[2]["conc"], {"ov": 91, "ag": 91, "t2x": 0, "prov": 91})
+        # HERVH_1q31.1b: 90 called shared HPRC-377 donors; 79/90 exact match, all 11 mismatches = 2x split-read
+        self.assertEqual(couts[3]["conc"], {"ov": 90, "ag": 79, "t2x": 11, "prov": 90})
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -1,8 +1,8 @@
 {
   "resource": "DarkGenomeDB",
   "build_date": "2026-12-31",
-  "release_id": "2026-12-31-ba7c38a0",
-  "release_short_id": "ba7c38a0",
+  "release_id": "2026-12-31-c902f045",
+  "release_short_id": "c902f045",
   "status": "Pre-alpha research build",
   "license": {
     "code": "MIT",
@@ -148,7 +148,14 @@
           }
         }
       },
-      "source": "1000 Genomes ONT long-read HERV discovery, structural genotyping, sequence diversity, and ORF survey (1,019 donors; 2,038 autosomal haplotypes; Dfam 4.0 + MAFFT + IQ-TREE 3 + BEAST 2.6.6 + 7-assembly UCSC primate/CHM13 orthology + flanking het-SNP read phasing, multi-state genotyping, HML-2 Type 1/2 typing, homopolymer-aware ORF calling validated against 91 overlapping HPRC PacBio HiFi donors; kept strictly separate from HPRC denominators)"
+      "overlap_hprc377": 91,
+      "overlap_hml2_292": 58,
+      "overlap_hgsvc3": 16,
+      "overlap_any_hprc_hgsvc3": 107,
+      "unique_non_hprc377": 928,
+      "unique_non_hml2_292": 961,
+      "unique_non_any": 912,
+      "source": "1000 Genomes ONT long-read HERV discovery, structural genotyping, sequence diversity, and ORF survey (1,019 donors; 2,038 autosomal haplotypes; 91 overlap HPRC-377, 58 overlap HML-2 292, 107 overlap HPRC+HGSVC3; shared donors excluded from independent per-locus 1000G ONT frequency bars and reserved for live HiFi vs. ONT concordance QC)"
     }
   },
   "counts": {
@@ -1648,20 +1655,20 @@
   },
   "assets": {
     "index.html": {
-      "bytes": 84289,
-      "sha256": "ae96f54f6660cafd1e1f163209374ea31c735955f94959f2a79afb36b8ead6f6"
+      "bytes": 84505,
+      "sha256": "32aa40b8da7641421b946a5f2aad02aacb852889f230c7c507f8034306cbd669"
     },
     "css/style.css": {
       "bytes": 57330,
       "sha256": "a1aeb147ce3945073e409ae387aaceb0cba425daefdf7d6e057f59c3844416e9"
     },
     "js/app.js": {
-      "bytes": 974999,
-      "sha256": "fe4f45c33b896380027c8fa5702117ea885da77de76d50652c11aca25e73a47f"
+      "bytes": 998492,
+      "sha256": "6a559638964d9bbc02404b42838949e0ad434c831fc9761b0d6cd749972e6155"
     },
     "js/expr.js": {
       "bytes": 253253,
-      "sha256": "05c1cf9bfabb577d14ad6d515bd34fe1be704a297643a347faadc4273d4ef624"
+      "sha256": "7fa574a747bd17525e6bd760c40f47429866d89b7940caf4e6008c88156eb389"
     }
   },
   "files": {
@@ -1829,9 +1836,9 @@
     "ont1019_donor_states.json.gz": {
       "record_unit": "1000G ONT (1,019 donors) per-donor genotype index",
       "count": 4791,
-      "source_and_release": "Delta-encoded per-donor diploid genotypes across 4,791 polymorphic HERV loci and 1,019 1000 Genomes ONT donors (1,011 pop-assigned + 8 unassigned) for interactive ancestry filtering and donor picking",
-      "bytes": 718312,
-      "sha256": "ec7e696b899d287a1284f27081148e8f7cefd36da17fc8693dc0e974fefbb4c8"
+      "source_and_release": "Delta-encoded per-donor diploid genotypes across 4,791 polymorphic HERV loci and 1,019 1000 Genomes ONT donors (1,011 pop-assigned + 8 unassigned; HPRC-377/HML2-292/HGSVC3 overlap bitmasks) for deduplicated non-HPRC ancestry filtering, donor picking, and live HiFi vs. ONT concordance QC",
+      "bytes": 718742,
+      "sha256": "fac0b9a15ab61146a89ddae2d9f0847f1901280a99103dac77e247b5895498a7"
     },
     "panherv_1k_ont_1019.json.gz": {
       "record_unit": "1000G ONT (1,019 donors) non-ref/tandem HERV locus",
@@ -1921,8 +1928,8 @@
       "record_unit": "summary document",
       "count": 1,
       "source_and_release": "DarkGenomeDB build 2026-12-31 (generated from live docs/data/)",
-      "bytes": 15959,
-      "sha256": "c0988600d10d3075aecfad540cdb57f61f1fd75a7afd5724aaf6714e3c9ab7a3"
+      "bytes": 16074,
+      "sha256": "6d8666f00219b1fdbd8a054693a9b1d0df395ed78d8cceb629132f365ca72ddd"
     },
     "tandem_754hap_allele_catalog.tsv.gz": {
       "record_unit": "754-haplotype tandem HERV structural allele",

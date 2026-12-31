@@ -21,9 +21,39 @@ MATRIX_PATH = pathlib.Path("/Users/Daniel/Documents/Gemini/PanHERV_Work/tier3_10
 IGSR_PATH = pathlib.Path("/Users/Daniel/Documents/HML-2 manuscript work/outputs/Published releases/September 13 source package/HML2_ProjectResources/data/ref/igsr_samples.tsv")
 PED_PATH = pathlib.Path("/Users/Daniel/Documents/Gemini/HML2_Work/DarkGenomeDB/scripts/.cache_cnv/20130606_g1k_3202_samples_ped_population.txt")
 DONORS_377_PATH = pathlib.Path("/Users/Daniel/Documents/Gemini/HML2_Work/DarkGenomeDB/docs/data/donors_377.json")
+HAP_MEMBERS_PATH = pathlib.Path("/Users/Daniel/Documents/Gemini/HML2_Work/DarkGenomeDB/docs/data/hap_members.json.gz")
+HAP_MEMBERS_MEI_PATH = pathlib.Path("/Users/Daniel/Documents/Gemini/HML2_Work/DarkGenomeDB/docs/data/hap_members_mei.json.gz")
 OUT_PATH = pathlib.Path("/Users/Daniel/Documents/Gemini/HML2_Work/DarkGenomeDB/docs/data/ont1019_donor_states.json.gz")
 
 VALID_SPS = {"AFR", "AMR", "EAS", "EUR", "SAS"}
+
+
+def load_hprc_overlap_sets() -> tuple[set[str], set[str], set[str]]:
+    """Return (hprc377_donors, hml2_292_donors, hgsvc3_donors)."""
+    hprc377: set[str] = set()
+    if DONORS_377_PATH.is_file():
+        for d in json.loads(DONORS_377_PATH.read_text(encoding="utf-8")):
+            sid = (d.get("id") or d.get("sample") or "").strip()
+            if sid:
+                hprc377.add(sid)
+    hml2_292: set[str] = set()
+    if HAP_MEMBERS_PATH.is_file():
+        with gzip.open(HAP_MEMBERS_PATH, "rt", encoding="utf-8") as fh:
+            hm = json.load(fh)
+        haps = hm.get("haps") or []
+        ent = (hm.get("hml2") or {}).get("HML-2_1q22")
+        if ent and isinstance(ent.get("r"), list):
+            for _st, _mask, _dc, idxs in ent["r"]:
+                for idx in idxs:
+                    if 0 <= idx < len(haps):
+                        hml2_292.add(haps[idx].split("|")[0].split("#")[0])
+    hgsvc3: set[str] = set()
+    if HAP_MEMBERS_MEI_PATH.is_file():
+        with gzip.open(HAP_MEMBERS_MEI_PATH, "rt", encoding="utf-8") as fh:
+            mm = json.load(fh)
+        for tok in mm.get("haps") or []:
+            hgsvc3.add(tok.split("|")[0].split("#")[0])
+    return hprc377, hml2_292, hgsvc3
 
 
 def load_sample_meta() -> dict[str, tuple[str, str]]:
@@ -54,6 +84,7 @@ def load_sample_meta() -> dict[str, tuple[str, str]]:
 
 def main():
     meta = load_sample_meta()
+    hprc377, hml2_292, hgsvc3 = load_hprc_overlap_sets()
     gt_vocab: dict[str, int] = {}
 
     def gtid(gt: str) -> int:
@@ -85,10 +116,23 @@ def main():
 
     donor_strs = []
     sp_counts = Counter()
+    ov_hprc377 = 0
+    ov_hml2_292 = 0
+    ov_hgsvc3 = 0
+    ov_any = 0
     for d in donors:
         pop, sp = meta.get(d, ("UNK", "UNK"))
         sp_counts[sp] += 1
-        donor_strs.append(f"{d}|{pop}|{sp}")
+        mask = (1 if d in hprc377 else 0) | (2 if d in hml2_292 else 0) | (4 if d in hgsvc3 else 0)
+        if mask & 1:
+            ov_hprc377 += 1
+        if mask & 2:
+            ov_hml2_292 += 1
+        if mask & 4:
+            ov_hgsvc3 += 1
+        if mask:
+            ov_any += 1
+        donor_strs.append(f"{d}|{pop}|{sp}|{mask}")
 
     out_obj = {
         "_meta": {
@@ -97,6 +141,14 @@ def main():
             "superpopulation_assigned": sum(v for k, v in sp_counts.items() if k != "UNK"),
             "superpopulation_unassigned": sp_counts["UNK"],
             "superpopulation_counts": dict(sorted(sp_counts.items())),
+            "overlap_bitmask": {"1": "HPRC_377", "2": "HML2_292", "4": "HGSVC3_65"},
+            "overlap_hprc377": ov_hprc377,
+            "overlap_hml2_292": ov_hml2_292,
+            "overlap_hgsvc3": ov_hgsvc3,
+            "overlap_any_hprc_hgsvc3": ov_any,
+            "unique_non_hprc377": len(donors) - ov_hprc377,
+            "unique_non_hml2_292": len(donors) - ov_hml2_292,
+            "unique_non_any": len(donors) - ov_any,
             "loci": len(loci),
         },
         "donors": donor_strs,
@@ -108,7 +160,8 @@ def main():
         out_fh.write(raw)
     print(
         f"Wrote {OUT_PATH}: {len(loci)} polymorphic loci x {len(donors)} donors "
-        f"({out_obj['_meta']['superpopulation_assigned']} pop-assigned, {sp_counts['UNK']} UNK) | "
+        f"({out_obj['_meta']['superpopulation_assigned']} pop-assigned, {sp_counts['UNK']} UNK; "
+        f"overlap HPRC-377={ov_hprc377}, HML2-292={ov_hml2_292}, HGSVC3={ov_hgsvc3}, any={ov_any}) | "
         f"{len(raw)/1e6:.2f} MB raw -> {OUT_PATH.stat().st_size/1024:.1f} KB gz"
     )
 

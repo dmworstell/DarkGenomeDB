@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>DarkGenomeDB — Human Dark-Genome Pangenome Atlas</title>
   <link rel="icon" type="image/svg+xml" href="img/favicon.svg" />
-  <link rel="stylesheet" href="css/style.css?r=ba7c38a0" />
+  <link rel="stylesheet" href="css/style.css?r=c902f045" />
 </head>
 <body>
 <svg xmlns="http://www.w3.org/2000/svg" style="display:none" aria-hidden="true">
@@ -663,7 +663,7 @@
                 <thead><tr><th>Dataset</th><th>File</th></tr></thead>
                 <tbody>
                   <tr><td><strong>Dated release manifest (2026-12-31)</strong> — counts, units, SHA-256</td><td><a href="data/manifest.json" download>manifest.json</a></td></tr>
-                  <tr><td><strong>1000G ONT HERV structural states &amp; ORFs (1,019 donors)</strong> — 6,283 genotyped loci, 5,315 ORF targets, per-donor genotypes (4,791 poly loci), 91-donor HPRC HiFi validation</td><td><a href="data/panherv_1k_ont_tier3_1019.json.gz" download>panherv_1k_ont_tier3_1019.json.gz</a> &middot; <a href="data/ont1019_donor_states.json.gz" download>ont1019_donor_states.json.gz</a></td></tr>
+                  <tr><td><strong>1000G ONT HERV structural states &amp; ORFs (1,019 donors; 912–961 non-HPRC)</strong> — 6,283 genotyped loci, 5,315 ORF targets, per-donor genotypes with HPRC/HGSVC3 overlap masks (4,791 poly loci), live HiFi vs. ONT concordance QC</td><td><a href="data/panherv_1k_ont_tier3_1019.json.gz" download>panherv_1k_ont_tier3_1019.json.gz</a> &middot; <a href="data/ont1019_donor_states.json.gz" download>ont1019_donor_states.json.gz</a></td></tr>
                   <tr><td><strong>1000G ONT HERV insertions &amp; deletions (1,019 donors)</strong> — 1,180 polished loci, 212 ref-provirus deletions (170 solo-LTR + 42 empty-site), 364 orthology/internal-clock audits, 8/8 BEAST2</td><td><a href="data/panherv_1k_ont_1019.json.gz" download>panherv_1k_ont_1019.json.gz</a></td></tr>
                   <tr><td>Polymorphic Alu, SVA &amp; MEIs (14,790; 13,192 Alu/SVA)</td><td><a href="data/mei_alu_sva.json.gz" download>mei_alu_sva.json.gz</a></td></tr>
                   <tr><td>miRNAs (1,918), lncRNAs (28,668, GENCODE v50) &amp; pseudogenes (14,466, GENCODE v50)</td><td><a href="data/mirnas_1918.json.gz" download>mirnas_1918.json.gz</a> &middot; <a href="data/lncrna_te_exons.json.gz" download>lncrna_te_exons.json.gz</a> &middot; <a href="data/pseudogenes_te.json.gz" download>pseudogenes_te.json.gz</a></td></tr>
@@ -691,7 +691,7 @@
                   <tr><td><strong>Domain survey</strong></td><td class="mono">377 (368 + 9 NA) / up to 754</td><td class="note-line">HPRC Rel. 2&ndash;3 TE &amp; non-HML-2 Pfam ATG-ORF survey (sex-gated: chrX 561, chrY 190)</td></tr>
                   <tr><td><strong>HML-2 structural</strong></td><td class="mono">292 / 584</td><td class="note-line">Artifact-filtered HPRC HML-2 series; 103 summaries (99 localized structural summaries, 21 dual provirus + solo-LTR; 4 unlocalized buckets excluded)</td></tr>
                   <tr><td><strong>Rel. 2 graph &amp; ncORF</strong></td><td class="mono">231 / 462 (463 w/ CHM13)</td><td class="note-line">Minigraph-cactus wave VCF &amp; GENCODE Phase-I Ribo-seq genotyping</td></tr>
-                  <tr><td><strong>1000G ONT HERVs</strong></td><td class="mono">1,019 donors (1,006 + 13 UNK; 2,038 autosomal haps)</td><td class="note-line">1000 Genomes ONT long-read HERV discovery, structural genotyping, and ORF survey (6,283 genotyped loci [3,694 MAF&ge;1%, 306 multi-state], 5,315 ORF targets, 1,180 polished non-ref/tandem insertions, 212 ref-provirus deletions, 364 primate-orthology audits, 8/8 BEAST 2.6.6, 2.72M unique alleles, 91-donor HPRC HiFi validated)</td></tr>
+                  <tr><td><strong>1000G ONT HERVs</strong></td><td class="mono">1,019 total (928 non-HPRC-377; 961 non-HML-2-292; 912 strictly non-HPRC/HGSVC3)</td><td class="note-line">1000 Genomes ONT long-read HERV discovery, structural genotyping, and ORF survey (6,283 genotyped loci [3,694 MAF&ge;1%, 306 multi-state], 5,315 ORF targets, 1,180 polished non-ref/tandem insertions, 212 ref-provirus deletions, 364 primate-orthology audits, 8/8 BEAST 2.6.6, 2.72M unique alleles). Shared donors (91 HPRC-377, 58 HML-2 292, 107 HPRC+HGSVC3) are excluded from per-locus 1000G ONT frequency bars and reserved for live HiFi vs. ONT concordance QC.</td></tr>
                 </tbody>
               </table>
             </div>
@@ -763,7 +763,7 @@ curl "http://127.0.0.1:8010/api/panherv_1k_ont?flag=HUMAN_SPECIFIC_CONCORDANT_YO
   </footer>
 
   <div id="pan-tip" class="pan-tip" role="tooltip" aria-hidden="true"></div>
-  <script src="js/app.js?r=ba7c38a0"></script>
-  <script src="js/expr.js?r=ba7c38a0"></script>
+  <script src="js/app.js?r=c902f045"></script>
+  <script src="js/expr.js?r=c902f045"></script>
 </body>
 </html>

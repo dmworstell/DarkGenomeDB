@@ -1,7 +1,7 @@
 {
   "build_date": "2026-12-31",
-  "release_id": "2026-12-31-ba7c38a0",
-  "release_short_id": "ba7c38a0",
+  "release_id": "2026-12-31-c902f045",
+  "release_short_id": "c902f045",
   "status": "Pre-alpha research build",
   "cohorts": {
     "domain_survey_377": {
@@ -143,7 +143,14 @@
           }
         }
       },
-      "source": "1000 Genomes ONT long-read HERV discovery, structural genotyping, sequence diversity, and ORF survey (1,019 donors; 2,038 autosomal haplotypes; Dfam 4.0 + MAFFT + IQ-TREE 3 + BEAST 2.6.6 + 7-assembly UCSC primate/CHM13 orthology + flanking het-SNP read phasing, multi-state genotyping, HML-2 Type 1/2 typing, homopolymer-aware ORF calling validated against 91 overlapping HPRC PacBio HiFi donors; kept strictly separate from HPRC denominators)"
+      "overlap_hprc377": 91,
+      "overlap_hml2_292": 58,
+      "overlap_hgsvc3": 16,
+      "overlap_any_hprc_hgsvc3": 107,
+      "unique_non_hprc377": 928,
+      "unique_non_hml2_292": 961,
+      "unique_non_any": 912,
+      "source": "1000 Genomes ONT long-read HERV discovery, structural genotyping, sequence diversity, and ORF survey (1,019 donors; 2,038 autosomal haplotypes; 91 overlap HPRC-377, 58 overlap HML-2 292, 107 overlap HPRC+HGSVC3; shared donors excluded from independent per-locus 1000G ONT frequency bars and reserved for live HiFi vs. ONT concordance QC)"
     }
   },
   "counts": {
