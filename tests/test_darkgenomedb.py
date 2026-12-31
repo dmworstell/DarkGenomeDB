@@ -1673,6 +1673,8 @@ const ctx = {
   humanizePfamDomains: v => String(v ?? ''),
   popAbbrHtml: p => String(p ?? ''),
   isChrXPar: () => false,
+  fmtDeltaPct: (a, b) => `(${(a - b >= 0 ? '+' : '')}${(a - b).toFixed(1)}%)`,
+  registerHapPick: () => null,
   renderProbRow: (title, sub, segs, extra) => `<div class="prob-item"><strong>${title}</strong> (${sub}) ${segs.map(g => `${g.lbl}:${g.pct.toFixed(1)}%${g.cnt ? '[' + g.cnt + ']' : ''}`).join('|')}${extra || ''}</div>`,
   fetchJsonMaybeGz: async () => null,
   window: {},

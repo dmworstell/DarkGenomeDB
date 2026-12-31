@@ -304,7 +304,7 @@ function trimText(s, max = 50) {
 }
 
 const PAN_BUILD_DATE = '2026-12-31';
-const PAN_RELEASE_ID = '2026-12-31-3e5195eb';
+const PAN_RELEASE_ID = '2026-12-31-ba7c38a0';
 const PAN_UNLOC_MSG = 'Unlocalized group. Locus frequency unavailable.';
 
 function isChm13OnlyRec(r) {
@@ -3160,7 +3160,7 @@ function applyBrowseBootstrap(boot) {
 function ensureBrowseBootstrapIfEmpty() {
   if (fullCatalogLoaded || catalogBootstrapOnly || DB.unified.length) return Promise.resolve(false);
   if (_bootstrapFetchPromise) return _bootstrapFetchPromise;
-  _bootstrapFetchPromise = fetchJsonMaybeGz('data/browse_bootstrap.json.gz?r=3e5195eb', { immediate: true })
+  _bootstrapFetchPromise = fetchJsonMaybeGz('data/browse_bootstrap.json.gz?r=ba7c38a0', { immediate: true })
     .then(boot => {
       if (!fullCatalogLoaded && !DB.unified.length && getActiveTabId() === 'browse' && browseView === 'elements' && !activeLookupMode) {
         return applyBrowseBootstrap(boot);
@@ -3175,20 +3175,21 @@ function ensureDetailData() {
   if (detailDataLoaded) return Promise.resolve();
   if (detailDataPromise) return detailDataPromise;
   detailDataPromise = Promise.all([
-    fetchJsonMaybeGz('data/donors_377.json?r=3e5195eb'),
-    fetchJsonMaybeGz('data/fasta_catalog.json?r=3e5195eb'),
-    fetchJsonMaybeGz('data/hap_diversity.json.gz?r=3e5195eb'),
-    fetchJsonMaybeGz('data/hml2_gtex_burn2022.json.gz?r=3e5195eb').catch(() => null),
-    fetchJsonMaybeGz('data/hml2_depth_cnv.json?r=3e5195eb').catch(() => ({})),
-    fetchJsonMaybeGz('data/segdup_depth_cnv.json.gz?r=3e5195eb').catch(() => ({ _meta: {}, loci: {} })),
-    fetchJsonMaybeGz('data/te_cons_profiles.json.gz?r=3e5195eb').catch(() => ({ cons: {}, loci: {} })),
-    fetchJsonMaybeGz('data/te_evolution_age.json.gz?r=3e5195eb').catch(() => ({ _meta: {}, loci: {}, by_id: {} })),
-    fetchJsonMaybeGz('data/te_sunburst_nets.json.gz?r=3e5195eb').catch(() => ({ _meta: {}, loci: {}, by_id: {} })),
-    fetchJsonMaybeGz('data/hap_members.json.gz?r=3e5195eb').catch(() => null),
-    fetchJsonMaybeGz('data/provirus_expr_mech.json.gz?r=3e5195eb').catch(() => ({ _meta: {}, loci: {} })),
-    fetchJsonMaybeGz('data/panherv_1k_ont_1019.json.gz?r=3e5195eb').catch(() => null),
-    fetchJsonMaybeGz('data/panherv_1k_ont_tier3_1019.json.gz?r=3e5195eb').catch(() => null),
-  ]).then(([donors, fasta, hapDiv, hml2Gtex, hml2DepthCnv, segdupDepthCnv, consProfiles, teEvo, teSunburst, hapMembers, provMech, panHerv1k, panHervT3]) => {
+    fetchJsonMaybeGz('data/donors_377.json?r=ba7c38a0'),
+    fetchJsonMaybeGz('data/fasta_catalog.json?r=ba7c38a0'),
+    fetchJsonMaybeGz('data/hap_diversity.json.gz?r=ba7c38a0'),
+    fetchJsonMaybeGz('data/hml2_gtex_burn2022.json.gz?r=ba7c38a0').catch(() => null),
+    fetchJsonMaybeGz('data/hml2_depth_cnv.json?r=ba7c38a0').catch(() => ({})),
+    fetchJsonMaybeGz('data/segdup_depth_cnv.json.gz?r=ba7c38a0').catch(() => ({ _meta: {}, loci: {} })),
+    fetchJsonMaybeGz('data/te_cons_profiles.json.gz?r=ba7c38a0').catch(() => ({ cons: {}, loci: {} })),
+    fetchJsonMaybeGz('data/te_evolution_age.json.gz?r=ba7c38a0').catch(() => ({ _meta: {}, loci: {}, by_id: {} })),
+    fetchJsonMaybeGz('data/te_sunburst_nets.json.gz?r=ba7c38a0').catch(() => ({ _meta: {}, loci: {}, by_id: {} })),
+    fetchJsonMaybeGz('data/hap_members.json.gz?r=ba7c38a0').catch(() => null),
+    fetchJsonMaybeGz('data/provirus_expr_mech.json.gz?r=ba7c38a0').catch(() => ({ _meta: {}, loci: {} })),
+    fetchJsonMaybeGz('data/panherv_1k_ont_1019.json.gz?r=ba7c38a0').catch(() => null),
+    fetchJsonMaybeGz('data/panherv_1k_ont_tier3_1019.json.gz?r=ba7c38a0').catch(() => null),
+    fetchJsonMaybeGz('data/ont1019_donor_states.json.gz?r=ba7c38a0').catch(() => null),
+  ]).then(([donors, fasta, hapDiv, hml2Gtex, hml2DepthCnv, segdupDepthCnv, consProfiles, teEvo, teSunburst, hapMembers, provMech, panHerv1k, panHervT3, ont1019Donors]) => {
     DB.donors = donors;
     DB.fasta = fasta;
     DB.hapDiv = hapDiv;
@@ -3204,6 +3205,7 @@ function ensureDetailData() {
     DB.panHerv1kOntIdx = buildPanHerv1kOntIndex(panHerv1k);
     DB.panHervT3 = panHervT3 || null;
     DB.panHervT3Idx = buildPanHervT3Index(panHervT3);
+    DB.ont1019Donors = initOnt1019Donors(ont1019Donors);
     detailDataLoaded = true;
     attachMechFlagsToCatalog();
     populateCohortStratControls();
@@ -3256,22 +3258,22 @@ function ensureFullCatalog(isBackgroundExpr = false) {
   fullCatalogPromise = (async () => {
     try {
       const [cytobands, ncorfs, noncoding, loci, teorfs, traits, epigenome, gwas, hml2, line1, meis, mirnas, lncrnas, pseudos, fiberFire, tandemDoc] = await Promise.all([
-        fetchJsonMaybeGz('data/cytobands_hg38.json?r=3e5195eb', fOpts),
-        fetchJsonMaybeGz('data/ncorfs.json.gz?r=3e5195eb', fOpts),
-        fetchJsonMaybeGz('data/noncoding_1992.json.gz?r=3e5195eb', fOpts),
-        fetchJsonMaybeGz('data/te_loci.json.gz?r=3e5195eb', fOpts),
-        fetchJsonMaybeGz('data/te_orfs_16013.json.gz?r=3e5195eb', fOpts),
-        fetchJsonMaybeGz('data/poly_traits.json.gz?r=3e5195eb', fOpts),
-        fetchJsonMaybeGz('data/epigenome_76.json?r=3e5195eb', fOpts),
-        fetchJsonMaybeGz('data/gwas_qtl_441.json?r=3e5195eb', fOpts),
-        fetchJsonMaybeGz('data/hml2_322.json?r=3e5195eb', fOpts),
-        fetchJsonMaybeGz('data/line1_catalog.json.gz?r=3e5195eb', fOpts),
-        fetchJsonMaybeGz('data/mei_alu_sva.json.gz?r=3e5195eb', fOpts),
-        fetchJsonMaybeGz('data/mirnas_1918.json.gz?r=3e5195eb', fOpts),
-        fetchJsonMaybeGz('data/lncrna_te_exons.json.gz?r=3e5195eb', fOpts),
-        fetchJsonMaybeGz('data/pseudogenes_te.json.gz?r=3e5195eb', fOpts),
-        fetchJsonMaybeGz('data/fiberseq_fire.json.gz?r=3e5195eb', fOpts).catch(() => ({ _meta: {}, loci: {} })),
-        fetchJsonMaybeGz('data/tandem_754hap_locus_summary.json.gz?r=3e5195eb', fOpts).catch(() => ({ loci: [] })),
+        fetchJsonMaybeGz('data/cytobands_hg38.json?r=ba7c38a0', fOpts),
+        fetchJsonMaybeGz('data/ncorfs.json.gz?r=ba7c38a0', fOpts),
+        fetchJsonMaybeGz('data/noncoding_1992.json.gz?r=ba7c38a0', fOpts),
+        fetchJsonMaybeGz('data/te_loci.json.gz?r=ba7c38a0', fOpts),
+        fetchJsonMaybeGz('data/te_orfs_16013.json.gz?r=ba7c38a0', fOpts),
+        fetchJsonMaybeGz('data/poly_traits.json.gz?r=ba7c38a0', fOpts),
+        fetchJsonMaybeGz('data/epigenome_76.json?r=ba7c38a0', fOpts),
+        fetchJsonMaybeGz('data/gwas_qtl_441.json?r=ba7c38a0', fOpts),
+        fetchJsonMaybeGz('data/hml2_322.json?r=ba7c38a0', fOpts),
+        fetchJsonMaybeGz('data/line1_catalog.json.gz?r=ba7c38a0', fOpts),
+        fetchJsonMaybeGz('data/mei_alu_sva.json.gz?r=ba7c38a0', fOpts),
+        fetchJsonMaybeGz('data/mirnas_1918.json.gz?r=ba7c38a0', fOpts),
+        fetchJsonMaybeGz('data/lncrna_te_exons.json.gz?r=ba7c38a0', fOpts),
+        fetchJsonMaybeGz('data/pseudogenes_te.json.gz?r=ba7c38a0', fOpts),
+        fetchJsonMaybeGz('data/fiberseq_fire.json.gz?r=ba7c38a0', fOpts).catch(() => ({ _meta: {}, loci: {} })),
+        fetchJsonMaybeGz('data/tandem_754hap_locus_summary.json.gz?r=ba7c38a0', fOpts).catch(() => ({ loci: [] })),
       ]);
       const cytoIdx = buildCytobandIndex(cytobands);
       const yc = makeYieldCtrl(() => (catalogYieldUrgent ? { budgetMs: 12, delayMs: 0 } : { budgetMs: 8, delayMs: 8 }));
@@ -3422,7 +3424,7 @@ async function init() {
 
   if (isPlainBrowseLanding) {
     try {
-      const boot = await fetchJsonMaybeGz('data/browse_bootstrap.json.gz?r=3e5195eb', { immediate: true });
+      const boot = await fetchJsonMaybeGz('data/browse_bootstrap.json.gz?r=ba7c38a0', { immediate: true });
       if (applyBrowseBootstrap(boot)) {
         // Yield a frame so Chrome paints the exact first 50 rows and facet totals before starting background load
         await new Promise(r => (typeof requestAnimationFrame === 'function' ? requestAnimationFrame(() => setTimeout(r, 0)) : setTimeout(r, 0)));
@@ -8145,10 +8147,23 @@ function toggleLocusOrfQuick(bitKey, wantVal) {
   updateLocusStratifier();
 }
 
+function setLocusCohort(view) {
+  if (!LOCUS_STRAT_STATE) return;
+  LOCUS_STRAT_STATE.cohortView = view || 'both';
+  updateLocusStratifier();
+}
+
+function setLocusOntStruct(st) {
+  if (!LOCUS_STRAT_STATE) return;
+  LOCUS_STRAT_STATE.ontStruct = LOCUS_STRAT_STATE.ontStruct === st ? '' : st;
+  updateLocusStratifier();
+}
+
 function resetLocusStratifier() {
   if (!LOCUS_STRAT_STATE) return;
   LOCUS_STRAT_STATE.pops.clear();
   LOCUS_STRAT_STATE.struct = '';
+  LOCUS_STRAT_STATE.ontStruct = '';
   LOCUS_STRAT_STATE.orfConds = {};
   updateLocusStratifier();
 }
@@ -8168,10 +8183,19 @@ function initHapMembers(raw) {
   return { ...raw, parsed };
 }
 
+function initOnt1019Donors(raw) {
+  if (!raw || !Array.isArray(raw.donors)) return null;
+  const parsed = raw.donors.map(tok => {
+    const [donor, pop, sp] = String(tok).split('|');
+    return { id: donor || '', donor: donor || '', hap: 'diploid', sp: sp || 'UNK', pop: (pop && pop !== 'UNK') ? pop : '', sex: '' };
+  });
+  return { ...raw, parsed, _cache: {} };
+}
+
 function ensureMeiHapMembers() {
   if (DB.hapMembersMei) return Promise.resolve(DB.hapMembersMei);
   if (meiHapPromise) return meiHapPromise;
-  meiHapPromise = fetchJsonMaybeGz('data/hap_members_mei.json.gz?r=3e5195eb')
+  meiHapPromise = fetchJsonMaybeGz('data/hap_members_mei.json.gz?r=ba7c38a0')
     .then(raw => {
       DB.hapMembersMei = initHapMembers(raw);
       return DB.hapMembersMei;
@@ -8181,6 +8205,7 @@ function ensureMeiHapMembers() {
 }
 
 function getHapParsedList(cohort = 'hprc') {
+  if (cohort === 'ont1019') return DB.ont1019Donors?.parsed || null;
   return cohort === 'mei' ? (DB.hapMembersMei?.parsed || null) : (DB.hapMembers?.parsed || null);
 }
 
@@ -8400,18 +8425,19 @@ function formatHapPreview(idxs, maxShow = 5, cohort = 'hprc') {
   if (!Array.isArray(idxs) || !idxs.length || !parsed) return '';
   const shown = idxs.slice(0, maxShow).map(i => {
     const h = parsed[i];
-    return h ? `${h.id}${h.sp && h.sp !== 'UNK' ? ' (' + h.sp + ')' : ''}` : '';
+    return h ? `${h.id}${h.sp && h.sp !== 'UNK' ? ' (' + (h.pop || h.sp) + ')' : ''}` : '';
   }).filter(Boolean);
   if (!shown.length) return '';
   const rem = idxs.length - shown.length;
-  return `Haplotypes (${idxs.length}): ${shown.join(', ')}${rem > 0 ? ` +${rem} more` : ''} · Click for full list`;
+  const noun = cohort === 'ont1019' ? 'Donors' : 'Haplotypes';
+  return `${noun} (${idxs.length}): ${shown.join(', ')}${rem > 0 ? ` +${rem} more` : ''} · Click for full list`;
 }
 
-function registerHapPick(title, subtitle, idxs, stateLabel, cohort = 'hprc') {
+function registerHapPick(title, subtitle, idxs, stateLabel, cohort = 'hprc', perIdxState = null) {
   const parsed = getHapParsedList(cohort);
   if (!Array.isArray(idxs) || !idxs.length || !parsed) return null;
   const key = 'hp' + (++HAP_PICK_SEQ);
-  HAP_PICK_REG.set(key, { title, subtitle, idxs, stateLabel: stateLabel || '', cohort });
+  HAP_PICK_REG.set(key, { title, subtitle, idxs, stateLabel: stateLabel || '', cohort, perIdxState: perIdxState || null });
   return { key, preview: formatHapPreview(idxs, 5, cohort) };
 }
 
@@ -8474,7 +8500,12 @@ function openHapPick(key, ev) {
   const rec = HAP_PICK_REG.get(key);
   const parsed = getHapParsedList(rec?.cohort || 'hprc');
   if (!rec || !parsed) return;
-  const items = rec.idxs.map(i => parsed[i]).filter(Boolean);
+  const items = rec.idxs.map(i => {
+    const base = parsed[i];
+    if (!base) return null;
+    const gt = rec.perIdxState ? (rec.perIdxState[i] || '') : '';
+    return gt ? { ...base, gt } : base;
+  }).filter(Boolean);
   HAP_MODAL_STATE = { ...rec, items, sp: 'ALL' };
   const bd = document.getElementById('hap-modal-backdrop');
   const titleEl = document.getElementById('hap-modal-title');
@@ -8482,7 +8513,8 @@ function openHapPick(key, ev) {
   const qEl = document.getElementById('hap-modal-q');
   if (!bd || !titleEl) return;
   titleEl.textContent = rec.title;
-  subEl.textContent = rec.subtitle || `${items.length.toLocaleString()} haplotypes`;
+  const unitNoun = rec.cohort === 'ont1019' ? 'donors' : 'haplotypes';
+  subEl.textContent = rec.subtitle || `${items.length.toLocaleString()} ${unitNoun}`;
   if (qEl) qEl.value = '';
   renderHapModalPills();
   renderHapModalTable();
@@ -8511,7 +8543,7 @@ function getFilteredHapModalItems() {
   const q = (document.getElementById('hap-modal-q')?.value || '').trim().toLowerCase();
   return HAP_MODAL_STATE.items.filter(h => {
     if (sp !== 'ALL' && h.sp !== sp) return false;
-    if (q && !`${h.id} ${h.donor} ${h.sp} ${h.pop} ${h.sex}`.toLowerCase().includes(q)) return false;
+    if (q && !`${h.id} ${h.donor} ${h.sp} ${h.pop} ${h.sex} ${h.gt || ''}`.toLowerCase().includes(q)) return false;
     return true;
   });
 }
@@ -8535,11 +8567,30 @@ function renderHapModalTable() {
   const body = document.getElementById('hap-modal-body');
   if (!body || !HAP_MODAL_STATE) return;
   const rows = getFilteredHapModalItems();
+  const isOnt = HAP_MODAL_STATE.cohort === 'ont1019';
   if (!rows.length) {
-    body.innerHTML = '<p class="note-line" style="padding:14px 0;">No haplotypes match this filter.</p>';
+    body.innerHTML = `<p class="note-line" style="padding:14px 0;">No ${isOnt ? 'donors' : 'haplotypes'} match this filter.</p>`;
     return;
   }
   const stLbl = esc(HAP_MODAL_STATE.stateLabel || '');
+  if (isOnt) {
+    body.innerHTML = `<div class="note-line" style="margin:6px 0 4px;">Showing <strong>${rows.length.toLocaleString()}</strong> of ${HAP_MODAL_STATE.items.length.toLocaleString()} 1000G ONT donors (hover Superpop or Pop codes for full names)</div>
+      <table>
+        <thead><tr><th>Donor</th><th>Superpop</th><th>Pop</th><th>Genotype / State</th></tr></thead>
+        <tbody>${rows.map(h => {
+          const col = SUNBURST_SP_COLORS[h.sp] || '#64748b';
+          const spDisp = h.sp === 'UNK' ? 'NA' : h.sp;
+          const spTip = getPopFullName(h.sp) ? `${spDisp} — ${getPopFullName(h.sp)}` : '';
+          return `<tr>
+            <td class="mono"><strong>${esc(h.donor)}</strong></td>
+            <td><span class="hap-sp-pill" style="background:${col};"${spTip ? ` data-tip="${esc(spTip)}" title="${esc(spTip)}"` : ''}>${esc(spDisp)}</span></td>
+            <td class="mono">${h.pop ? popAbbrHtml(h.pop) : '—'}</td>
+            <td>${esc(h.gt || HAP_MODAL_STATE.stateLabel || '—')}</td>
+          </tr>`;
+        }).join('')}</tbody>
+      </table>`;
+    return;
+  }
   body.innerHTML = `<div class="note-line" style="margin:6px 0 4px;">Showing <strong>${rows.length.toLocaleString()}</strong> of ${HAP_MODAL_STATE.items.length.toLocaleString()} haplotypes (hover Superpop or Pop codes for full names)</div>
     <table>
       <thead><tr><th>Haplotype</th><th>Donor</th><th>Hap</th><th>Superpop</th><th>Pop</th><th>Sex</th>${stLbl ? '<th>State</th>' : ''}</tr></thead>
@@ -8573,13 +8624,16 @@ function copyHapModalIds() {
 function downloadHapModalTsv() {
   const rows = getFilteredHapModalItems();
   if (!rows.length || !HAP_MODAL_STATE) return;
+  const isOnt = HAP_MODAL_STATE.cohort === 'ont1019';
   const st = HAP_MODAL_STATE.stateLabel || '';
-  const lines = ['haplotype\tdonor\thap\tsuperpop\tpopulation\tsex\tstate', ...rows.map(h => `${h.id}\t${h.donor}\t${h.hap}\t${h.sp}\t${h.pop}\t${h.sex}\t${st}`)];
+  const lines = isOnt
+    ? ['donor\tsuperpop\tpopulation\tgenotype', ...rows.map(h => `${h.donor}\t${h.sp}\t${h.pop}\t${h.gt || st}`)]
+    : ['haplotype\tdonor\thap\tsuperpop\tpopulation\tsex\tstate', ...rows.map(h => `${h.id}\t${h.donor}\t${h.hap}\t${h.sp}\t${h.pop}\t${h.sex}\t${st}`)];
   const blob = new Blob([lines.join('\n') + '\n'], { type: 'text/tab-separated-values' });
   const a = document.createElement('a');
   a.href = URL.createObjectURL(blob);
-  const slug = String(HAP_MODAL_STATE.title || 'haplotypes').replace(/[^A-Za-z0-9._-]+/g, '_').slice(0, 60);
-  a.download = `${slug}_haplotypes.tsv`;
+  const slug = String(HAP_MODAL_STATE.title || (isOnt ? 'donors' : 'haplotypes')).replace(/[^A-Za-z0-9._-]+/g, '_').slice(0, 60);
+  a.download = isOnt ? `${slug}_1000g_ont_donors.tsv` : `${slug}_haplotypes.tsv`;
   document.body.appendChild(a); a.click(); a.remove();
   setTimeout(() => URL.revokeObjectURL(a.href), 1500);
 }
@@ -8592,15 +8646,18 @@ function renderProbRow(title, denomNote, segments, extraRightHtml = '') {
   const cleanSegs = segments.filter(s => s.pct > 0.05);
   if (!cleanSegs.length) return '';
   const segObjs = cleanSegs.map(s => {
+    const isOnt = s.hapCohort === 'ont1019';
+    const unitNoun = isOnt ? 'donors' : 'haplotypes';
     const hp = s.hapIdxs && s.hapIdxs.length
-      ? registerHapPick(s.hapTitle || `${title}: ${s.lbl}`, `${s.cnt || s.hapIdxs.length} haplotypes · ${denomNote || ''}`, s.hapIdxs, s.lbl, s.hapCohort || 'hprc')
+      ? registerHapPick(s.hapTitle || `${title}: ${s.lbl}`, `${s.hapIdxs.length.toLocaleString()} ${unitNoun} · ${denomNote || ''}`, s.hapIdxs, s.lbl, s.hapCohort || 'hprc', s.hapStates || null)
       : null;
     return { s, hp };
   });
   const bars = segObjs.map(({ s, hp }) => {
+    const cntUnit = s.hapCohort === 'ont1019' ? '' : ' haplotypes';
     const segTip = [
       `${title} — ${s.lbl}`,
-      `Share: ${s.pct.toFixed(1)}%${s.cnt ? ' (' + s.cnt + ' haplotypes)' : ''}`,
+      `Share: ${s.pct.toFixed(1)}%${s.cnt ? ' (' + s.cnt + cntUnit + ')' : ''}`,
       hp ? hp.preview : '',
       denomNote ? `Cohort: ${denomNote}` : '',
     ].filter(Boolean).join('||');
@@ -8651,9 +8708,12 @@ function updateLocusStratifier() {
   const host = document.getElementById('what-varies-interactive');
   if (!host || !LOCUS_STRAT_STATE) return;
   const { r, data, pops: selPops, struct: selStruct, orfConds } = LOCUS_STRAT_STATE;
+  const hasOnt = Boolean(LOCUS_STRAT_STATE.hasOnt);
+  const cohortView = hasOnt ? (LOCUS_STRAT_STATE.cohortView || 'both') : 'hprc';
+  const selOntStruct = LOCUS_STRAT_STATE.ontStruct || '';
 
   const hasFilter = selPops.size > 0 || Boolean(selStruct) || Object.keys(orfConds).length > 0;
-  const hasUnk = data.rows.some(row => row[0] === 'UNK');
+  const hasUnk = Array.isArray(data.rows) && data.rows.some(row => row[0] === 'UNK');
   const popKeys = hasUnk ? ['AFR', 'AMR', 'EAS', 'EUR', 'SAS', 'UNK'] : ['AFR', 'AMR', 'EAS', 'EUR', 'SAS'];
   const popDisplay = p => p === 'UNK' ? 'NA' : p;
 
@@ -8663,6 +8723,30 @@ function updateLocusStratifier() {
       const tip = getPopFullName(p) ? `${d} — ${getPopFullName(p)}` : '';
       return `<button type="button" class="pill-btn ${selPops.has(p) ? 'active' : ''}"${tip ? ` data-tip="${esc(tip)}" title="${esc(tip)}"` : ''} onclick="toggleLocusPop('${p}')">${d}</button>`;
     }).join('');
+
+  const canSwitchCohort = hasOnt && (data.mode === 'hml2' || data.mode === 'poly' || (data.mode === 'ont_plus_static' && Boolean(data.staticRowsHtml)));
+  const cohortBarHtml = canSwitchCohort
+    ? `<div class="strat-grp"><strong>Cohort:</strong><span class="pill-group"><button type="button" class="pill-btn ${cohortView === 'both' ? 'active' : ''}" onclick="setLocusCohort('both')">HPRC + 1000G ONT</button><button type="button" class="pill-btn ${cohortView === 'hprc' ? 'active' : ''}" onclick="setLocusCohort('hprc')">HPRC</button><button type="button" class="pill-btn ${cohortView === 'ont' ? 'active' : ''}" onclick="setLocusCohort('ont')">1000G ONT (1,019)</button></span></div>`
+    : '';
+
+  if (cohortView === 'ont' && hasOnt) {
+    host.innerHTML = renderOnt1019InteractivePanel(r, selPops, selOntStruct, cohortBarHtml, popPills, popDisplay);
+    return;
+  }
+
+  if (data.mode === 'ont_plus_static') {
+    const ontData = cohortView === 'hprc' ? null : computeOnt1019InteractiveData(r, selPops, '');
+    const chips = selPops.size > 0
+      ? `<div class="active-cond-row"><strong style="font-size:12px;color:var(--ink);">Active:</strong> <span class="cond-chip">Ancestry: ${esc([...selPops].map(popDisplay).join(', '))} <button type="button" aria-label="Clear ancestry" onclick="toggleLocusPop('ALL')">&times;</button></span> <button type="button" class="act-link" style="font-size:12px;" onclick="resetLocusStratifier()">Reset all</button></div>`
+      : '';
+    const controlsHtml = (cohortBarHtml || cohortView !== 'hprc')
+      ? `<div class="cond-bar">${cohortBarHtml}${cohortView !== 'hprc' ? `<div class="strat-grp"><strong>Ancestry (1000G ONT):</strong><span class="pill-group">${popPills}</span></div>` : ''}${chips}</div>`
+      : '';
+    const ontRows = ontData ? [ontData.structRowHtml, ontData.convRowHtml, ...ontData.orfRowsAll].filter(Boolean).join('') : '';
+    const hint = `<div class="note-line" style="margin:0 0 8px;">Hover any bar or label to preview samples, click for full list</div>`;
+    host.innerHTML = `${controlsHtml}${hint}<div class="prob-list">${data.staticRowsHtml || ''}${ontRows}</div>`;
+    return;
+  }
 
   if (data.mode === 'hml2') {
     const isT1 = data.pt === 'Type 1';
@@ -8782,9 +8866,10 @@ function updateLocusStratifier() {
     });
 
     const controlsHtml = `<div class="cond-bar">
-      <div class="strat-grp"><strong>Ancestry:</strong><span class="pill-group">${popPills}</span></div>
+      ${cohortBarHtml}
+      <div class="strat-grp"><strong>Ancestry${cohortView === 'both' ? ' (both cohorts)' : ''}:</strong><span class="pill-group">${popPills}</span></div>
       ${structPills}
-      ${provAll > 0 ? `<div class="orf-filter-row"><strong>Filter ORFs:</strong> ${orfSelects}</div>` : ''}
+      ${provAll > 0 ? `<div class="orf-filter-row"><strong>Filter HPRC ORFs:</strong> ${orfSelects}</div>` : ''}
       ${chips.length ? `<div class="active-cond-row"><strong style="font-size:12px;color:var(--ink);">Active:</strong> ${chips.join('')} <button type="button" class="act-link" style="font-size:12px;" onclick="resetLocusStratifier()">Reset all</button></div>` : ''}
     </div>`;
 
@@ -8803,9 +8888,12 @@ function updateLocusStratifier() {
     const exclParts = [];
     if (naN > 0) exclParts.push(`${naN} inapplicable sex-chromosome partitions`);
     if (upN > 0) exclParts.push(`${upN} unknown-sex partitions`);
+    const ontLive = (cohortView === 'both' && hasOnt) ? computeOnt1019InteractiveData(r, selPops, '') : null;
+    const ontHeaderBit = ontLive?.t3
+      ? ` &middot; <strong>1000G ONT:</strong> <span class="mono">${ontLive.subDonors.toLocaleString()}</span>${selPops.size > 0 ? `/${ontLive.allDonors.toLocaleString()}` : ''} donors (${esc(ontLive.denomShort)}).`
+      : '';
     const cohortHeader = `<div class="cohort-meta-line">
-      <strong>Cohort:</strong> Artifact-filtered HML-2 panel (292 HPRC donors).
-      <strong>Denominator:</strong> <span class="mono">${knN}</span> called of <span class="mono">${elN}</span> eligible ${esc(chrUnit)} haplotypes (${elN ? ((knN / elN) * 100).toFixed(1) : '0.0'}%)${unkN > 0 ? ` · <span class="mono">${unkN}</span> uncalled (${elN ? ((unkN / elN) * 100).toFixed(1) : '0.0'}%)` : ''}.${exclParts.length ? ` Outside denominator: ${esc(exclParts.join(', '))}.` : ''}${allSt.M > 0 ? ' For multi-copy haplotypes, interactive ORF bars summarize one highest-priority retained copy per haplotype; copy-level table below counts all retained proviral copies.' : ''}
+      <strong>HPRC:</strong> 292-donor HML-2 panel (<span class="mono">${knN}</span>/${elN} ${esc(chrUnit)} haps${unkN > 0 ? `, ${unkN} uncalled` : ''})${ontHeaderBit}${exclParts.length ? ` Outside HPRC denominator: ${esc(exclParts.join(', '))}.` : ''}${allSt.M > 0 ? ' For multi-copy haplotypes, interactive ORF bars summarize one highest-priority retained copy per haplotype; copy-level table below counts all retained proviral copies.' : ''}
     </div>`;
 
     const hmEntry = getHml2HapEntry(r);
@@ -8872,8 +8960,11 @@ function updateLocusStratifier() {
         probRows.push(renderProbRow('Copy number (per haplotype)', cnBar.denom, cnBar.segs));
       }
     }
+    if (ontLive?.structRowHtml) probRows.push(ontLive.structRowHtml);
+    if (ontLive?.convRowHtml) probRows.push(ontLive.convRowHtml);
 
-    // 2. Per-ORF exact disruption bars (live from disCode!)
+    // 2. Per-ORF exact disruption bars (live from disCode!) paired with 1000G ONT ORF bars
+    const usedOntOrfKeys = new Set();
     if (provSub > 0) {
       disSpecs.forEach(([ci, gKey, routeBit, lbl]) => {
         const sc = subDis[gKey];
@@ -8911,9 +9002,19 @@ function updateLocusStratifier() {
           : (nFragSub > 0 && subSt.P === 0) ? 'fragment/remnant'
           : 'provirus';
         probRows.push(renderProbRow(lbl, `${sTot} ${hasFilter ? 'matched ' : ''}${unit} haps`, segs, actHtml));
+        const ontMatchKey = gKey === 'np9' ? 'rec' : gKey;
+        if (ontLive?.orfRowsByKey?.[ontMatchKey]?.length) {
+          ontLive.orfRowsByKey[ontMatchKey].forEach(html => probRows.push(html));
+          usedOntOrfKeys.add(ontMatchKey);
+        }
       });
     } else {
       probRows.push(`<p class="note-line" style="margin:2px 0;">All ${totalSub} matched haplotypes lack an internal provirus (solo-LTR or absent site), so internal Gag/Pro/Pol/Env reading frames are absent.</p>`);
+    }
+    if (ontLive?.orfRowsByKey) {
+      Object.entries(ontLive.orfRowsByKey).forEach(([k, arr]) => {
+        if (!usedOntOrfKeys.has(k)) arr.forEach(html => probRows.push(html));
+      });
     }
 
     // 3. When filtered: also show exact translation-route conditional table + ancestry composition breakdown!
@@ -9098,8 +9199,9 @@ function updateLocusStratifier() {
     });
 
     const controlsHtml = `<div class="cond-bar">
-      <div class="strat-grp"><strong>Ancestry:</strong><span class="pill-group">${popPills}</span></div>
-      <div class="orf-filter-row"><strong>Filter features:</strong> ${trSelects}</div>
+      ${cohortBarHtml}
+      <div class="strat-grp"><strong>Ancestry${cohortView === 'both' ? ' (both cohorts)' : ''}:</strong><span class="pill-group">${popPills}</span></div>
+      <div class="orf-filter-row"><strong>Filter HPRC features:</strong> ${trSelects}</div>
       ${chips.length ? `<div class="active-cond-row"><strong style="font-size:12px;color:var(--ink);">Active:</strong> ${chips.join('')} <button type="button" class="act-link" style="font-size:12px;" onclick="resetLocusStratifier()">Reset all</button></div>` : ''}
     </div>`;
 
@@ -9110,11 +9212,18 @@ function updateLocusStratifier() {
 
     const polyLid = data.lid || r.raw?.id || r.raw?.lid;
     const polyOpts = { pops: selPops, orfConds, validIdx: data.validIdx };
+    const ontLivePoly = (cohortView === 'both' && hasOnt) ? computeOnt1019InteractiveData(r, selPops, '') : null;
+    const ontPolyStatus = ontLivePoly?.t3
+      ? ` &middot; 1000G ONT: <span class="mono">${ontLivePoly.subDonors.toLocaleString()}</span>${selPops.size > 0 ? `/${ontLivePoly.allDonors.toLocaleString()}` : ''} donors`
+      : '';
     const statusLine = hasFilter
-      ? `<div class="note-line" style="margin:0 0 8px;color:var(--ink);"><strong>Matched:</strong> <span class="mono">${totalSub}/${totalAll}</span> (${((totalSub / totalAll) * 100).toFixed(1)}%) &middot; hover any bar or label to preview haplotypes, click for full list</div>`
-      : `<div class="note-line" style="margin:0 0 8px;"><span class="mono">${totalAll}</span> HPRC haplotypes &middot; hover any bar or label to preview haplotypes, click for full list</div>`;
+      ? `<div class="note-line" style="margin:0 0 8px;color:var(--ink);"><strong>Matched:</strong> <span class="mono">${totalSub}/${totalAll}</span> (${((totalSub / totalAll) * 100).toFixed(1)}%) HPRC${ontPolyStatus} &middot; hover any bar or label to preview samples, click for full list</div>`
+      : `<div class="note-line" style="margin:0 0 8px;"><span class="mono">${totalAll}</span> HPRC haplotypes${ontPolyStatus} &middot; hover any bar or label to preview samples, click for full list</div>`;
 
-    const probRows = traitMeta.map((tm, b) => {
+    const probRows = [];
+    let insertedOntStruct = false;
+    const usedOntKeysPoly = new Set();
+    traitMeta.forEach((tm, b) => {
       const sPct = (subTr[b] / totalSub) * 100;
       const aPct = (allTr[b] / totalAll) * 100;
       const picked = orfConds[String(b)];
@@ -9136,11 +9245,31 @@ function updateLocusStratifier() {
       const actHtml = `<span class="prob-act">Filter: <button type="button" class="${picked === 1 ? 'is-picked' : ''}" onclick="toggleLocusOrfQuick(${b}, 1)">${posBtn}</button>&middot;<button type="button" class="${picked === 0 ? 'is-picked' : ''}" onclick="toggleLocusOrfQuick(${b}, 0)">${negBtn}</button></span>`;
       const posIdxs = resolvePolyHapIdxs(polyLid, b, 1, polyOpts);
       const negIdxs = resolvePolyHapIdxs(polyLid, b, 0, polyOpts);
-      return renderProbRow(tm.lbl, subMeta, [
+      probRows.push(renderProbRow(tm.lbl, subMeta, [
         { lbl: posLbl, pct: sPct, cnt: `${subTr[b]}/${totalSub}`, cls: posCls, deltaHtml: hasFilter ? fmtDeltaPct(sPct, aPct) : '', hapIdxs: posIdxs, hapTitle: `${r.name} · ${tm.lbl}: ${posLbl}` },
         { lbl: disLbl, pct: Math.max(0, 100 - sPct), cnt: `${totalSub - subTr[b]}/${totalSub}`, cls: disCls, hapIdxs: negIdxs, hapTitle: `${r.name} · ${tm.lbl}: ${disLbl}` },
-      ], actHtml);
+      ], actHtml));
+      if (isPres && !insertedOntStruct && ontLivePoly?.structRowHtml) {
+        probRows.push(ontLivePoly.structRowHtml);
+        if (ontLivePoly.convRowHtml) probRows.push(ontLivePoly.convRowHtml);
+        insertedOntStruct = true;
+      }
+      const mFt = String(tm.lbl || '').match(/\b(gag|pro|pol|env|rec|capsid)\b/i);
+      const fk = mFt ? mFt[1].toLowerCase() : '';
+      if (fk && ontLivePoly?.orfRowsByKey?.[fk]?.length && !usedOntKeysPoly.has(fk)) {
+        ontLivePoly.orfRowsByKey[fk].forEach(html => probRows.push(html));
+        usedOntKeysPoly.add(fk);
+      }
     });
+    if (!insertedOntStruct && ontLivePoly?.structRowHtml) {
+      probRows.unshift(ontLivePoly.structRowHtml);
+      if (ontLivePoly.convRowHtml) probRows.splice(1, 0, ontLivePoly.convRowHtml);
+    }
+    if (ontLivePoly?.orfRowsByKey) {
+      Object.entries(ontLivePoly.orfRowsByKey).forEach(([k, arr]) => {
+        if (!usedOntKeysPoly.has(k)) arr.forEach(html => probRows.push(html));
+      });
+    }
 
     let spHtml = '';
     if (hasFilter) {
@@ -9173,20 +9302,17 @@ function getHml2DisruptMap(x) {
 }
 
 function renderWhatVariesHere(r, linkedOrfs, l1) {
-  const ontRowsHtml = renderOnt1019ProbRowsHtml(r);
+  const ontLk = lookupOnt1019ForRecord(r);
+  const hasOnt = Boolean((ontLk.t3 && (ontLk.t3.nd || 0) > 0) || ontLk.insHits.length || ontLk.convHits.length);
   const stratData = resolveLocusStratData(r);
   if (stratData) {
-    LOCUS_STRAT_STATE = { r, data: stratData, pops: new Set(), struct: '', orfConds: {} };
-    const ontBlock = ontRowsHtml
-      ? `<div class="prob-list" style="margin-top:10px;padding-top:10px;border-top:1px solid var(--line-soft);">${ontRowsHtml}</div>`
-      : '';
+    LOCUS_STRAT_STATE = { r, data: stratData, pops: new Set(), struct: '', ontStruct: '', orfConds: {}, cohortView: hasOnt ? 'both' : 'hprc', hasOnt };
     return `<div class="sheet-sec">
       <div style="display:flex;justify-content:space-between;align-items:baseline;gap:8px;border-bottom:1px solid var(--line);padding-bottom:5px;margin-bottom:8px;">
         <h4 style="margin:0;border:none;padding:0;">What varies here &middot; Interactive haplotype filter</h4>
         <button type="button" class="act-link" onclick="resetLocusStratifier()">Reset</button>
       </div>
       <div id="what-varies-interactive"></div>
-      ${ontBlock}
     </div>`;
   }
   LOCUS_STRAT_STATE = null;
@@ -9368,7 +9494,25 @@ function renderWhatVariesHere(r, linkedOrfs, l1) {
     ]));
   }
 
-  if (ontRowsHtml) rows.push(ontRowsHtml);
+  if (hasOnt) {
+    LOCUS_STRAT_STATE = {
+      r,
+      data: { mode: 'ont_plus_static', staticRowsHtml: rows.join('') },
+      pops: new Set(),
+      struct: '',
+      ontStruct: '',
+      orfConds: {},
+      cohortView: rows.length ? 'both' : 'ont',
+      hasOnt: true,
+    };
+    return `<div class="sheet-sec">
+      <div style="display:flex;justify-content:space-between;align-items:baseline;gap:8px;border-bottom:1px solid var(--line);padding-bottom:5px;margin-bottom:8px;">
+        <h4 style="margin:0;border:none;padding:0;">What varies here &middot; Interactive cohort filter</h4>
+        <button type="button" class="act-link" onclick="resetLocusStratifier()">Reset</button>
+      </div>
+      <div id="what-varies-interactive"></div>
+    </div>`;
+  }
   if (!rows.length) return '';
   const hasAnyPick = rows.some(h => h.includes('is-hap-pick') || h.includes('prob-leg-btn'));
   const pickHint = hasAnyPick
@@ -15236,13 +15380,13 @@ function buildPanHervT3Index(doc) {
 function ensurePanHerv1kOntData() {
   const p2 = DB.panHerv1kOnt
     ? Promise.resolve(DB.panHerv1kOnt)
-    : fetchJsonMaybeGz('data/panherv_1k_ont_1019.json.gz?r=3e5195eb').catch(() => null).then(d => {
+    : fetchJsonMaybeGz('data/panherv_1k_ont_1019.json.gz?r=ba7c38a0').catch(() => null).then(d => {
         if (d) { DB.panHerv1kOnt = d; DB.panHerv1kOntIdx = buildPanHerv1kOntIndex(d); }
         return d;
       });
   const p3 = DB.panHervT3
     ? Promise.resolve(DB.panHervT3)
-    : fetchJsonMaybeGz('data/panherv_1k_ont_tier3_1019.json.gz?r=3e5195eb').catch(() => null).then(d => {
+    : fetchJsonMaybeGz('data/panherv_1k_ont_tier3_1019.json.gz?r=ba7c38a0').catch(() => null).then(d => {
         if (d) { DB.panHervT3 = d; DB.panHervT3Idx = buildPanHervT3Index(d); }
         return d;
       });
@@ -15402,7 +15546,8 @@ function fmtOnt1019Denom(t3) {
 function lookupOnt1019ForRecord(r) {
   const empty = { t3: null, t3Hits: [], t3Orfs: [], insHits: [], convHits: [] };
   if ((!DB.panHerv1kOntIdx && !DB.panHervT3Idx) || !r) return empty;
-  if (r.kind && !['hml2', 'locus', 'mei', 'tandem_herv', 'sololtr'].includes(r.kind)) return empty;
+  if (r.kind && !['hml2', 'locus', 'tandem_herv', 'sololtr'].includes(r.kind)) return empty;
+  if (r.cat === 'line1' || r.raw?.cls === 'NonLTR_Retrotransposon_LINE1' || /^LINE[-_]?1$/i.test(String(r.raw?.fam || ''))) return empty;
   const c = String(r.chrom || r.c || r.raw?.c || r.raw?.chrom || '');
   const s = Number(r.start || r.s || r.raw?.s || r.raw?.start || 0);
   const e = Number(r.end || r.e || r.raw?.e || r.raw?.end || s);
@@ -15534,53 +15679,357 @@ function ont1019StateColor(st) {
   return { cls: 'seg-miss' };
 }
 
-function renderOnt1019ProbRowsHtml(r) {
-  const { t3, insHits, convHits } = lookupOnt1019ForRecord(r);
-  const out = [];
-  if (t3 && (t3.nd || 0) > 0 && t3.sc && Object.keys(t3.sc).length) {
-    const dm = fmtOnt1019Denom(t3);
-    const nonTandem = isNonTandemRefOnt(r, t3);
-    const rawTot = Object.values(t3.sc).reduce((a, b) => a + Number(b || 0), 0) || Number(t3.nh || 0);
-    if (rawTot > 0) {
-      const segs = Object.entries(t3.sc)
-        .filter(([, v]) => Number(v) > 0)
-        .sort((a, b) => Number(b[1]) - Number(a[1]))
-        .map(([st, cnt]) => {
-          const n = Number(cnt);
-          const pct = (n / rawTot) * 100;
-          const col = ont1019StateColor(st);
-          const cntTxt = dm.isHaploidY
-            ? `${Math.round(n / 2).toLocaleString()}/${dm.nd.toLocaleString()}`
-            : (dm.isNonParX ? '' : `${n.toLocaleString()}/${rawTot.toLocaleString()}`);
-          return { lbl: fmtOnt1019State(st, { isNonTandemRef: nonTandem }), pct, cnt: cntTxt, cls: col.cls, color: col.color };
-        });
-      const multiPill = t3.multi
-        ? '<span style="display:inline-block;padding:1px 6px;border-radius:10px;font-size:10.5px;font-weight:600;background:#e0f2fe;color:#075985;">Multi-state (&ge;3)</span>'
-        : '';
-      out.push(renderProbRow('Structural state · 1000G ONT', dm.denomShort, segs, multiPill));
-      if (nonTandem && (t3.sc.TANDEM_2x || 0) > 0) {
-        out.push('<div class="note-line" style="font-size:10.8px;margin:-4px 0 4px;">In 1000G ONT, low-rate 2&times; depth calls on single-copy reference proviruses can reflect alignment/depth noise; compare HPRC assembly copy number above.</div>');
+const ONT1019_SP_WEIGHTS = { AFR: 273, AMR: 164, EAS: 190, EUR: 180, SAS: 199 };
+
+function decodeOnt1019DonorGts(t3Id) {
+  const ds = DB.ont1019Donors;
+  if (!ds || !ds.loci || !t3Id || !(t3Id in ds.loci)) return null;
+  if (ds._cache[t3Id]) return ds._cache[t3Id];
+  const [modalIdx, others] = ds.loci[t3Id];
+  const gts = ds.gts || [];
+  const modalGt = gts[modalIdx] || '.';
+  const n = ds.parsed.length;
+  const arr = new Array(n).fill(modalGt);
+  if (others && typeof others === 'object') {
+    for (const [gid, idxs] of Object.entries(others)) {
+      const gt = gts[Number(gid)] || '.';
+      for (let i = 0; i < idxs.length; i++) arr[idxs[i]] = gt;
+    }
+  }
+  ds._cache[t3Id] = arr;
+  return arr;
+}
+
+function renderOnt1019OrfProbRow(r, o, selPops) {
+  const ftLbl = fmtOnt1019OrfName(o.ft);
+  const fk = String(o.ft || '').toLowerCase();
+  const aaVal = Number(o.raa > 0 ? o.raa : (o.eaa || 0));
+  const aaTxt = aaVal > 0 ? `${aaVal} aa` : '';
+  const spec = (typeof CANON_ORF_SPECS !== 'undefined' && CANON_ORF_SPECS[fk]) ? CANON_ORF_SPECS[fk] : null;
+  const isStub = Boolean(spec && aaVal > 0 && aaVal < spec.minFull);
+  const isDisrWin = o.pm === 'REF_DISRUPTED_WINDOW';
+  const rowTitle = /\bORF\b/i.test(ftLbl)
+    ? `${ftLbl} · 1000G ONT`
+    : (isStub
+      ? `${ftLbl} domain stub (${aaTxt}/${spec.canon} aa, not intact) · 1000G ONT`
+      : (isDisrWin
+        ? `${ftLbl} restored window (${aaTxt}) · 1000G ONT`
+        : `${ftLbl} ORF${aaTxt ? ` (${aaTxt})` : ''} · 1000G ONT`));
+  const posLbl = isStub ? `Stub (${aaTxt})` : (isDisrWin ? 'Restored' : 'Intact');
+  const posCls = isStub ? 'seg-miss' : 'seg-ok';
+  const hasPopSel = selPops && selPops.size > 0;
+  const rawTopVar = (o.disr && o.disr !== '.') ? String(o.disr).split(';')[0] : '';
+  const topVar = rawTopVar
+    .replace(/\bSOLO_LTR_CONVERSION\b/g, 'Solo-LTR conversion')
+    .replace(/\bEMPTY_SITE_DELETION\b/g, 'Empty-site deletion')
+    .replace(/\bEMPTY_SITE\b/g, 'Empty site');
+
+  if (hasPopSel && o.sp && typeof o.sp === 'object') {
+    let wSum = 0, afSum = 0;
+    const matchedPops = [];
+    for (const p of selPops) {
+      if (o.sp[p] != null && !Number.isNaN(Number(o.sp[p])) && ONT1019_SP_WEIGHTS[p]) {
+        const w = ONT1019_SP_WEIGHTS[p];
+        wSum += w;
+        afSum += Number(o.sp[p]) * w;
+        matchedPops.push(p);
+      }
+    }
+    if (wSum > 0) {
+      const subPct = (afSum / wSum) * 100;
+      const basePct = Number(o.iaf || 0) * 100;
+      const subNote = `${matchedPops.join(', ')} (${wSum.toLocaleString()} donors${topVar ? ' · ' + topVar : ''})`;
+      return renderProbRow(rowTitle, subNote, [
+        { lbl: posLbl, pct: subPct, cls: posCls, deltaHtml: fmtDeltaPct(subPct, basePct) },
+        { lbl: 'Disrupted / absent', pct: Math.max(0, 100 - subPct), cls: 'seg-stop' },
+      ]);
+    }
+  }
+
+  const nh = Number(o.nh || 0);
+  if (nh <= 0) return '';
+  const ni = Number(o.ni || 0);
+  const ns = Number(o.ns || 0);
+  const fs = Number(o.fs || 0);
+  const sl = Number(o.sl || 0);
+  const dsl = Number(o.dsl || 0);
+  const dem = Number(o.dem || 0);
+  const rem = Math.max(0, nh - ni - ns - fs - sl - dsl - dem);
+  const isY = o.c === 'chrY';
+  const denomTxt = isY
+    ? `${Math.round(nh / 2).toLocaleString()} male donors${topVar ? ' · ' + topVar : ''}`
+    : `${nh.toLocaleString()} haps${topVar ? ' · ' + topVar : ''}`;
+  const fmtC = n => isY ? `${Math.round(n / 2).toLocaleString()}/${Math.round(nh / 2).toLocaleString()}` : `${n.toLocaleString()}/${nh.toLocaleString()}`;
+  const segs = [];
+  if (ni > 0) segs.push({ lbl: posLbl, pct: (ni / nh) * 100, cnt: fmtC(ni), cls: posCls });
+  if (ns > 0) segs.push({ lbl: 'Premature stop', pct: (ns / nh) * 100, cnt: fmtC(ns), cls: 'seg-stop' });
+  if (fs > 0) segs.push({ lbl: 'Frameshift', pct: (fs / nh) * 100, cnt: fmtC(fs), cls: 'seg-fs' });
+  if (sl > 0) segs.push({ lbl: 'Start lost', pct: (sl / nh) * 100, cnt: fmtC(sl), cls: 'seg-del' });
+  if (dsl > 0) segs.push({ lbl: 'Solo-LTR del', pct: (dsl / nh) * 100, cnt: fmtC(dsl), cls: 'seg-alt' });
+  if (dem > 0) segs.push({ lbl: 'Empty-site del', pct: (dem / nh) * 100, cnt: fmtC(dem), cls: 'seg-miss' });
+  if (rem > 0) segs.push({ lbl: 'Other disrupted', pct: (rem / nh) * 100, cnt: fmtC(rem), cls: 'seg-miss' });
+  return renderProbRow(rowTitle, denomTxt, segs);
+}
+
+function computeOnt1019InteractiveData(r, selPops, selOntStruct) {
+  const { t3, t3Orfs, insHits, convHits } = lookupOnt1019ForRecord(r);
+  const hasPopSel = selPops && selPops.size > 0;
+  const hasStructSel = Boolean(selOntStruct);
+  const hasAnyFilter = hasPopSel || hasStructSel;
+  const nonTandem = isNonTandemRefOnt(r, t3);
+  const dm = t3 ? fmtOnt1019Denom(t3) : null;
+
+  let structRowHtml = '';
+  let allDonors = Number(t3?.nd || 0);
+  let subDonors = allDonors;
+  let allSp = { AFR: 0, AMR: 0, EAS: 0, EUR: 0, SAS: 0, UNK: 0 };
+  let subSp = { AFR: 0, AMR: 0, EAS: 0, EUR: 0, SAS: 0, UNK: 0 };
+  let presentStates = [];
+  let matchedDonorIdxs = [];
+  let matchedBySp = { AFR: [], AMR: [], EAS: [], EUR: [], SAS: [], UNK: [] };
+  let donorGtLabels = {};
+  let hasMatrix = false;
+
+  if (t3 && (t3.nd || 0) > 0) {
+    const gts = decodeOnt1019DonorGts(t3.id);
+    const parsedDonors = DB.ont1019Donors?.parsed;
+    if (gts && parsedDonors && gts.length === parsedDonors.length) {
+      hasMatrix = true;
+      const allStHaps = {};
+      const subStHaps = {};
+      const stDonors = {};
+      let totAllH = 0, totSubH = 0;
+      allDonors = 0;
+      subDonors = 0;
+      const isBadGt = s => !s || s === '.' || s === 'LOW_DEPTH_UNRESOLVED' || s === 'SEGDUP_LOW_MAPQ';
+      for (let i = 0; i < gts.length; i++) {
+        const gt = gts[i];
+        if (!gt || gt === '.') continue;
+        const parts = gt.split('/');
+        const a1 = parts[0] || '';
+        const a2 = parts.length > 1 ? parts[1] : a1;
+        if (isBadGt(a1) && isBadGt(a2)) continue;
+        const alleles = dm.isHaploidY ? [a1] : [a1, a2];
+        const validAlleles = alleles.filter(a => !isBadGt(a));
+        if (!validAlleles.length) continue;
+        const sp = parsedDonors[i]?.sp || 'UNK';
+        allDonors++;
+        if (sp in allSp) allSp[sp]++;
+        for (const a of validAlleles) {
+          allStHaps[a] = (allStHaps[a] || 0) + 1;
+          totAllH++;
+        }
+        const popOk = !hasPopSel || selPops.has(sp);
+        const stOk = !hasStructSel || validAlleles.includes(selOntStruct);
+        if (!popOk || !stOk) continue;
+        subDonors++;
+        if (sp in subSp) subSp[sp]++;
+        matchedDonorIdxs.push(i);
+        if (sp in matchedBySp) matchedBySp[sp].push(i);
+        donorGtLabels[i] = fmtOnt1019Dip(gt, { isNonTandemRef: nonTandem });
+        const seenSt = new Set();
+        for (const a of validAlleles) {
+          subStHaps[a] = (subStHaps[a] || 0) + 1;
+          totSubH++;
+          if (!seenSt.has(a)) {
+            seenSt.add(a);
+            (stDonors[a] || (stDonors[a] = [])).push(i);
+          }
+        }
+      }
+      presentStates = Object.entries(allStHaps).sort((a, b) => b[1] - a[1]).map(([k]) => k);
+      if (totSubH > 0) {
+        const segs = Object.entries(subStHaps)
+          .filter(([, v]) => v > 0)
+          .sort((a, b) => b[1] - a[1])
+          .map(([st, cnt]) => {
+            const pct = (cnt / totSubH) * 100;
+            const basePct = totAllH > 0 ? ((allStHaps[st] || 0) / totAllH) * 100 : 0;
+            const col = ont1019StateColor(st);
+            const lbl = fmtOnt1019State(st, { isNonTandemRef: nonTandem });
+            const cntTxt = dm.isHaploidY
+              ? `${cnt.toLocaleString()}/${subDonors.toLocaleString()} males`
+              : (dm.isNonParX ? `${(stDonors[st] || []).length.toLocaleString()} donors` : `${cnt.toLocaleString()}/${totSubH.toLocaleString()} haps`);
+            return {
+              lbl,
+              pct,
+              cnt: cntTxt,
+              cls: col.cls,
+              color: col.color,
+              deltaHtml: hasAnyFilter ? fmtDeltaPct(pct, basePct) : '',
+              hapIdxs: stDonors[st] || [],
+              hapTitle: `${r.name} · 1000G ONT: ${lbl}`,
+              hapCohort: 'ont1019',
+              hapStates: donorGtLabels,
+            };
+          });
+        const denomStr = dm.isHaploidY
+          ? `${subDonors.toLocaleString()}${hasAnyFilter ? `/${allDonors.toLocaleString()}` : ''} male donors`
+          : (dm.isNonParX
+            ? `${subDonors.toLocaleString()}${hasAnyFilter ? `/${allDonors.toLocaleString()}` : ''} donors`
+            : `${subDonors.toLocaleString()}${hasAnyFilter ? `/${allDonors.toLocaleString()}` : ''} donors (${totSubH.toLocaleString()} haps)`);
+        const multiPill = t3.multi
+          ? '<span style="display:inline-block;padding:1px 6px;border-radius:10px;font-size:10.5px;font-weight:600;background:#e0f2fe;color:#075985;">Multi-state (&ge;3)</span>'
+          : '';
+        structRowHtml = renderProbRow('Structural state · 1000G ONT', denomStr, segs, multiPill);
+        if (nonTandem && (subStHaps.TANDEM_2x || 0) > 0) {
+          structRowHtml += '<div class="note-line" style="font-size:10.8px;margin:-4px 0 4px;">In 1000G ONT, low-rate 2&times; depth calls on single-copy reference proviruses can reflect alignment/depth noise; compare HPRC assembly copy number above.</div>';
+        }
+      }
+    } else if (t3.sc && Object.keys(t3.sc).length) {
+      // Fallback for monomorphic / non-matrix loci: use summary state counts & superpop AF
+      if (hasPopSel && t3.sp) {
+        let wSum = 0, afSum = 0;
+        const mPops = [];
+        for (const p of selPops) {
+          if (t3.sp[p] != null && ONT1019_SP_WEIGHTS[p]) {
+            wSum += ONT1019_SP_WEIGHTS[p];
+            afSum += Number(t3.sp[p]) * ONT1019_SP_WEIGHTS[p];
+            mPops.push(p);
+          }
+        }
+        if (wSum > 0) {
+          subDonors = wSum;
+          const pct = (afSum / wSum) * 100;
+          const isRefPrv = t3.m === 'REF_PROVIRUS';
+          const basePct = Number((isRefPrv ? t3.praf : t3.paf) || 0) * 100;
+          const posLbl = isRefPrv ? 'Provirus' : (t3.m === 'REF_SOLO_LTR' ? 'Solo-LTR' : 'Present');
+          structRowHtml = renderProbRow('Structural state · 1000G ONT', `${mPops.join(', ')} (${wSum.toLocaleString()} donors)`, [
+            { lbl: posLbl, pct, cls: 'seg-ok', deltaHtml: fmtDeltaPct(pct, basePct) },
+            { lbl: isRefPrv ? 'Solo-LTR / empty' : 'Absent / empty', pct: Math.max(0, 100 - pct), cls: 'seg-miss' },
+          ]);
+        }
+      }
+      if (!structRowHtml) {
+        const rawTot = Object.values(t3.sc).reduce((a, b) => a + Number(b || 0), 0) || Number(t3.nh || 0);
+        if (rawTot > 0) {
+          const segs = Object.entries(t3.sc)
+            .filter(([, v]) => Number(v) > 0)
+            .sort((a, b) => Number(b[1]) - Number(a[1]))
+            .map(([st, cnt]) => {
+              const n = Number(cnt);
+              const pct = (n / rawTot) * 100;
+              const col = ont1019StateColor(st);
+              const cntTxt = dm.isHaploidY
+                ? `${Math.round(n / 2).toLocaleString()}/${dm.nd.toLocaleString()}`
+                : (dm.isNonParX ? '' : `${n.toLocaleString()}/${rawTot.toLocaleString()}`);
+              return { lbl: fmtOnt1019State(st, { isNonTandemRef: nonTandem }), pct, cnt: cntTxt, cls: col.cls, color: col.color };
+            });
+          const multiPill = t3.multi
+            ? '<span style="display:inline-block;padding:1px 6px;border-radius:10px;font-size:10.5px;font-weight:600;background:#e0f2fe;color:#075985;">Multi-state (&ge;3)</span>'
+            : '';
+          structRowHtml = renderProbRow('Structural state · 1000G ONT', dm.denomShort, segs, multiPill);
+        }
       }
     }
   } else if (insHits.length) {
     const x = insHits[0];
     const nc = Number(x.nc || 0);
     const p = (nc / 1019) * 100;
-    out.push(renderProbRow('Insertion carriers · 1000G ONT', '1,019 donors', [
+    allDonors = 1019;
+    subDonors = 1019;
+    structRowHtml = renderProbRow('Insertion carriers · 1000G ONT', '1,019 donors', [
       { lbl: 'Carrier (hom + het)', pct: p, cnt: `${nc.toLocaleString()}/1,019`, cls: 'seg-ok' },
       { lbl: 'Reference / empty', pct: Math.max(0, 100 - p), cnt: `${Math.max(0, 1019 - nc).toLocaleString()}/1,019`, cls: 'seg-miss' },
-    ]));
+    ]);
   }
+
+  let convRowHtml = '';
   if (convHits.length && !(t3 && ((t3.slaf || 0) > 0 || (t3.eaf || 0) > 0))) {
     const cv = convHits[0];
     const nc = Number(cv.nc || 0);
     const p = (nc / 1019) * 100;
-    out.push(renderProbRow(`${fmtOnt1019State(cv.cls)} · 1000G ONT`, '1,019 donors', [
+    convRowHtml = renderProbRow(`${fmtOnt1019State(cv.cls)} · 1000G ONT`, '1,019 donors', [
       { lbl: `${fmtOnt1019State(cv.cls)} carrier`, pct: p, cnt: `${nc.toLocaleString()}/1,019`, cls: 'seg-alt' },
       { lbl: 'Reference provirus', pct: Math.max(0, 100 - p), cnt: `${Math.max(0, 1019 - nc).toLocaleString()}/1,019`, cls: 'seg-ok' },
-    ]));
+    ]);
   }
-  return out.join('');
+
+  // Build live 1000G ONT ORF bars (omitting uninformative 0-intact/0-restored targets & duplicate disrupted windows when an exact-ATG target exists for the same gene)
+  const exactFts = new Set(t3Orfs.filter(o => o.pm === 'REF_EXACT_ATG' || o.pm === 'REF_EXACT_ATG_EXT').map(o => String(o.ft || '').toLowerCase()));
+  const keptOrfs = t3Orfs.filter(o => {
+    if ((o.pm === 'REF_DISRUPTED_WINDOW' || o.pm === 'T2_CONS_ATG') && (o.ni || 0) === 0 && (o.nr || 0) === 0) return false;
+    if (o.pm === 'REF_DISRUPTED_WINDOW' && exactFts.has(String(o.ft || '').toLowerCase()) && (o.nr || 0) < 20) return false;
+    return true;
+  });
+  const orfRowsByKey = {};
+  const orfRowsAll = [];
+  for (const o of keptOrfs.slice(0, 6)) {
+    const html = renderOnt1019OrfProbRow(r, o, selPops);
+    if (!html) continue;
+    const fk = String(o.ft || 'orf').toLowerCase();
+    (orfRowsByKey[fk] || (orfRowsByKey[fk] = [])).push(html);
+    orfRowsAll.push(html);
+  }
+
+  return {
+    t3, hasMatrix, allDonors, subDonors, denomShort: dm ? dm.denomShort : '1,019 donors',
+    structRowHtml, convRowHtml, orfRowsByKey, orfRowsAll,
+    presentStates, allSp, subSp, matchedDonorIdxs, matchedBySp, donorGtLabels, nonTandem,
+  };
+}
+
+function renderOnt1019InteractivePanel(r, selPops, selOntStruct, cohortBarHtml, popPills, popDisplay) {
+  const ont = computeOnt1019InteractiveData(r, selPops, selOntStruct);
+  const hasPopSel = selPops.size > 0;
+  const hasFilter = hasPopSel || Boolean(selOntStruct);
+  const structPills = (ont.hasMatrix && ont.presentStates.length > 1)
+    ? `<div class="strat-grp"><strong>Structure (1000G ONT):</strong><span class="pill-group"><button type="button" class="pill-btn ${!selOntStruct ? 'active' : ''}" onclick="setLocusOntStruct('')">Any</button>${ont.presentStates.map(st => `<button type="button" class="pill-btn ${selOntStruct === st ? 'active' : ''}" onclick="setLocusOntStruct('${esc(st)}')">${esc(fmtOnt1019State(st, { isNonTandemRef: ont.nonTandem }))}</button>`).join('')}</span></div>`
+    : '';
+  const chips = [];
+  if (hasPopSel) {
+    chips.push(`<span class="cond-chip">Ancestry: ${esc([...selPops].map(popDisplay).join(', '))} <button type="button" aria-label="Clear ancestry" onclick="toggleLocusPop('ALL')">&times;</button></span>`);
+  }
+  if (selOntStruct) {
+    chips.push(`<span class="cond-chip">Structure: ${esc(fmtOnt1019State(selOntStruct, { isNonTandemRef: ont.nonTandem }))} <button type="button" aria-label="Clear structure" onclick="setLocusOntStruct('')">&times;</button></span>`);
+  }
+  const controlsHtml = `<div class="cond-bar">
+    ${cohortBarHtml}
+    <div class="strat-grp"><strong>Ancestry:</strong><span class="pill-group">${popPills}</span></div>
+    ${structPills}
+    ${chips.length ? `<div class="active-cond-row"><strong style="font-size:12px;color:var(--ink);">Active:</strong> ${chips.join('')} <button type="button" class="act-link" style="font-size:12px;" onclick="resetLocusStratifier()">Reset all</button></div>` : ''}
+  </div>`;
+
+  if (ont.hasMatrix && ont.subDonors === 0) {
+    return `${controlsHtml}<p class="note-line" style="margin:6px 0 0;">0 / ${ont.allDonors.toLocaleString()} 1000G ONT donors match this filter combination. Remove a condition or click Reset all.</p>`;
+  }
+
+  const matchedPick = (ont.hasMatrix && ont.matchedDonorIdxs.length)
+    ? registerHapPick(`${r.name} · 1000G ONT matched donors`, `${ont.matchedDonorIdxs.length.toLocaleString()} / ${ont.allDonors.toLocaleString()} called donors`, ont.matchedDonorIdxs, hasFilter ? 'Filtered' : 'Called', 'ont1019', ont.donorGtLabels)
+    : null;
+  const viewBtn = matchedPick
+    ? ` <button type="button" class="hap-inline-btn" data-tip="${esc(matchedPick.preview)}" onclick="openHapPick('${matchedPick.key}', event)">View ${ont.matchedDonorIdxs.length.toLocaleString()} donors</button>`
+    : '';
+  const statusLine = ont.hasMatrix
+    ? `<div class="note-line" style="margin:0 0 8px;color:var(--ink);"><strong>1000G ONT:</strong> <span class="mono">${ont.subDonors.toLocaleString()}${hasFilter ? `/${ont.allDonors.toLocaleString()}` : ''}</span> called donors &middot; hover any bar or label to preview donors, click for full list${viewBtn}</div>`
+    : `<div class="note-line" style="margin:0 0 8px;"><strong>1000G ONT long-read cohort:</strong> ${esc(ont.denomShort)}</div>`;
+
+  const probRows = [ont.structRowHtml, ont.convRowHtml, ...ont.orfRowsAll].filter(Boolean);
+  let spHtml = '';
+  if (ont.hasMatrix && hasFilter && ont.subDonors > 0) {
+    const spKeys = ['AFR', 'AMR', 'EAS', 'EUR', 'SAS', 'UNK'].filter(k => (ont.allSp[k] || 0) > 0);
+    const spBars = spKeys.map(p => {
+      const pct = ((ont.subSp[p] || 0) / ont.subDonors) * 100;
+      const base = ont.allDonors > 0 ? ((ont.allSp[p] || 0) / ont.allDonors) * 100 : 0;
+      const idxs = ont.matchedBySp[p] || [];
+      const pPick = idxs.length ? registerHapPick(`${r.name} · 1000G ONT ${popDisplay(p)} matched donors`, `${idxs.length} donors`, idxs, popDisplay(p), 'ont1019', ont.donorGtLabels) : null;
+      return `<div class="bar-row${pPick ? ' is-hap-pick' : ''}" style="grid-template-columns:40px 1fr 132px;"${pPick ? ` data-tip="${esc(pPick.preview)}" onclick="openHapPick('${pPick.key}', event)"` : ''}>
+        <span>${popDisplay(p)}</span>
+        <div class="bar-track"><div class="bar-fill" style="width:${pct.toFixed(1)}%"></div></div>
+        <span style="text-align:right;">${pct.toFixed(1)}% (${ont.subSp[p] || 0}) ${fmtDeltaPct(pct, base)}</span>
+      </div>`;
+    }).join('');
+    spHtml = `<div style="margin-top:12px;">
+      <div class="note-line" style="font-weight:700;color:var(--ink);margin-bottom:4px;">Ancestry composition of matched 1000G ONT donors (${ont.subDonors.toLocaleString()} matched vs. all ${ont.allDonors.toLocaleString()})</div>
+      ${spBars}
+    </div>`;
+  }
+  return `${controlsHtml}${statusLine}<div class="prob-list">${probRows.join('')}</div>${spHtml}`;
+}
+
+function renderOnt1019ProbRowsHtml(r) {
+  const ont = computeOnt1019InteractiveData(r, new Set(), '');
+  return [ont.structRowHtml, ont.convRowHtml, ...ont.orfRowsAll].filter(Boolean).join('');
 }
 
 function renderOnt1019CohortCountsBlock(r) {

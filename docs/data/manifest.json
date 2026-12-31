@@ -1,8 +1,8 @@
 {
   "resource": "DarkGenomeDB",
   "build_date": "2026-12-31",
-  "release_id": "2026-12-31-3e5195eb",
-  "release_short_id": "3e5195eb",
+  "release_id": "2026-12-31-ba7c38a0",
+  "release_short_id": "ba7c38a0",
   "status": "Pre-alpha research build",
   "license": {
     "code": "MIT",
@@ -1648,20 +1648,20 @@
   },
   "assets": {
     "index.html": {
-      "bytes": 84155,
-      "sha256": "2f212f23c04e22b0ba9e63b6c133e084edf1dc657a024dd33205c96d588b9459"
+      "bytes": 84289,
+      "sha256": "ae96f54f6660cafd1e1f163209374ea31c735955f94959f2a79afb36b8ead6f6"
     },
     "css/style.css": {
       "bytes": 57330,
       "sha256": "a1aeb147ce3945073e409ae387aaceb0cba425daefdf7d6e057f59c3844416e9"
     },
     "js/app.js": {
-      "bytes": 950338,
-      "sha256": "a4348a0b961cc6e620d18a40a80da8c82c8220eb557407cff138afc87c66e584"
+      "bytes": 974999,
+      "sha256": "fe4f45c33b896380027c8fa5702117ea885da77de76d50652c11aca25e73a47f"
     },
     "js/expr.js": {
       "bytes": 253253,
-      "sha256": "48f614b7df5f89b035cbdec107afbfab1a75718c6d050c4f1e777d9a2fa07559"
+      "sha256": "05c1cf9bfabb577d14ad6d515bd34fe1be704a297643a347faadc4273d4ef624"
     }
   },
   "files": {
@@ -1826,6 +1826,13 @@
       "bytes": 16312,
       "sha256": "768a2a5a791acef229bf754ce96d7c85832a6550aff72cfc215388b4faba10a9"
     },
+    "ont1019_donor_states.json.gz": {
+      "record_unit": "1000G ONT (1,019 donors) per-donor genotype index",
+      "count": 4791,
+      "source_and_release": "Delta-encoded per-donor diploid genotypes across 4,791 polymorphic HERV loci and 1,019 1000 Genomes ONT donors (1,011 pop-assigned + 8 unassigned) for interactive ancestry filtering and donor picking",
+      "bytes": 718312,
+      "sha256": "ec7e696b899d287a1284f27081148e8f7cefd36da17fc8693dc0e974fefbb4c8"
+    },
     "panherv_1k_ont_1019.json.gz": {
       "record_unit": "1000G ONT (1,019 donors) non-ref/tandem HERV locus",
       "count": 1180,
@@ -1915,7 +1922,7 @@
       "count": 1,
       "source_and_release": "DarkGenomeDB build 2026-12-31 (generated from live docs/data/)",
       "bytes": 15959,
-      "sha256": "35beecc36220e1647a45665c7e9603ddd85a03e09740ef2adfff74443f672861"
+      "sha256": "c0988600d10d3075aecfad540cdb57f61f1fd75a7afd5724aaf6714e3c9ab7a3"
     },
     "tandem_754hap_allele_catalog.tsv.gz": {
       "record_unit": "754-haplotype tandem HERV structural allele",
