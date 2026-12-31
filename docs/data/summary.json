@@ -1,7 +1,7 @@
 {
   "build_date": "2026-12-31",
-  "release_id": "2026-12-31-de72009c",
-  "release_short_id": "de72009c",
+  "release_id": "2026-12-31-3e5195eb",
+  "release_short_id": "3e5195eb",
   "status": "Pre-alpha research build",
   "cohorts": {
     "domain_survey_377": {
@@ -143,7 +143,7 @@
           }
         }
       },
-      "source": "1KG-ONT Vienna long-read Pan-HERV Tier 1, Tier 2 & Tier 3 (Option B+) discovery and diploid sequence/ORF genotyping (n=1,019 verified CRAMs / 2,038 haplotypes, 6.13 TB; Dfam 4.0 + MAFFT + IQ-TREE 3 + BEAST 2.6.6 + 7-assembly UCSC primate/CHM13 orthology + CRAI-sliced de novo het-SNP phasing, multi-state genotyping, HML-2 Type 1/2 typing, homopolymer-aware probabilistic ORF calling validated against 91 overlapping HPRC PacBio HiFi donors; kept strictly distinct from HPRC cohorts)"
+      "source": "1000 Genomes ONT long-read HERV discovery, structural genotyping, sequence diversity, and ORF survey (1,019 donors; 2,038 autosomal haplotypes; Dfam 4.0 + MAFFT + IQ-TREE 3 + BEAST 2.6.6 + 7-assembly UCSC primate/CHM13 orthology + flanking het-SNP read phasing, multi-state genotyping, HML-2 Type 1/2 typing, homopolymer-aware ORF calling validated against 91 overlapping HPRC PacBio HiFi donors; kept strictly separate from HPRC denominators)"
     }
   },
   "counts": {

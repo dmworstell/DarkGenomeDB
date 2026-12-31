@@ -1459,7 +1459,9 @@ console.log(JSON.stringify({ k1p: run(p.k1p), k11: run(p.k11) }));
         self.assertIn("window.annotateTcgaAcronymsHtml = annotateTcgaAcronymsHtml;", app_txt)
         self.assertIn("function renderEvolutionaryAgeSection(", app_txt)
         self.assertIn("function renderHaplotypeSunburstSection(", app_txt)
-        self.assertIn("function renderOnt932Section(", app_txt)
+        self.assertIn("function lookupOnt1019ForRecord(", app_txt)
+        self.assertNotIn("function renderOnt932Section(", app_txt)
+        self.assertNotIn("function renderPanHerv1kOntSection(", app_txt)
         self.assertIn("function renderProvirusExprMechSection(", app_txt)
         self.assertIn("function openHapPick(", app_txt)
         self.assertIn("function tcgaAbbr(", expr_txt)
@@ -1643,11 +1645,16 @@ console.log(JSON.stringify({ k1p: run(p.k1p), k11: run(p.k11) }));
             srv.shutdown()
             srv.server_close()
 
-        # Verify actual JS Tier 2 + Tier 3 detail renderer on real catalog records (zero undefined/NaN)
+        # Verify folded-in 1000G ONT renderers on real catalog records (zero jargon, zero neighbor bleed, zero undefined/NaN)
         app_js = os.path.join(DOCS, "js", "app.js")
+        with open(os.path.join(DOCS, "index.html"), encoding="utf-8") as fh:
+            index_html = fh.read()
+        for bad in ("Vienna", "Tier 1", "Tier 2", "Tier 3", "Option B+", "1,019 / 2,038", "probabilistic ORF"):
+            self.assertNotIn(bad, index_html, f"Pipeline jargon '{bad}' still present in docs/index.html")
         k102 = next(x for x in self.hml2 if x.get("loc") == "HML-2_1q22")
         p7 = next(x for x in self.hml2 if x.get("loc") == "HML-2_7p22.1")
         q11 = next(x for x in self.hml2 if x.get("loc") == "HML-2_11q22.1")
+        yq = next(x for x in self.hml2 if x.get("c") == "chrY" and (x.get("s") or 0) > 5000000)
         node_smoke = r"""
 const fs = require('fs'), zlib = require('zlib'), vm = require('vm');
 const src = fs.readFileSync(process.argv[1], 'utf8');
@@ -1662,31 +1669,60 @@ const ctx = {
   DB,
   esc: v => String(v ?? '').replace(/[&<>"]/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[m])),
   fmtAgeMa: v => v == null ? '—' : Number(v).toFixed(2) + ' Ma',
+  trimText: (v, n) => String(v ?? '').slice(0, n || 50),
+  humanizePfamDomains: v => String(v ?? ''),
+  popAbbrHtml: p => String(p ?? ''),
+  isChrXPar: () => false,
+  renderProbRow: (title, sub, segs, extra) => `<div class="prob-item"><strong>${title}</strong> (${sub}) ${segs.map(g => `${g.lbl}:${g.pct.toFixed(1)}%${g.cnt ? '[' + g.cnt + ']' : ''}`).join('|')}${extra || ''}</div>`,
   fetchJsonMaybeGz: async () => null,
+  window: {},
   Number, String, Boolean, Array, Object, Set, Map, Math, JSON, Promise,
 };
-vm.runInNewContext(src.slice(s, e) + '\nDB.panHerv1kOnt=ph2; DB.panHerv1kOntIdx=buildPanHerv1kOntIndex(ph2); DB.panHervT3=ph3; DB.panHervT3Idx=buildPanHervT3Index(ph3); out = recs.map(r => renderPanHerv1kOntSection(r));', Object.assign(ctx, { ph2, ph3, recs }));
+vm.runInNewContext(src.slice(s, e) + `
+DB.panHerv1kOnt=ph2; DB.panHerv1kOntIdx=buildPanHerv1kOntIndex(ph2);
+DB.panHervT3=ph3; DB.panHervT3Idx=buildPanHervT3Index(ph3);
+out = recs.map(r => {
+  const lk = lookupOnt1019ForRecord(r);
+  return {
+    t3Ids: lk.t3Hits.map(h => h.id),
+    orfCount: lk.t3Orfs.length,
+    pres: renderOnt1019PresenceSub(r),
+    sub: renderOnt1019Hml2SubtypeSub(r),
+    prob: renderOnt1019ProbRowsHtml(r),
+    cohort: renderOnt1019CohortCountsBlock(r),
+    anc: appendOnt1019AncestryToSection('', r),
+    orfs: renderOnt1019OrfsBlock(r),
+    evo: renderOnt1019EvoRowsAndStrip(r, false),
+  };
+});`, Object.assign(ctx, { ph2, ph3, recs }));
 console.log(JSON.stringify(ctx.out));
 """
         test_recs = [
-            {"subId": k102["id"], "name": k102["loc"], "chrom": k102["c"], "start": k102["s"], "end": k102["e"], "raw": k102},
-            {"subId": p7["id"], "name": p7["loc"], "chrom": p7["c"], "start": p7["s"], "end": p7["e"], "raw": p7},
-            {"subId": q11["id"], "name": q11["loc"], "chrom": q11["c"], "start": q11["s"], "end": q11["e"], "raw": q11},
+            {"kind": "hml2", "subId": k102["id"], "name": k102["loc"], "chrom": k102["c"], "start": k102["s"], "end": k102["e"], "raw": k102, "cnv": k102.get("cnv")},
+            {"kind": "hml2", "subId": p7["id"], "name": p7["loc"], "chrom": p7["c"], "start": p7["s"], "end": p7["e"], "raw": p7, "cnv": p7.get("cnv")},
+            {"kind": "hml2", "subId": q11["id"], "name": q11["loc"], "chrom": q11["c"], "start": q11["s"], "end": q11["e"], "raw": q11, "cnv": q11.get("cnv")},
+            {"kind": "hml2", "subId": yq["id"], "name": yq["loc"], "chrom": yq["c"], "start": yq["s"], "end": yq["e"], "raw": yq, "cnv": yq.get("cnv")},
         ]
         ev = subprocess.run(
             ["node", "-e", node_smoke, app_js, os.path.join(DATA, "panherv_1k_ont_1019.json.gz"), os.path.join(DATA, "panherv_1k_ont_tier3_1019.json.gz"), json.dumps(test_recs)],
             capture_output=True, text=True, check=True,
         )
-        htmls = json.loads(ev.stdout)
-        for idx, h in enumerate(htmls):
-            self.assertIn("Tier 3 diploid locus (n=1,019)", h, f"Missing Tier 3 block for rec {idx}")
-            self.assertIn("Diploid sequence alleles", h, f"Missing sequence alleles for rec {idx}")
-            self.assertNotIn("undefined", h, f"Rendered undefined in rec {idx}")
-            self.assertNotIn("NaN", h, f"Rendered NaN in rec {idx}")
-        self.assertIn("Tier 3 ONT-aware probabilistic ORF intactness", htmls[0])
-        self.assertIn("HML-2 Type 1 / Type 2", htmls[1])
-        self.assertIn("TANDEM_2x", htmls[1])
-        self.assertIn("Multi-state", htmls[2])
+        outs = json.loads(ev.stdout)
+        # 1q22 must match ONLY HML-2 1q22 (PHERV_T3_00359), never neighboring HERV-W (PHERV_T3_00358)
+        self.assertEqual(outs[0]["t3Ids"], ["PHERV_T3_00359"])
+        for idx, o in enumerate(outs[:3]):
+            joined = o["pres"] + o["sub"] + o["prob"] + o["cohort"] + o["anc"] + o["orfs"]
+            self.assertIn("1000G ONT", joined, f"Missing 1000G ONT source label for rec {idx}")
+            self.assertNotIn("undefined", joined, f"Rendered undefined in rec {idx}")
+            self.assertNotIn("NaN", joined, f"Rendered NaN in rec {idx}")
+            for bad in ("Vienna", "Tier 1", "Tier 2", "Tier 3", "Option B+", "1,019 / 2,038", "TANDEM_2x", "FULL_PROVIRUS"):
+                self.assertNotIn(bad, joined, f"Unformatted jargon/code '{bad}' leaked in rec {idx}")
+        self.assertIn("1000G ONT long-read ORF scan", outs[0]["orfs"])
+        self.assertIn("Type 2", outs[1]["sub"])
+        self.assertIn("Multi-state", outs[2]["prob"])
+        # chrY must report male donors without doubling to 2x diploid haps
+        if outs[3]["t3Ids"]:
+            self.assertIn("male donors", outs[3]["prob"])
 
 
 if __name__ == "__main__":

@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>DarkGenomeDB — Human Dark-Genome Pangenome Atlas</title>
   <link rel="icon" type="image/svg+xml" href="img/favicon.svg" />
-  <link rel="stylesheet" href="css/style.css?r=de72009c" />
+  <link rel="stylesheet" href="css/style.css?r=3e5195eb" />
 </head>
 <body>
 <svg xmlns="http://www.w3.org/2000/svg" style="display:none" aria-hidden="true">
@@ -228,16 +228,16 @@
               <div>
                 <h1 id="portal-title">Human Dark-Genome Pangenome Catalog</h1>
                 <div class="ctx-meta">
-                  <span id="load-note">Pre-alpha research build (2026-12-31) &middot; <a href="data/manifest.json" target="_blank" rel="noopener">manifest.json</a> &middot; 77,030 catalog records &middot; GRCh38 / T2T-CHM13 &middot; HPRC Rel. 2&ndash;3 (377 / 292 / 231 donors) &middot; 1KG-ONT Vienna (1,019 / 2,038 haps) &middot; Fiber-seq FIRE &middot; HGSVC3</span>
+                  <span id="load-note">Pre-alpha research build (2026-12-31) &middot; <a href="data/manifest.json" target="_blank" rel="noopener">manifest.json</a> &middot; 77,030 catalog records &middot; GRCh38 / T2T-CHM13 &middot; HPRC Rel. 2&ndash;3 (377 / 292 / 231 donors) &middot; 1000G ONT (1,019 donors) &middot; Fiber-seq FIRE &middot; HGSVC3</span>
                   <span class="sep-dot">&middot;</span>
-                  <span>Try: <button type="button" class="act-link" onclick="loadExampleSet('hml2_1q22')">HML-2 1q22</button><span class="sep-dot">&middot;</span><button type="button" class="act-link" onclick="loadExampleSet('tandem_herv')">Tandem HERVs</button><span class="sep-dot">&middot;</span><button type="button" class="act-link" onclick="openPanHerv1kOntBrowser('tier3_elements')">Pan-HERV 1k-ONT Tier 3 (1,019)</button></span>
+                  <span>Try: <button type="button" class="act-link" onclick="loadExampleSet('hml2_1q22')">HML-2 1q22</button><span class="sep-dot">&middot;</span><button type="button" class="act-link" onclick="loadExampleSet('tandem_herv')">Tandem HERVs</button><span class="sep-dot">&middot;</span><button type="button" class="act-link" onclick="openPanHerv1kOntBrowser('tier3_elements')">1000G ONT HERVs (1,019 donors)</button></span>
                   <details class="inline-menu" id="examples-menu">
                     <summary>More examples &#9662;</summary>
                     <div class="inline-menu-pop">
-                      <button type="button" onclick="openPanHerv1kOntBrowser('tier3_elements');closeInlineMenus()">1KG-ONT Tier 3 Diploid States &amp; Seqs (1,019 genomes · 6,283 loci · 2.72M alleles)</button>
-                      <button type="button" onclick="openPanHerv1kOntBrowser('tier3_orfs');closeInlineMenus()">1KG-ONT Tier 3 Probabilistic ORFs (5,315 targets · 705 polymorphic coding)</button>
-                      <button type="button" onclick="openPanHerv1kOntBrowser('loci');closeInlineMenus()">Pan-HERV 1KG-ONT Vienna Tier 2 (1,180 polished loci · 364 orthology audited)</button>
-                      <button type="button" onclick="openPanHerv1kOntBrowser('conversions');closeInlineMenus()">1KG-ONT Ref-Provirus Deletions (170 solo-LTR + 42 empty-site · 183&times; gradient)</button>
+                      <button type="button" onclick="openPanHerv1kOntBrowser('tier3_elements');closeInlineMenus()">1000G ONT HERV structural states &amp; diversity (1,019 donors · 6,283 loci)</button>
+                      <button type="button" onclick="openPanHerv1kOntBrowser('tier3_orfs');closeInlineMenus()">1000G ONT HERV ORF intactness (5,315 targets · 705 polymorphic coding)</button>
+                      <button type="button" onclick="openPanHerv1kOntBrowser('loci');closeInlineMenus()">1000G ONT non-ref &amp; tandem HERV insertions (1,180 polished · 364 orthology audited)</button>
+                      <button type="button" onclick="openPanHerv1kOntBrowser('conversions');closeInlineMenus()">1000G ONT reference provirus deletions (170 solo-LTR + 42 empty-site · 183&times; gradient)</button>
                       <button type="button" onclick="loadExampleSet('hml2_1q22');closeInlineMenus()">HML-2 1q22 (single locus)</button>
                       <button type="button" onclick="loadExampleSet('ctx_switch');closeInlineMenus()">Context-switching TEs (healthy vs cancer)</button>
                       <button type="button" onclick="loadExampleSet('host_pc_exon');closeInlineMenus()">Host protein-coding exonized TEs (non-self)</button>
@@ -612,23 +612,23 @@
                 <td style="white-space:nowrap;"><button class="btn btn-sm" onclick="exportGwas('tsv')">TSV</button> <button class="btn btn-sm" onclick="exportGwas('csv')">CSV</button></td>
               </tr>
               <tr>
-                <td><strong>1KG-ONT Vienna Tier 3 diploid states &amp; sequences (n=1,019 / 2,038 haps)</strong></td>
-                <td class="note-line">6,283 Option B+ loci (incl. all 1,317 HML-2; 3,694 MAF&ge;1%, 306 multi-state &ge;3 states &ge;10 haps, HML-2 Type 1/2, 2.72M unique / 795.6k recurrent diploid alleles, 5-superpop Fst)</td>
+                <td><strong>1000G ONT HERV structural states &amp; diversity (1,019 donors)</strong></td>
+                <td class="note-line">6,283 genotyped HERV loci across 2,038 autosomal haplotypes (all 1,317 HML-2; 3,694 MAF&ge;1%, 306 multi-state &ge;3 states, HML-2 Type 1/2, 2.72M unique / 795.6k recurrent haplotypes, 5-superpop Fst)</td>
                 <td style="white-space:nowrap;"><button class="btn btn-sm" onclick="exportPanHerv1kOnt('tier3_elements','tsv')">TSV</button> <button class="btn btn-sm" onclick="exportPanHerv1kOnt('tier3_elements','csv')">CSV</button> <button class="btn btn-sm" onclick="exportPanHerv1kOnt('tier3_elements','bed')">BED6</button></td>
               </tr>
               <tr>
-                <td><strong>1KG-ONT Vienna Tier 3 probabilistic ORFs (n=1,019 / 2,038 haps)</strong></td>
-                <td class="note-line">5,315 ONT-aware ORF targets (705 polymorphic coding MAF&ge;5%, 178 restored &ge;20 haps, 517 non-ref consensus ORFs; validated against 91 HPRC PacBio HiFi donors)</td>
+                <td><strong>1000G ONT HERV ORF intactness (1,019 donors)</strong></td>
+                <td class="note-line">5,315 homopolymer-aware ONT ORF targets (705 polymorphic coding MAF&ge;5%, 178 restored &ge;20 haps, 517 non-ref consensus ORFs; validated against 91 HPRC PacBio HiFi donors)</td>
                 <td style="white-space:nowrap;"><button class="btn btn-sm" onclick="exportPanHerv1kOnt('tier3_orfs','tsv')">TSV</button> <button class="btn btn-sm" onclick="exportPanHerv1kOnt('tier3_orfs','csv')">CSV</button> <button class="btn btn-sm" onclick="exportPanHerv1kOnt('tier3_orfs','bed')">BED6</button></td>
               </tr>
               <tr>
-                <td><strong>1KG-ONT Vienna Pan-HERV Tier 2 loci (n=1,019)</strong></td>
-                <td class="note-line">1,180 polished non-ref/tandem HERV loci across 27 superfamilies (from 40,105 Tier 1 loci), 5-superpop freqs, ORFs, BEAST 2.6.6, internal clocks &amp; 7-primate orthology (364 audited proviruses)</td>
+                <td><strong>1000G ONT non-ref &amp; tandem HERV insertions (1,019 donors)</strong></td>
+                <td class="note-line">1,180 polished non-ref/tandem HERV loci across 27 superfamilies (from 40,105 genome-wide discovery calls), 5-superpop freqs, ORFs, BEAST 2.6.6, internal clocks &amp; 7-primate orthology (364 audited proviruses)</td>
                 <td style="white-space:nowrap;"><button class="btn btn-sm" onclick="exportPanHerv1kOnt('loci','tsv')">TSV</button> <button class="btn btn-sm" onclick="exportPanHerv1kOnt('loci','csv')">CSV</button> <button class="btn btn-sm" onclick="exportPanHerv1kOnt('loci','bed')">BED6</button></td>
               </tr>
               <tr>
-                <td><strong>1KG-ONT Vienna provirus conversions &amp; deletions (n=1,019)</strong></td>
-                <td class="note-line">212 recurrent (&ge;2) GRCh38 provirus deletion events (170 solo-LTR conversions + 42 empty-site deletions) demonstrating a 183&times; monotonic recombination gradient across 13,215 proviruses</td>
+                <td><strong>1000G ONT reference provirus deletions &amp; conversions (1,019 donors)</strong></td>
+                <td class="note-line">212 recurrent (&ge;2) GRCh38 provirus deletion events (170 solo-LTR conversions + 42 empty-site deletions) showing a 183&times; recombination gradient across 13,215 proviruses</td>
                 <td style="white-space:nowrap;"><button class="btn btn-sm" onclick="exportPanHerv1kOnt('conversions','tsv')">TSV</button> <button class="btn btn-sm" onclick="exportPanHerv1kOnt('conversions','csv')">CSV</button> <button class="btn btn-sm" onclick="exportPanHerv1kOnt('conversions','bed')">BED6</button></td>
               </tr>
               <tr>
@@ -663,8 +663,8 @@
                 <thead><tr><th>Dataset</th><th>File</th></tr></thead>
                 <tbody>
                   <tr><td><strong>Dated release manifest (2026-12-31)</strong> — counts, units, SHA-256</td><td><a href="data/manifest.json" download>manifest.json</a></td></tr>
-                  <tr><td><strong>Pan-HERV 1KG-ONT Vienna Tier 3 (n=1,019 / 2,038 haps)</strong> — 6,283 diploid sequence/multi-state loci, 5,315 probabilistic ORFs, 91-donor HPRC HiFi validation</td><td><a href="data/panherv_1k_ont_tier3_1019.json.gz" download>panherv_1k_ont_tier3_1019.json.gz</a></td></tr>
-                  <tr><td><strong>Pan-HERV 1KG-ONT Vienna Tier 1&ndash;2 (n=1,019)</strong> — 1,180 Tier 2 loci, 212 ref-provirus deletions (170 solo-LTR + 42 empty-site), 364 orthology/internal-clock audits, 8/8 BEAST2</td><td><a href="data/panherv_1k_ont_1019.json.gz" download>panherv_1k_ont_1019.json.gz</a></td></tr>
+                  <tr><td><strong>1000G ONT HERV structural states &amp; ORFs (1,019 donors)</strong> — 6,283 genotyped loci, 5,315 ORF targets, 91-donor HPRC HiFi validation</td><td><a href="data/panherv_1k_ont_tier3_1019.json.gz" download>panherv_1k_ont_tier3_1019.json.gz</a></td></tr>
+                  <tr><td><strong>1000G ONT HERV insertions &amp; deletions (1,019 donors)</strong> — 1,180 polished loci, 212 ref-provirus deletions (170 solo-LTR + 42 empty-site), 364 orthology/internal-clock audits, 8/8 BEAST2</td><td><a href="data/panherv_1k_ont_1019.json.gz" download>panherv_1k_ont_1019.json.gz</a></td></tr>
                   <tr><td>Polymorphic Alu, SVA &amp; MEIs (14,790; 13,192 Alu/SVA)</td><td><a href="data/mei_alu_sva.json.gz" download>mei_alu_sva.json.gz</a></td></tr>
                   <tr><td>miRNAs (1,918), lncRNAs (28,668, GENCODE v50) &amp; pseudogenes (14,466, GENCODE v50)</td><td><a href="data/mirnas_1918.json.gz" download>mirnas_1918.json.gz</a> &middot; <a href="data/lncrna_te_exons.json.gz" download>lncrna_te_exons.json.gz</a> &middot; <a href="data/pseudogenes_te.json.gz" download>pseudogenes_te.json.gz</a></td></tr>
                   <tr><td>HML-2 catalog incl. 28 folded solo-LTRs (314 records; legacy filename) &amp; 754-hap KCON Rec 8467</td><td><a href="data/hml2_322.json" download>hml2_322.json</a> &middot; <a href="data/hml2_rebuild_754hap.json.gz" download>hml2_rebuild_754hap.json.gz</a></td></tr>
@@ -691,7 +691,7 @@
                   <tr><td><strong>Domain survey</strong></td><td class="mono">377 (368 + 9 NA) / up to 754</td><td class="note-line">HPRC Rel. 2&ndash;3 TE &amp; non-HML-2 Pfam ATG-ORF survey (sex-gated: chrX 561, chrY 190)</td></tr>
                   <tr><td><strong>HML-2 structural</strong></td><td class="mono">292 / 584</td><td class="note-line">Artifact-filtered HPRC HML-2 series; 103 summaries (99 localized structural summaries, 21 dual provirus + solo-LTR; 4 unlocalized buckets excluded)</td></tr>
                   <tr><td><strong>Rel. 2 graph &amp; ncORF</strong></td><td class="mono">231 / 462 (463 w/ CHM13)</td><td class="note-line">Minigraph-cactus wave VCF &amp; GENCODE Phase-I Ribo-seq genotyping</td></tr>
-                  <tr><td><strong>1KG-ONT Pan-HERV</strong></td><td class="mono">1,019 (1,006 + 13 UNK) / 2,038 haps</td><td class="note-line">1KG-ONT Vienna long-read Pan-HERV Tier 1&ndash;3 discovery &amp; diploid sequence/ORF genotyping (40,105 non-ref/tandem loci, 1,180 Tier 2 polished, 212 ref-provirus deletions, 364 primate-orthology audits, 8/8 BEAST 2.6.6; Tier 3 Option B+: 6,283 diploid loci [3,694 MAF&ge;1%, 306 multi-state], 5,315 probabilistic ORFs, 2.72M unique alleles, 91-donor HPRC HiFi validated)</td></tr>
+                  <tr><td><strong>1000G ONT HERVs</strong></td><td class="mono">1,019 donors (1,006 + 13 UNK; 2,038 autosomal haps)</td><td class="note-line">1000 Genomes ONT long-read HERV discovery, structural genotyping, and ORF survey (6,283 genotyped loci [3,694 MAF&ge;1%, 306 multi-state], 5,315 ORF targets, 1,180 polished non-ref/tandem insertions, 212 ref-provirus deletions, 364 primate-orthology audits, 8/8 BEAST 2.6.6, 2.72M unique alleles, 91-donor HPRC HiFi validated)</td></tr>
                 </tbody>
               </table>
             </div>
@@ -763,7 +763,7 @@ curl "http://127.0.0.1:8010/api/panherv_1k_ont?flag=HUMAN_SPECIFIC_CONCORDANT_YO
   </footer>
 
   <div id="pan-tip" class="pan-tip" role="tooltip" aria-hidden="true"></div>
-  <script src="js/app.js?r=de72009c"></script>
-  <script src="js/expr.js?r=de72009c"></script>
+  <script src="js/app.js?r=3e5195eb"></script>
+  <script src="js/expr.js?r=3e5195eb"></script>
 </body>
 </html>
