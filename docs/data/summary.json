@@ -1,7 +1,7 @@
 {
   "build_date": "2026-12-31",
-  "release_id": "2026-12-31-c902f045",
-  "release_short_id": "c902f045",
+  "release_id": "2026-12-31-3f1ebbe1",
+  "release_short_id": "3f1ebbe1",
   "status": "Pre-alpha research build",
   "cohorts": {
     "domain_survey_377": {
@@ -81,9 +81,9 @@
       "tier3_elements": 6283,
       "tier3_orfs": 5315,
       "tier3_called_ge500_donors": 6055,
-      "tier3_struct_poly_maf1pct": 3694,
-      "tier3_struct_poly_maf5pct": 2080,
-      "tier3_multistate_ge3_ge10haps": 306,
+      "tier3_struct_poly_maf1pct": 857,
+      "tier3_struct_poly_maf5pct": 509,
+      "tier3_multistate_ge3_ge10haps": 128,
       "tier3_clean_poly_orfs_maf5pct": 705,
       "tier3_restored_orfs_ge20haps": 178,
       "tier3_unique_sequence_alleles": 2724863,
@@ -233,7 +233,7 @@
     "panherv_1k_ont_tier3_orfs": 5315,
     "panherv_1k_ont_tier3_unique_alleles": 2724863,
     "panherv_1k_ont_tier3_recurrent_alleles": 795611,
-    "panherv_1k_ont_tier3_multistate_ge3_10": 306,
+    "panherv_1k_ont_tier3_multistate_ge3_10": 128,
     "panherv_1k_ont_tier3_clean_poly_orfs_maf5": 705
   },
   "ncorf_tracks": {

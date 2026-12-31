@@ -1,8 +1,8 @@
 {
   "resource": "DarkGenomeDB",
   "build_date": "2026-12-31",
-  "release_id": "2026-12-31-c902f045",
-  "release_short_id": "c902f045",
+  "release_id": "2026-12-31-3f1ebbe1",
+  "release_short_id": "3f1ebbe1",
   "status": "Pre-alpha research build",
   "license": {
     "code": "MIT",
@@ -86,9 +86,9 @@
       "tier3_elements": 6283,
       "tier3_orfs": 5315,
       "tier3_called_ge500_donors": 6055,
-      "tier3_struct_poly_maf1pct": 3694,
-      "tier3_struct_poly_maf5pct": 2080,
-      "tier3_multistate_ge3_ge10haps": 306,
+      "tier3_struct_poly_maf1pct": 857,
+      "tier3_struct_poly_maf5pct": 509,
+      "tier3_multistate_ge3_ge10haps": 128,
       "tier3_clean_poly_orfs_maf5pct": 705,
       "tier3_restored_orfs_ge20haps": 178,
       "tier3_unique_sequence_alleles": 2724863,
@@ -238,7 +238,7 @@
     "panherv_1k_ont_tier3_orfs": 5315,
     "panherv_1k_ont_tier3_unique_alleles": 2724863,
     "panherv_1k_ont_tier3_recurrent_alleles": 795611,
-    "panherv_1k_ont_tier3_multistate_ge3_10": 306,
+    "panherv_1k_ont_tier3_multistate_ge3_10": 128,
     "panherv_1k_ont_tier3_clean_poly_orfs_maf5": 705
   },
   "deduplication_note": "Default browser catalog displays 77,030 catalog records (identifier-deduplicated across files, NOT a count of distinct genomic loci or rows in a single SQLite table, because a transcript, an overlapping TE, an ORF, and a regulatory annotation can share a physical interval): 314 HML-2 records (103 with structural summaries: 99 localized + 4 unlocalized buckets) + 9,173 TE loci (9,358 total minus 185 IDs overlapping hml2_322.json) + 14,790 MEIs + 1,918 miRNAs + 28,668 lncRNAs + 14,466 pseudogenes + 7,391 ncORF records (7,380 distinct IDs; 11 appear in two tracks) + 136 other ncRNAs (1,992 total minus 1,856 overlapping lncRNA/pseudogene tables) + 76 epigenome leads + 98 standalone classified tandem/segdup HERV arrays (168 total classified arrays minus 70 attached to overlapping GRCh38 HML-2/HERV records). The optional 13,904 per-ORF TE rows (te_orfs_16013.json.gz) are separate. All 213 records in sololtr_217.json are folded into hml2_322.json (28) and te_loci.json.gz (185).",
@@ -1621,8 +1621,8 @@
   },
   "sqlite": {
     "path": "api/darkgenomedb.sqlite",
-    "bytes": 17772544,
-    "sha256": "ac94e6122eb7fb65fb28b5260c4ac98f4952af42538d9a9635ecb1fdff6bfba6",
+    "bytes": 17760256,
+    "sha256": "e50ad785b5262641f99227c7323afda51899ba8e5a8da01e16c2066f41bf1084",
     "table_counts": {
       "ncorfs": 7391,
       "te_loci": 9358,
@@ -1655,20 +1655,20 @@
   },
   "assets": {
     "index.html": {
-      "bytes": 84505,
-      "sha256": "32aa40b8da7641421b946a5f2aad02aacb852889f230c7c507f8034306cbd669"
+      "bytes": 84741,
+      "sha256": "867dbef45a6c3845240fb73988a5efaf863d9981343cd4e8c7b37a78d02c01f5"
     },
     "css/style.css": {
       "bytes": 57330,
       "sha256": "a1aeb147ce3945073e409ae387aaceb0cba425daefdf7d6e057f59c3844416e9"
     },
     "js/app.js": {
-      "bytes": 998492,
-      "sha256": "6a559638964d9bbc02404b42838949e0ad434c831fc9761b0d6cd749972e6155"
+      "bytes": 1006266,
+      "sha256": "cc42af80774c5506c1f6bc56b97228f5ccc088cdd12e3512a14c615a277f7113"
     },
     "js/expr.js": {
       "bytes": 253253,
-      "sha256": "7fa574a747bd17525e6bd760c40f47429866d89b7940caf4e6008c88156eb389"
+      "sha256": "321a06247347eb821968acc5e894b9e9f5402f1d3c4e50ce457a755514285137"
     }
   },
   "files": {
@@ -1850,9 +1850,9 @@
     "panherv_1k_ont_tier3_1019.json.gz": {
       "record_unit": "1000G ONT (1,019 donors) diploid HERV structural & ORF record",
       "count": 6283,
-      "source_and_release": "1000 Genomes ONT long-read diploid HERV structural genotyping, sequence diversity, HML-2 Type 1/2 typing, and homopolymer-aware ORF survey across 1,019 donors / 2,038 autosomal haplotypes (6,283 genotyped loci [all 1,317 HML-2; 3,694 MAF>=1%; 306 multi-state >=3 states >=10 haps], 5,315 ORF targets [705 polymorphic coding ORFs MAF>=5%; 178 restored >=20 haps], 2,724,863 unique / 795,611 recurrent sequence haplotypes; validated against 91 overlapping HPRC PacBio HiFi donors across 67,167 calls)",
-      "bytes": 801520,
-      "sha256": "d6f7f1fe8eab7510f9f01617420bb59935bca23b82e873fc1b160efe1cefc89f"
+      "source_and_release": "1000 Genomes ONT long-read diploid HERV structural genotyping, sequence diversity, HML-2 Type 1/2 typing, and homopolymer-aware ORF survey across 1,019 donors / 2,038 autosomal haplotypes (6,283 genotyped loci [all 1,317 HML-2; 857 QC-filtered MAF>=1%; 509 MAF>=5%; 128 multi-state >=3 states >=10 haps after folding 2,550 zero-depth REF_PROVIRUS split-read artifacts and quarantining 99 mode-misassigned loci], 5,315 ORF targets [705 polymorphic coding ORFs MAF>=5%; 178 restored >=20 haps], 2,724,863 unique / 795,611 recurrent sequence haplotypes)",
+      "bytes": 798608,
+      "sha256": "9ab44982f2b3274f4a4107b532814ead0bfb734aaf19e16bdfabe8990363d6aa"
     },
     "poly_traits.json.gz": {
       "record_unit": "polymorphic retroelement trait",
@@ -1928,8 +1928,8 @@
       "record_unit": "summary document",
       "count": 1,
       "source_and_release": "DarkGenomeDB build 2026-12-31 (generated from live docs/data/)",
-      "bytes": 16074,
-      "sha256": "6d8666f00219b1fdbd8a054693a9b1d0df395ed78d8cceb629132f365ca72ddd"
+      "bytes": 16072,
+      "sha256": "bb9dc09a5c2cb3be0334bcf29d232f37d7a30eb1ed3474b6c66b506e44479242"
     },
     "tandem_754hap_allele_catalog.tsv.gz": {
       "record_unit": "754-haplotype tandem HERV structural allele",

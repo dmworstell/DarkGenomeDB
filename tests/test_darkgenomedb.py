@@ -1603,9 +1603,12 @@ console.log(JSON.stringify({ k1p: run(p.k1p), k11: run(p.k11) }));
         self.assertEqual(len(t3["elements"]), 6283)
         self.assertEqual(len(t3["orfs"]), 5315)
         self.assertEqual(t3["summary"]["n_samples"], 1019)
-        self.assertEqual(t3["summary"]["n_struct_poly_maf1pct"], 3694)
-        self.assertEqual(t3["summary"]["n_struct_poly_maf5pct"], 2080)
-        self.assertEqual(t3["summary"]["n_multistate_ge3_ge10haps"], 306)
+        self.assertEqual(t3["summary"]["n_struct_poly_maf1pct"], 857)
+        self.assertEqual(t3["summary"]["n_struct_poly_maf5pct"], 509)
+        self.assertEqual(t3["summary"]["n_multistate_ge3_ge10haps"], 128)
+        self.assertEqual(t3["summary"]["n_ref_provirus_t2x_zero_depth_support"], 2550)
+        self.assertEqual(t3["summary"]["n_catalog_mode_mismatches_flagged"], 99)
+        self.assertEqual(t3["summary"]["n_vntr_nested_sololtrs_flagged"], 87)
         self.assertEqual(t3["summary"]["n_clean_poly_orfs_maf5pct"], 705)
         self.assertEqual(t3["summary"]["n_restored_orfs_ge20haps"], 178)
         val91 = t3["hprc_91donor_validation"]
@@ -1741,19 +1744,25 @@ console.log(JSON.stringify(ctx.out));
             app_full = fh_a.read()
         self.assertNotIn("2× depth call", app_full)
         self.assertNotIn("3&prime; body bars", app_full)
+        self.assertNotIn("inspect HiFi vs ONT QC above", app_full)
         self.assertIn("2× split-read (unconfirmed)", app_full)
+        self.assertIn("Ref-matching (GRCh38 allele)", app_full)
         self.assertIn("internal Body bars", app_full)
         self.assertIn("function computeOnt1019HprcConcordance(", app_full)
 
-        # Live Node VM verification of non-HPRC deduplication & HiFi vs ONT concordance on 1q22, 3q13.2, HERVH_17p12, HERVH_1q31.1b
+        # Live Node VM verification of non-HPRC deduplication, ONT depth QC folding, remnant alignment, and mode-mismatch withholding
         q3 = next(x for x in self.hml2 if x.get("loc") == "HML-2_3q13.2")
         h17 = next(x for x in self.te_loci if x.get("id") == "HERVH_17p12")
         h1q = next(x for x in self.te_loci if x.get("id") == "HERVH_1q31.1b")
+        q11rem = next(x for x in self.hml2 if x.get("loc") == "HML-2_11q12.1")
+        mm_rec = next(x for x in self.te_loci if x.get("id") == "DISCOV_MaLR_chr5_95706209_95706598")
         conc_recs = [
             {"kind": "hml2", "subId": k102["id"], "name": k102["loc"], "chrom": k102["c"], "start": k102["s"], "end": k102["e"], "raw": k102, "cnv": k102.get("cnv")},
             {"kind": "hml2", "subId": q3["id"], "name": q3["loc"], "chrom": q3["c"], "start": q3["s"], "end": q3["e"], "raw": q3, "cnv": q3.get("cnv")},
             {"kind": "locus", "subId": h17["id"], "name": h17["id"], "chrom": h17["c"], "start": h17["s"], "end": h17["e"], "raw": h17},
             {"kind": "locus", "subId": h1q["id"], "name": h1q["id"], "chrom": h1q["c"], "start": h1q["s"], "end": h1q["e"], "raw": h1q},
+            {"kind": "hml2", "subId": q11rem["id"], "name": q11rem["loc"], "chrom": q11rem["c"], "start": q11rem["s"], "end": q11rem["e"], "raw": q11rem, "cnv": q11rem.get("cnv")},
+            {"kind": "locus", "subId": mm_rec["id"], "name": mm_rec["id"], "chrom": mm_rec["c"], "start": mm_rec["s"], "end": mm_rec["e"], "raw": mm_rec},
         ]
         node_conc = r"""
 const fs = require('fs'), zlib = require('zlib'), vm = require('vm');
@@ -1816,21 +1825,33 @@ console.log(JSON.stringify(ctx.out));
             capture_output=True, text=True, check=True,
         )
         couts = json.loads(ev2.stdout)
-        # 1q22: 58 shared HPRC donors excluded -> 951 non-HPRC ONT donors; 53/58 agree (4 t2x split-read on P/P)
+        # 1q22 (hdc=37): 58 shared HPRC donors excluded -> 951 non-HPRC ONT donors; 53/58 agree (4 t2x split-read on P/P)
         self.assertTrue(couts[0]["isDeduped"])
         self.assertEqual((couts[0]["allDonors"], couts[0]["nExcluded"]), (951, 58))
         self.assertEqual(couts[0]["conc"], {"ov": 58, "ag": 53, "t2x": 4, "prov": 57})
         self.assertIn("1000G ONT (non-HPRC)", couts[0]["structRow"])
         self.assertIn("2× split-read (unconfirmed)", couts[0]["structRow"])
+        self.assertIn("ONT depth QC: 37 of 1,009", couts[0]["structRow"])
         self.assertIn("HiFi vs ONT QC: 53/58 (91.4%)", couts[0]["structRow"])
         self.assertIn("1000G ONT (non-HPRC)", couts[0]["anc"])
-        # 3q13.2: 58 shared excluded; 55/58 agree (all 3 mismatches = 2x split-read on P/P)
-        self.assertEqual(couts[1]["conc"], {"ov": 58, "ag": 55, "t2x": 3, "prov": 58})
+        # 3q13.2 (hdc=0): ONT's own zero-depth QC folds unconfirmed split-read calls -> 58/58 (100%)
+        self.assertEqual(couts[1]["conc"], {"ov": 58, "ag": 58, "t2x": 0, "prov": 58})
+        self.assertIn("ONT depth QC:", couts[1]["structRow"])
+        self.assertNotIn("2× split-read", couts[1]["structRow"])
         # HERVH_17p12: 91 shared HPRC-377 donors excluded out of 1,013 called ONT donors -> 922 non-HPRC ONT donors; 91/91 exact match
         self.assertEqual((couts[2]["allDonors"], couts[2]["nExcluded"]), (922, 91))
         self.assertEqual(couts[2]["conc"], {"ov": 91, "ag": 91, "t2x": 0, "prov": 91})
-        # HERVH_1q31.1b: 90 called shared HPRC-377 donors; 79/90 exact match, all 11 mismatches = 2x split-read
-        self.assertEqual(couts[3]["conc"], {"ov": 90, "ag": 79, "t2x": 11, "prov": 90})
+        # HERVH_1q31.1b (hdc=0): ONT zero-depth QC folds 11 unconfirmed split-read calls -> 90/90 (100%)
+        self.assertEqual(couts[3]["conc"], {"ov": 90, "ag": 90, "t2x": 0, "prov": 90})
+        self.assertIn("ONT depth QC:", couts[3]["structRow"])
+        # HML-2_11q12.1 (GRCh38 LTR remnant): displays Ref-matching (GRCh38 allele) & high like-with-like concordance
+        self.assertIn("Ref-matching (GRCh38 allele)", couts[4]["structRow"])
+        self.assertGreaterEqual(couts[4]["conc"]["ag"] / max(1, couts[4]["conc"]["ov"]), 0.95)
+        # Mode-mismatched locus (DISCOV_MaLR_chr5_95706209_95706598): cleanly withheld pending re-call
+        self.assertIn("withheld", couts[5]["structRow"])
+        self.assertIn("withheld", couts[5]["pres"])
+        self.assertEqual(couts[5]["anc"], "")
+        self.assertIsNone(couts[5]["conc"])
 
 
 if __name__ == "__main__":
