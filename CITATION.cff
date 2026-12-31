@@ -5,8 +5,8 @@ authors:
   - family-names: Worstell
     given-names: Daniel
     affiliation: Tufts University School of Medicine (Coffin Lab)
-version: "2026-12-30"
-date-released: 2026-12-30
+version: "2026-12-31"
+date-released: 2026-12-31
 url: "https://dmworstell.github.io/DarkGenomeDB/"
 repository-code: "https://github.com/dmworstell/DarkGenomeDB"
 license: MIT

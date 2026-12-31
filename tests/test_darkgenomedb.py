@@ -52,8 +52,8 @@ class TestDarkGenomeDB(unittest.TestCase):
         cls.fiberseq = load_json("fiberseq_fire.json.gz")
 
     def test_manifest_and_summary_checksums_and_counts(self):
-        self.assertEqual(self.manifest["build_date"], "2026-12-30")
-        self.assertEqual(self.summary["build_date"], "2026-12-30")
+        self.assertEqual(self.manifest["build_date"], "2026-12-31")
+        self.assertEqual(self.summary["build_date"], "2026-12-31")
         self.assertNotIn("version", self.summary)
         self.assertEqual(self.manifest["counts"]["browser_catalog_records"], 77030)
         self.assertEqual(self.manifest["counts"]["te_loci_overlapping_hml2_deduped"], 185)
@@ -68,7 +68,7 @@ class TestDarkGenomeDB(unittest.TestCase):
         conn = sqlite3.connect(SQLITE)
         counts = {
             tbl: conn.execute(f"SELECT COUNT(*) FROM {tbl}").fetchone()[0]
-            for tbl in ("ncorfs", "te_loci", "te_orfs", "poly_traits", "noncoding_genes", "epigenome", "hml2_all_grch38", "nonref_herv", "panherv_1k_ont", "panherv_1k_ont_conv")
+            for tbl in ("ncorfs", "te_loci", "te_orfs", "poly_traits", "noncoding_genes", "epigenome", "hml2_all_grch38", "nonref_herv", "panherv_1k_ont", "panherv_1k_ont_conv", "panherv_t3_elements", "panherv_t3_orfs")
         }
         pk_cols = [r[1] for r in conn.execute("PRAGMA table_info(ncorfs)").fetchall() if r[5] > 0]
         conn.close()
@@ -85,6 +85,8 @@ class TestDarkGenomeDB(unittest.TestCase):
                 "nonref_herv": 473,
                 "panherv_1k_ont": 1180,
                 "panherv_1k_ont_conv": 212,
+                "panherv_t3_elements": 6283,
+                "panherv_t3_orfs": 5315,
             },
         )
         self.assertEqual(pk_cols, ["id", "track"])
@@ -163,7 +165,7 @@ class TestDarkGenomeDB(unittest.TestCase):
         self.assertIn("77,030 catalog records", readme_txt)
         self.assertIn("pooled fiber percentage", js_txt)
         self.assertNotIn("version: 1.0.0", cff_txt)
-        self.assertIn('version: "2026-12-30"', cff_txt)
+        self.assertIn('version: "2026-12-31"', cff_txt)
         self.assertNotIn("return `Intact ${orfNm} ORF", js_txt)
         self.assertIn("ORF restoration call (377-donor survey)", js_txt)
         self.assertIn("trimText(r.how, 190)", js_txt)
@@ -407,7 +409,7 @@ console.log(JSON.stringify({ k102: run(p.k102), k107: run(p.k107), k3q: run(p.k3
         # Release ID & manifest checks
         rid = self.manifest["release_id"]
         sid = self.manifest["release_short_id"]
-        self.assertEqual(rid, f"2026-12-30-{sid}")
+        self.assertEqual(rid, f"2026-12-31-{sid}")
         self.assertEqual(self.summary["release_id"], rid)
         with open(os.path.join(DOCS, "js", "app.js"), encoding="utf-8") as fh_js:
             js_txt = fh_js.read()
@@ -954,7 +956,7 @@ vm.runInNewContext(body, ctx);
             app_js = fh.read()
         with open(os.path.join(DOCS, "js", "expr.js"), encoding="utf-8") as fh:
             expr_js = fh.read()
-        self.assertIn("const PAN_BUILD_DATE = '2026-12-30';", app_js)
+        self.assertIn("const PAN_BUILD_DATE = '2026-12-31';", app_js)
         self.assertNotIn("/754", app_js)
         self.assertNotIn("/ 754", app_js)
         self.assertNotIn("MAX_EXPORT_ROWS", expr_js)
@@ -1587,9 +1589,29 @@ console.log(JSON.stringify({ k1p: run(p.k1p), k11: run(p.k11) }));
         self.assertLess(rates[-1], 1.0)
         # Cohort block in manifest & summary
         self.assertEqual(self.manifest["cohorts"]["panherv_1k_ont_1019"]["donors"], 1019)
+        self.assertEqual(self.manifest["cohorts"]["panherv_1k_ont_1019"]["haplotypes"], 2038)
         self.assertEqual(self.summary["counts"]["panherv_1k_ont_loci"], 1180)
         self.assertEqual(self.summary["counts"]["panherv_1k_ont_conversions"], 212)
-        # Live API check for /api/panherv_1k_ont
+        self.assertEqual(self.summary["counts"]["panherv_1k_ont_tier3_elements"], 6283)
+        self.assertEqual(self.summary["counts"]["panherv_1k_ont_tier3_orfs"], 5315)
+        self.assertEqual(self.summary["counts"]["panherv_1k_ont_tier3_unique_alleles"], 2724863)
+        self.assertEqual(self.summary["counts"]["panherv_1k_ont_tier3_recurrent_alleles"], 795611)
+        # Tier 3 Option B+ bundle verification
+        t3 = load_json("panherv_1k_ont_tier3_1019.json.gz")
+        self.assertEqual(len(t3["elements"]), 6283)
+        self.assertEqual(len(t3["orfs"]), 5315)
+        self.assertEqual(t3["summary"]["n_samples"], 1019)
+        self.assertEqual(t3["summary"]["n_struct_poly_maf1pct"], 3694)
+        self.assertEqual(t3["summary"]["n_struct_poly_maf5pct"], 2080)
+        self.assertEqual(t3["summary"]["n_multistate_ge3_ge10haps"], 306)
+        self.assertEqual(t3["summary"]["n_clean_poly_orfs_maf5pct"], 705)
+        self.assertEqual(t3["summary"]["n_restored_orfs_ge20haps"], 178)
+        val91 = t3["hprc_91donor_validation"]
+        self.assertEqual(val91["n_overlap_donors"], 91)
+        self.assertGreater(val91["categories"]["HERV_PROVIRUS_STRUCTURAL"]["exact_dosage_pct"], 90.0)
+        self.assertGreater(val91["categories"]["HERV_ORF_POLYMORPHIC_LOSS"]["exact_dosage_pct"], 84.0)
+        self.assertGreater(val91["categories"]["HERV_ORF_RESTORED"]["carrier_precision_pct"], 90.0)
+        # Live API check for /api/panherv_1k_ont (Tier 2 + Tier 3)
         sys.path.insert(0, os.path.join(ROOT, "api"))
         import server as api_server
         srv = ThreadingHTTPServer(("127.0.0.1", 0), api_server.DarkGenomeHandler)
@@ -1604,12 +1626,67 @@ console.log(JSON.stringify({ k1p: run(p.k1p), k11: run(p.k11) }));
             with urlopen(f"http://127.0.0.1:{port}/api/panherv_1k_ont?kind=conversions&superfamily=ERV1_HERVH&limit=5") as resp:
                 body = json.loads(resp.read().decode("utf-8"))
                 self.assertEqual(body["returned"], 5)
+            with urlopen(f"http://127.0.0.1:{port}/api/panherv_1k_ont?kind=tier3_elements&multistate=1&hml2=1&limit=10") as resp:
+                body = json.loads(resp.read().decode("utf-8"))
+                self.assertEqual(body["cohort_n"], 1019)
+                self.assertEqual(body["haplotypes_n"], 2038)
+                self.assertGreaterEqual(body["returned"], 5)
+            with urlopen(f"http://127.0.0.1:{port}/api/panherv_1k_ont?kind=tier3_orfs&min_restored=20&limit=10") as resp:
+                body = json.loads(resp.read().decode("utf-8"))
+                self.assertEqual(body["returned"], 10)
             with urlopen(f"http://127.0.0.1:{port}/api/panherv_1k_ont?kind=summary") as resp:
                 body = json.loads(resp.read().decode("utf-8"))
                 self.assertEqual(body["_meta"]["n_samples"], 1019)
+                self.assertEqual(body["tier3_summary"]["n_loci"], 6283)
+                self.assertEqual(body["tier3_hprc_91donor_validation"]["n_overlap_donors"], 91)
         finally:
             srv.shutdown()
             srv.server_close()
+
+        # Verify actual JS Tier 2 + Tier 3 detail renderer on real catalog records (zero undefined/NaN)
+        app_js = os.path.join(DOCS, "js", "app.js")
+        k102 = next(x for x in self.hml2 if x.get("loc") == "HML-2_1q22")
+        p7 = next(x for x in self.hml2 if x.get("loc") == "HML-2_7p22.1")
+        q11 = next(x for x in self.hml2 if x.get("loc") == "HML-2_11q22.1")
+        node_smoke = r"""
+const fs = require('fs'), zlib = require('zlib'), vm = require('vm');
+const src = fs.readFileSync(process.argv[1], 'utf8');
+const s = src.indexOf('function buildPanHerv1kOntIndex(');
+const e = src.indexOf('\nlet ph1kUiState =', s);
+if (s < 0 || e < 0) throw new Error('Pan-HERV section not found');
+const ph2 = JSON.parse(zlib.gunzipSync(fs.readFileSync(process.argv[2])).toString('utf8'));
+const ph3 = JSON.parse(zlib.gunzipSync(fs.readFileSync(process.argv[3])).toString('utf8'));
+const recs = JSON.parse(process.argv[4]);
+const DB = {};
+const ctx = {
+  DB,
+  esc: v => String(v ?? '').replace(/[&<>"]/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[m])),
+  fmtAgeMa: v => v == null ? '—' : Number(v).toFixed(2) + ' Ma',
+  fetchJsonMaybeGz: async () => null,
+  Number, String, Boolean, Array, Object, Set, Map, Math, JSON, Promise,
+};
+vm.runInNewContext(src.slice(s, e) + '\nDB.panHerv1kOnt=ph2; DB.panHerv1kOntIdx=buildPanHerv1kOntIndex(ph2); DB.panHervT3=ph3; DB.panHervT3Idx=buildPanHervT3Index(ph3); out = recs.map(r => renderPanHerv1kOntSection(r));', Object.assign(ctx, { ph2, ph3, recs }));
+console.log(JSON.stringify(ctx.out));
+"""
+        test_recs = [
+            {"subId": k102["id"], "name": k102["loc"], "chrom": k102["c"], "start": k102["s"], "end": k102["e"], "raw": k102},
+            {"subId": p7["id"], "name": p7["loc"], "chrom": p7["c"], "start": p7["s"], "end": p7["e"], "raw": p7},
+            {"subId": q11["id"], "name": q11["loc"], "chrom": q11["c"], "start": q11["s"], "end": q11["e"], "raw": q11},
+        ]
+        ev = subprocess.run(
+            ["node", "-e", node_smoke, app_js, os.path.join(DATA, "panherv_1k_ont_1019.json.gz"), os.path.join(DATA, "panherv_1k_ont_tier3_1019.json.gz"), json.dumps(test_recs)],
+            capture_output=True, text=True, check=True,
+        )
+        htmls = json.loads(ev.stdout)
+        for idx, h in enumerate(htmls):
+            self.assertIn("Tier 3 diploid locus (n=1,019)", h, f"Missing Tier 3 block for rec {idx}")
+            self.assertIn("Diploid sequence alleles", h, f"Missing sequence alleles for rec {idx}")
+            self.assertNotIn("undefined", h, f"Rendered undefined in rec {idx}")
+            self.assertNotIn("NaN", h, f"Rendered NaN in rec {idx}")
+        self.assertIn("Tier 3 ONT-aware probabilistic ORF intactness", htmls[0])
+        self.assertIn("HML-2 Type 1 / Type 2", htmls[1])
+        self.assertIn("TANDEM_2x", htmls[1])
+        self.assertIn("Multi-state", htmls[2])
 
 
 if __name__ == "__main__":

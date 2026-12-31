@@ -110,7 +110,7 @@ class DarkGenomeHandler(BaseHTTPRequestHandler):
             conn = sqlite3.connect(DB_PATH)
             live_counts = {
                 tbl: conn.execute(f"SELECT COUNT(*) FROM {tbl}").fetchone()[0]
-                for tbl in ("ncorfs", "te_loci", "te_orfs", "poly_traits", "noncoding_genes", "epigenome", "hml2_all_grch38", "nonref_herv", "panherv_1k_ont", "panherv_1k_ont_conv")
+                for tbl in ("ncorfs", "te_loci", "te_orfs", "poly_traits", "noncoding_genes", "epigenome", "hml2_all_grch38", "nonref_herv", "panherv_1k_ont", "panherv_1k_ont_conv", "panherv_t3_elements", "panherv_t3_orfs")
             }
             conn.close()
             mc = manifest.get("counts", {})
@@ -125,6 +125,8 @@ class DarkGenomeHandler(BaseHTTPRequestHandler):
                 "nonref_herv": mc.get("nonref_herv_clusters"),
                 "panherv_1k_ont": mc.get("panherv_1k_ont_loci"),
                 "panherv_1k_ont_conv": mc.get("panherv_1k_ont_conversions"),
+                "panherv_t3_elements": mc.get("panherv_1k_ont_tier3_elements"),
+                "panherv_t3_orfs": mc.get("panherv_1k_ont_tier3_orfs"),
             }
             mismatches = [
                 f"{k}: sqlite={live_counts[k]} != manifest={expected[k]}"
@@ -812,15 +814,84 @@ class DarkGenomeHandler(BaseHTTPRequestHandler):
                 if "ph1k_meta" not in _EXPR_CACHE:
                     with gzip.open(pp, "rt", encoding="utf-8") as fh:
                         doc = json.load(fh)
+                    t3_obj = {}
+                    t3p = os.path.join(DATA_DIR, "panherv_1k_ont_tier3_1019.json.gz")
+                    if os.path.isfile(t3p):
+                        with gzip.open(t3p, "rt", encoding="utf-8") as t3fh:
+                            t3doc = json.load(t3fh)
+                        t3_obj = {
+                            "tier3_cohort": t3doc.get("cohort", {}),
+                            "tier3_summary": t3doc.get("summary", {}),
+                            "tier3_hprc_91donor_validation": t3doc.get("hprc_91donor_validation", {}),
+                        }
                     _EXPR_CACHE["ph1k_meta"] = {
                         "_meta": doc.get("_meta", {}),
                         "conversion_gradient": doc.get("conversion_gradient", []),
                         "beast2_families": doc.get("beast2_families", []),
                         "chm13_superfamilies": doc.get("chm13_superfamilies", []),
+                        **t3_obj,
                     }
                 return self._send_json(_EXPR_CACHE["ph1k_meta"])
-            sf = (qs.get("superfamily", [""])[0] or "").strip()
             chrom_f = (qs.get("chrom", [""])[0] or "").strip()
+            if kind == "tier3_elements":
+                fam = (qs.get("family", [""])[0] or "").strip()
+                mode = (qs.get("mode", [""])[0] or "").strip()
+                hml2_only = qs.get("hml2", [""])[0] == "1"
+                multi_only = qs.get("multistate", [""])[0] == "1"
+                poly_only = qs.get("poly", [""])[0] == "1"
+                min_fst = float(qs.get("min_fst", ["0"])[0] or 0.0)
+                sql = "SELECT * FROM panherv_t3_elements WHERE COALESCE(global_fst, 0) >= ?"
+                params = [min_fst]
+                if fam:
+                    sql += " AND family = ?"
+                    params.append(fam)
+                if mode:
+                    sql += " AND mode = ?"
+                    params.append(mode)
+                if hml2_only:
+                    sql += " AND is_hml2 = 1"
+                if multi_only:
+                    sql += " AND is_multistate = 1"
+                if poly_only:
+                    sql += " AND is_poly_maf1 = 1"
+                if chrom_f:
+                    sql += " AND chrom = ?"
+                    params.append(chrom_f)
+                if q:
+                    sql += " AND (t3_id LIKE ? OR v10_ids LIKE ? OR ont_t2_ids LIKE ? OR family LIKE ? OR subfamily LIKE ? OR chrom LIKE ? OR modal_hap_state LIKE ?)"
+                    params.extend([f"%{q}%"] * 7)
+                sql += " ORDER BY global_fst DESC, n_unique_alleles DESC LIMIT ? OFFSET ?"
+                params.extend([limit, offset])
+                rows = query_db(sql, params)
+                return self._send_json({"kind": "tier3_elements", "cohort_n": 1019, "haplotypes_n": 2038, "offset": offset, "limit": limit, "returned": len(rows), "results": rows})
+            if kind == "tier3_orfs":
+                feat = (qs.get("feature", [""])[0] or "").strip()
+                pmode = (qs.get("pin_mode", [""])[0] or "").strip()
+                cspace = (qs.get("coord_space", [""])[0] or "").strip()
+                min_fst = float(qs.get("min_fst", ["0"])[0] or 0.0)
+                min_res = int(qs.get("min_restored", ["0"])[0] or 0)
+                sql = "SELECT * FROM panherv_t3_orfs WHERE COALESCE(global_fst, 0) >= ? AND COALESCE(n_restored_haps, 0) >= ?"
+                params = [min_fst, min_res]
+                if feat:
+                    sql += " AND feature_name = ?"
+                    params.append(feat)
+                if pmode:
+                    sql += " AND pin_mode = ?"
+                    params.append(pmode)
+                if cspace:
+                    sql += " AND coord_space = ?"
+                    params.append(cspace)
+                if chrom_f:
+                    sql += " AND chrom = ?"
+                    params.append(chrom_f)
+                if q:
+                    sql += " AND (orf_id LIKE ? OR t3_id LIKE ? OR v10_locus_id LIKE ? OR feature_name LIKE ? OR top_domain LIKE ? OR top_disruptors LIKE ? OR retroviral_motifs LIKE ? OR chrom LIKE ?)"
+                    params.extend([f"%{q}%"] * 8)
+                sql += " ORDER BY global_fst DESC, n_restored_haps DESC LIMIT ? OFFSET ?"
+                params.extend([limit, offset])
+                rows = query_db(sql, params)
+                return self._send_json({"kind": "tier3_orfs", "cohort_n": 1019, "haplotypes_n": 2038, "offset": offset, "limit": limit, "returned": len(rows), "results": rows})
+            sf = (qs.get("superfamily", [""])[0] or "").strip()
             min_c = int(qs.get("min_carriers", ["0"])[0] or 0)
             if kind == "conversions":
                 sql = "SELECT * FROM panherv_1k_ont_conv WHERE n_carriers >= ?"

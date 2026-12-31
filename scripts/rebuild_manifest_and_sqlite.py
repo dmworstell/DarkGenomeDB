@@ -16,7 +16,7 @@ ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
 DOCS = os.path.join(ROOT, "docs")
 DATA = os.path.join(DOCS, "data")
 SQLITE_PATH = os.path.join(ROOT, "api", "darkgenomedb.sqlite")
-BUILD_DATE = "2026-12-30"
+BUILD_DATE = "2026-12-31"
 
 
 def sha256_file(path):
@@ -96,7 +96,7 @@ def count_fasta(path):
     return n
 
 
-def rebuild_sqlite(ncorfs, te_loci, te_orfs, poly_traits, noncoding, epigenome, hml2_all=None, nonref_herv=None, panherv_1k_ont=None):
+def rebuild_sqlite(ncorfs, te_loci, te_orfs, poly_traits, noncoding, epigenome, hml2_all=None, nonref_herv=None, panherv_1k_ont=None, panherv_t3=None):
     if os.path.exists(SQLITE_PATH):
         os.remove(SQLITE_PATH)
     conn = sqlite3.connect(SQLITE_PATH)
@@ -175,6 +175,33 @@ def rebuild_sqlite(ncorfs, te_loci, te_orfs, poly_traits, noncoding, epigenome, 
         int_family TEXT, n_carriers INTEGER, carrier_freq REAL,
         n_hom_del INTEGER, n_het_del INTEGER, grch38_pct_div REAL,
         PRIMARY KEY (locus_id, del_class)
+    );
+    CREATE TABLE panherv_t3_elements (
+        t3_id TEXT PRIMARY KEY, chrom TEXT, eval_start INTEGER, eval_end INTEGER,
+        mode TEXT, family TEXT, subfamily TEXT, is_hml2 INTEGER, v10_ids TEXT,
+        ont_t2_ids TEXT, n_called_donors INTEGER, n_called_haps INTEGER,
+        n_distinct_states INTEGER, is_poly_maf1 INTEGER, is_multistate INTEGER,
+        modal_hap_state TEXT, modal_hap_freq REAL, present_af REAL,
+        provirus_af REAL, sololtr_af REAL, empty_af REAL, tandem_af REAL,
+        af_afr REAL, af_amr REAL, af_eas REAL, af_eur REAL, af_sas REAL,
+        global_fst REAL, max_pairwise_fst REAL, max_fst_pair TEXT,
+        hml2_t1 INTEGER, hml2_t2 INTEGER, hml2_t12 INTEGER,
+        n_phased_donors INTEGER, n_unique_alleles INTEGER, n_recurrent_alleles INTEGER,
+        mean_allele_qv REAL, mean_snps_per_allele REAL,
+        hap_state_counts_json TEXT, top_diploid_states_json TEXT
+    );
+    CREATE TABLE panherv_t3_orfs (
+        orf_id TEXT PRIMARY KEY, t3_id TEXT, v10_locus_id TEXT, coord_space TEXT,
+        chrom TEXT, orf_start INTEGER, orf_end INTEGER, strand TEXT,
+        feature_name TEXT, top_domain TEXT, pin_mode TEXT,
+        ref_aa_len INTEGER, expected_aa_len INTEGER, mean_obs_aa REAL,
+        n_called_haps INTEGER, n_intact_haps INTEGER, intact_af_ont REAL,
+        n_restored_haps INTEGER, restored_af_ont REAL, intact_af_strict REAL,
+        intact_freq_hprc_754 REAL, n_nonsense_haps INTEGER, n_frameshift_ver_haps INTEGER,
+        n_start_lost_haps INTEGER, n_del_sololtr_haps INTEGER, n_del_empty_haps INTEGER,
+        af_afr REAL, af_amr REAL, af_eas REAL, af_eur REAL, af_sas REAL,
+        global_fst REAL, max_pairwise_fst REAL, max_fst_pair TEXT,
+        top_disruptors TEXT, retroviral_motifs TEXT
     );
     """)
 
@@ -322,6 +349,55 @@ def rebuild_sqlite(ncorfs, te_loci, te_orfs, poly_traits, noncoding, epigenome, 
                     for x in ph_conv
                 ],
             )
+    if isinstance(panherv_t3, dict):
+        t3_els = panherv_t3.get("elements", [])
+        if t3_els:
+            cur.executemany(
+                "INSERT INTO panherv_t3_elements VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
+                [
+                    (
+                        x.get("id"), x.get("c"), x.get("s"), x.get("e"),
+                        x.get("m"), x.get("f"), x.get("sub"), x.get("h2"),
+                        x.get("v10") or "", x.get("t2") or "",
+                        x.get("nd"), x.get("nh"), x.get("nst"), x.get("poly"), x.get("multi"),
+                        x.get("mst"), x.get("mf"), x.get("paf"),
+                        x.get("praf"), x.get("slaf"), x.get("eaf"), x.get("taf"),
+                        (x.get("sp") or {}).get("AFR"), (x.get("sp") or {}).get("AMR"),
+                        (x.get("sp") or {}).get("EAS"), (x.get("sp") or {}).get("EUR"),
+                        (x.get("sp") or {}).get("SAS"),
+                        x.get("fst"), x.get("mfst"), x.get("mp") or "",
+                        x.get("t1"), x.get("t2d"), x.get("t12"),
+                        x.get("ph"), x.get("ua"), x.get("ra"),
+                        x.get("qv"), x.get("snps"),
+                        json.dumps(x.get("sc") or {}, separators=(",", ":")),
+                        json.dumps(x.get("dip") or {}, separators=(",", ":")),
+                    )
+                    for x in t3_els
+                ],
+            )
+        t3_orfs = panherv_t3.get("orfs", [])
+        if t3_orfs:
+            cur.executemany(
+                "INSERT INTO panherv_t3_orfs VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
+                [
+                    (
+                        x.get("oid"), x.get("tid"), x.get("v10") or "", x.get("cs"),
+                        x.get("c"), x.get("s"), x.get("e"), x.get("st"),
+                        x.get("ft"), x.get("dom") or "", x.get("pm"),
+                        x.get("raa"), x.get("eaa"), x.get("oaa"),
+                        x.get("nh"), x.get("ni"), x.get("iaf"),
+                        x.get("nr"), x.get("raf"), x.get("saf"),
+                        x.get("haf"), x.get("ns"), x.get("fs"),
+                        x.get("sl"), x.get("dsl"), x.get("dem"),
+                        (x.get("sp") or {}).get("AFR"), (x.get("sp") or {}).get("AMR"),
+                        (x.get("sp") or {}).get("EAS"), (x.get("sp") or {}).get("EUR"),
+                        (x.get("sp") or {}).get("SAS"),
+                        x.get("fst"), x.get("mfst"), x.get("mp") or "",
+                        x.get("disr") or "", x.get("mot") or "",
+                    )
+                    for x in t3_orfs
+                ],
+            )
 
     cur.executescript("""
     CREATE INDEX idx_te_chrom ON te_loci(chrom, start);
@@ -344,6 +420,15 @@ def rebuild_sqlite(ncorfs, te_loci, te_orfs, poly_traits, noncoding, epigenome, 
     CREATE INDEX idx_ph1k_flag ON panherv_1k_ont(age_evidence_flag);
     CREATE INDEX idx_ph1kc_chrom ON panherv_1k_ont_conv(chrom, start);
     CREATE INDEX idx_ph1kc_sf ON panherv_1k_ont_conv(superfamily);
+    CREATE INDEX idx_pht3e_chrom ON panherv_t3_elements(chrom, eval_start);
+    CREATE INDEX idx_pht3e_fam ON panherv_t3_elements(family);
+    CREATE INDEX idx_pht3e_hml2 ON panherv_t3_elements(is_hml2);
+    CREATE INDEX idx_pht3e_multi ON panherv_t3_elements(is_multistate);
+    CREATE INDEX idx_pht3e_fst ON panherv_t3_elements(global_fst);
+    CREATE INDEX idx_pht3o_tid ON panherv_t3_orfs(t3_id);
+    CREATE INDEX idx_pht3o_chrom ON panherv_t3_orfs(chrom, orf_start);
+    CREATE INDEX idx_pht3o_pm ON panherv_t3_orfs(pin_mode);
+    CREATE INDEX idx_pht3o_fst ON panherv_t3_orfs(global_fst);
     """)
     conn.commit()
     conn.close()
@@ -393,6 +478,7 @@ def main():
     hm_mei_doc = load_json("hap_members_mei.json.gz") if os.path.isfile(os.path.join(DATA, "hap_members_mei.json.gz")) else {}
     pm_doc = load_json("provirus_expr_mech.json.gz") if os.path.isfile(os.path.join(DATA, "provirus_expr_mech.json.gz")) else {}
     ph1k_doc = load_json("panherv_1k_ont_1019.json.gz") if os.path.isfile(os.path.join(DATA, "panherv_1k_ont_1019.json.gz")) else {}
+    ph1k_t3_doc = load_json("panherv_1k_ont_tier3_1019.json.gz") if os.path.isfile(os.path.join(DATA, "panherv_1k_ont_tier3_1019.json.gz")) else {}
     old_summary = load_json("summary.json")
 
     # Deduplication accounting matching docs/js/app.js
@@ -516,13 +602,13 @@ def main():
     l1_rc_cnt = sum(1 for x in l1 if x.get("tier") == "FULL_DUAL_INTACT_RC")
 
     # Rebuild SQLite with composite PK on ncorfs(id, track)
-    rebuild_sqlite(ncorfs, te_loci, te_orfs, poly_traits, noncoding, epigenome, hml2_all, nonref_herv, ph1k_doc)
+    rebuild_sqlite(ncorfs, te_loci, te_orfs, poly_traits, noncoding, epigenome, hml2_all, nonref_herv, ph1k_doc, ph1k_t3_doc)
 
     # Verify SQLite row counts immediately
     conn = sqlite3.connect(SQLITE_PATH)
     sqlite_counts = {
         tbl: conn.execute(f"SELECT COUNT(*) FROM {tbl}").fetchone()[0]
-        for tbl in ("ncorfs", "te_loci", "te_orfs", "poly_traits", "noncoding_genes", "epigenome", "hml2_all_grch38", "nonref_herv", "panherv_1k_ont", "panherv_1k_ont_conv")
+        for tbl in ("ncorfs", "te_loci", "te_orfs", "poly_traits", "noncoding_genes", "epigenome", "hml2_all_grch38", "nonref_herv", "panherv_1k_ont", "panherv_1k_ont_conv", "panherv_t3_elements", "panherv_t3_orfs")
     }
     conn.close()
 
@@ -588,6 +674,7 @@ def main():
             },
             "panherv_1k_ont_1019": {
                 "donors": ph1k_doc.get("_meta", {}).get("n_samples", 1019),
+                "haplotypes": ph1k_doc.get("_meta", {}).get("n_samples", 1019) * 2,
                 "superpopulation_assigned": ph1k_doc.get("_meta", {}).get("superpopulation_assigned", 1006),
                 "superpopulation_unassigned": ph1k_doc.get("_meta", {}).get("superpopulation_unassigned", 13),
                 "superpopulation_counts": ph1k_doc.get("_meta", {}).get("superpopulation_counts", {}),
@@ -597,7 +684,18 @@ def main():
                 "tier2_conversions_ge2": len(ph1k_doc.get("conversions", [])) if isinstance(ph1k_doc, dict) else 0,
                 "tier2_orthology_clock_audited": ph1k_doc.get("_meta", {}).get("tier2_orthology_clock_audited", 0),
                 "beast2_chains_converged": ph1k_doc.get("_meta", {}).get("beast2_chains_converged", 0),
-                "source": "1KG-ONT Vienna long-read Pan-HERV Tier 1 & Tier 2 discovery (n=1,019 verified CRAMs, 6.13 TB; Dfam 4.0 + MAFFT + IQ-TREE 3 + BEAST 2.6.6 + 7-assembly UCSC primate/CHM13 orthology & internal-clock gene-conversion audit; kept strictly distinct from HPRC cohorts)",
+                "tier3_elements": len(ph1k_t3_doc.get("elements", [])) if isinstance(ph1k_t3_doc, dict) else 0,
+                "tier3_orfs": len(ph1k_t3_doc.get("orfs", [])) if isinstance(ph1k_t3_doc, dict) else 0,
+                "tier3_called_ge500_donors": (ph1k_t3_doc.get("summary") or {}).get("n_called_ge500_donors", 0),
+                "tier3_struct_poly_maf1pct": (ph1k_t3_doc.get("summary") or {}).get("n_struct_poly_maf1pct", 0),
+                "tier3_struct_poly_maf5pct": (ph1k_t3_doc.get("summary") or {}).get("n_struct_poly_maf5pct", 0),
+                "tier3_multistate_ge3_ge10haps": (ph1k_t3_doc.get("summary") or {}).get("n_multistate_ge3_ge10haps", 0),
+                "tier3_clean_poly_orfs_maf5pct": (ph1k_t3_doc.get("summary") or {}).get("n_clean_poly_orfs_maf5pct", 0),
+                "tier3_restored_orfs_ge20haps": (ph1k_t3_doc.get("summary") or {}).get("n_restored_orfs_ge20haps", 0),
+                "tier3_unique_sequence_alleles": (ph1k_t3_doc.get("summary") or {}).get("total_unique_sequence_alleles", 0),
+                "tier3_recurrent_sequence_alleles_ge2": (ph1k_t3_doc.get("summary") or {}).get("total_recurrent_sequence_alleles_ge2", 0),
+                "tier3_hprc_91donor_validation": ph1k_t3_doc.get("hprc_91donor_validation", {}),
+                "source": "1KG-ONT Vienna long-read Pan-HERV Tier 1, Tier 2 & Tier 3 (Option B+) discovery and diploid sequence/ORF genotyping (n=1,019 verified CRAMs / 2,038 haplotypes, 6.13 TB; Dfam 4.0 + MAFFT + IQ-TREE 3 + BEAST 2.6.6 + 7-assembly UCSC primate/CHM13 orthology + CRAI-sliced de novo het-SNP phasing, multi-state genotyping, HML-2 Type 1/2 typing, homopolymer-aware probabilistic ORF calling validated against 91 overlapping HPRC PacBio HiFi donors; kept strictly distinct from HPRC cohorts)",
             },
         },
         "counts": {
@@ -666,6 +764,12 @@ def main():
             "panherv_1k_ont_tier1_insertions": ph1k_doc.get("_meta", {}).get("tier1_insertion_loci", 0) if isinstance(ph1k_doc, dict) else 0,
             "panherv_1k_ont_tier1_deletions": ph1k_doc.get("_meta", {}).get("tier1_deletion_loci", 0) if isinstance(ph1k_doc, dict) else 0,
             "panherv_1k_ont_beast2_converged": ph1k_doc.get("_meta", {}).get("beast2_chains_converged", 0) if isinstance(ph1k_doc, dict) else 0,
+            "panherv_1k_ont_tier3_elements": len(ph1k_t3_doc.get("elements", [])) if isinstance(ph1k_t3_doc, dict) else 0,
+            "panherv_1k_ont_tier3_orfs": len(ph1k_t3_doc.get("orfs", [])) if isinstance(ph1k_t3_doc, dict) else 0,
+            "panherv_1k_ont_tier3_unique_alleles": (ph1k_t3_doc.get("summary") or {}).get("total_unique_sequence_alleles", 0),
+            "panherv_1k_ont_tier3_recurrent_alleles": (ph1k_t3_doc.get("summary") or {}).get("total_recurrent_sequence_alleles_ge2", 0),
+            "panherv_1k_ont_tier3_multistate_ge3_10": (ph1k_t3_doc.get("summary") or {}).get("n_multistate_ge3_ge10haps", 0),
+            "panherv_1k_ont_tier3_clean_poly_orfs_maf5": (ph1k_t3_doc.get("summary") or {}).get("n_clean_poly_orfs_maf5pct", 0),
         },
         "ncorf_tracks": dict(sorted(ncorf_tracks.items())),
         "sqlite_table_counts": sqlite_counts,
@@ -725,6 +829,7 @@ def main():
         "hap_members_mei.json.gz": ("exact per-haplotype HGSVC3 MEI membership index", "Lazy-loaded per-haplotype carrier/empty sample lists across all 14,790 HGSVC3 Alu, SVA, and LINE-1 MEIs", len(hm_mei_doc.get("mei", {})) if isinstance(hm_mei_doc, dict) else 0),
         "provirus_expr_mech.json.gz": ("GRCh38 HERV provirus expression & transcription mechanism profile", "Empirical 28,858-sample recount3 splice junctions, 24-cohort 6-window RNA-seq profiles, GENCODE v50 host/exon roles, RepeatMasker 4.2.4 5'/3' LTR structure, Burn et al. 2022 Table S1, and curated literature mechanisms", len(pm_doc.get("loci", {})) if isinstance(pm_doc, dict) else 0),
         "panherv_1k_ont_1019.json.gz": ("1KG-ONT Vienna (n=1,019) Pan-HERV Tier 2 locus model", "Full-cohort 1,019 1KG-ONT Vienna long-read Pan-HERV discovery (1,180 polished non-ref/tandem loci across 27 superfamilies, 212 recurrent GRCh38 provirus deletion events [170 solo-LTR conversions + 42 empty-site deletions], 364 primate-orthology + internal-clock audited proviruses, 8/8 converged BEAST 2.6.6 chains, 183x age-vs-conversion gradient, CHM13v2.0 cross-check)", len(ph1k_doc.get("loci", [])) if isinstance(ph1k_doc, dict) else 0),
+        "panherv_1k_ont_tier3_1019.json.gz": ("1KG-ONT Vienna (n=1,019 / 2,038 haps) Pan-HERV Tier 3 locus record", "Full-cohort 1,019 1KG-ONT Vienna Tier 3 (Option B+) diploid sequence, de novo phasing, multi-state structural genotyping, HML-2 Type 1/2 typing, and homopolymer-aware probabilistic ORF bundle (6,283 elements [incl. all 1,317 HML-2; 3,694 MAF>=1%; 306 multi-state >=3 states >=10 haps], 5,315 ORF targets [705 clean polymorphic coding ORFs MAF>=5%; 178 restored >=20 haps], 2,724,863 unique / 795,611 recurrent diploid sequence alleles; validated against 91 overlapping HPRC PacBio HiFi donors across 67,167 calls)", len(ph1k_t3_doc.get("elements", [])) if isinstance(ph1k_t3_doc, dict) else 0),
         "fasta_catalog.json": ("proteomics FASTA entry (JSON)", "HPRC non-ref & polymorphic dark-ORF proteomics FASTA", len(fasta_cat)),
         "darkgenomedb_hprc_proteomics.fasta": ("proteomics FASTA sequence", "HPRC non-ref & polymorphic dark-ORF proteomics FASTA", count_fasta(os.path.join(DATA, "darkgenomedb_hprc_proteomics.fasta"))),
         "cytobands_hg38.json": ("GRCh38 cytoband interval", "UCSC GRCh38 cytoBand", len(cytobands)),

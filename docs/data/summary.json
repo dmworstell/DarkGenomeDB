@@ -1,7 +1,7 @@
 {
-  "build_date": "2026-12-30",
-  "release_id": "2026-12-30-fba97587",
-  "release_short_id": "fba97587",
+  "build_date": "2026-12-31",
+  "release_id": "2026-12-31-de72009c",
+  "release_short_id": "de72009c",
   "status": "Pre-alpha research build",
   "cohorts": {
     "domain_survey_377": {
@@ -61,6 +61,7 @@
     },
     "panherv_1k_ont_1019": {
       "donors": 1019,
+      "haplotypes": 2038,
       "superpopulation_assigned": 1006,
       "superpopulation_unassigned": 13,
       "superpopulation_counts": {
@@ -77,7 +78,72 @@
       "tier2_conversions_ge2": 212,
       "tier2_orthology_clock_audited": 364,
       "beast2_chains_converged": 8,
-      "source": "1KG-ONT Vienna long-read Pan-HERV Tier 1 & Tier 2 discovery (n=1,019 verified CRAMs, 6.13 TB; Dfam 4.0 + MAFFT + IQ-TREE 3 + BEAST 2.6.6 + 7-assembly UCSC primate/CHM13 orthology & internal-clock gene-conversion audit; kept strictly distinct from HPRC cohorts)"
+      "tier3_elements": 6283,
+      "tier3_orfs": 5315,
+      "tier3_called_ge500_donors": 6055,
+      "tier3_struct_poly_maf1pct": 3694,
+      "tier3_struct_poly_maf5pct": 2080,
+      "tier3_multistate_ge3_ge10haps": 306,
+      "tier3_clean_poly_orfs_maf5pct": 705,
+      "tier3_restored_orfs_ge20haps": 178,
+      "tier3_unique_sequence_alleles": 2724863,
+      "tier3_recurrent_sequence_alleles_ge2": 795611,
+      "tier3_hprc_91donor_validation": {
+        "n_overlap_donors": 91,
+        "categories": {
+          "CANONICAL_SOLO_LTR_127": {
+            "n_calls": 11282,
+            "n_traits_af": 127,
+            "exact_dosage_pct": 88.82,
+            "carrier_concordance_pct": 92.12,
+            "strict_exact_pct": 88.82,
+            "carrier_precision_pct": 94.76,
+            "carrier_recall_pct": 95.59,
+            "cohort_af_pearson_r": 0.7808
+          },
+          "HERV_ORF_POLYMORPHIC_LOSS": {
+            "n_calls": 10332,
+            "n_traits_af": 133,
+            "exact_dosage_pct": 84.63,
+            "carrier_concordance_pct": 94.93,
+            "strict_exact_pct": 37.77,
+            "carrier_precision_pct": 97.55,
+            "carrier_recall_pct": 97.03,
+            "cohort_af_pearson_r": 0.8058
+          },
+          "HERV_ORF_RESTORED": {
+            "n_calls": 29015,
+            "n_traits_af": 373,
+            "exact_dosage_pct": 55.9,
+            "carrier_concordance_pct": 56.48,
+            "strict_exact_pct": 54.34,
+            "carrier_precision_pct": 90.22,
+            "carrier_recall_pct": 8.44,
+            "cohort_af_pearson_r": 0.133
+          },
+          "HERV_PROVIRUS_STRUCTURAL": {
+            "n_calls": 8631,
+            "n_traits_af": 96,
+            "exact_dosage_pct": 90.81,
+            "carrier_concordance_pct": 97.28,
+            "strict_exact_pct": 90.81,
+            "carrier_precision_pct": 97.77,
+            "carrier_recall_pct": 99.32,
+            "cohort_af_pearson_r": 0.85
+          },
+          "SOLO_LTR_VNTR_OR_SV": {
+            "n_calls": 7907,
+            "n_traits_af": 90,
+            "exact_dosage_pct": 46.24,
+            "carrier_concordance_pct": 62.98,
+            "strict_exact_pct": 46.24,
+            "carrier_precision_pct": 68.84,
+            "carrier_recall_pct": 81.7,
+            "cohort_af_pearson_r": 0.0245
+          }
+        }
+      },
+      "source": "1KG-ONT Vienna long-read Pan-HERV Tier 1, Tier 2 & Tier 3 (Option B+) discovery and diploid sequence/ORF genotyping (n=1,019 verified CRAMs / 2,038 haplotypes, 6.13 TB; Dfam 4.0 + MAFFT + IQ-TREE 3 + BEAST 2.6.6 + 7-assembly UCSC primate/CHM13 orthology + CRAI-sliced de novo het-SNP phasing, multi-state genotyping, HML-2 Type 1/2 typing, homopolymer-aware probabilistic ORF calling validated against 91 overlapping HPRC PacBio HiFi donors; kept strictly distinct from HPRC cohorts)"
     }
   },
   "counts": {
@@ -155,7 +221,13 @@
     "panherv_1k_ont_audited_proviruses": 364,
     "panherv_1k_ont_tier1_insertions": 40105,
     "panherv_1k_ont_tier1_deletions": 7313,
-    "panherv_1k_ont_beast2_converged": 8
+    "panherv_1k_ont_beast2_converged": 8,
+    "panherv_1k_ont_tier3_elements": 6283,
+    "panherv_1k_ont_tier3_orfs": 5315,
+    "panherv_1k_ont_tier3_unique_alleles": 2724863,
+    "panherv_1k_ont_tier3_recurrent_alleles": 795611,
+    "panherv_1k_ont_tier3_multistate_ge3_10": 306,
+    "panherv_1k_ont_tier3_clean_poly_orfs_maf5": 705
   },
   "ncorf_tracks": {
     "Aim (a) HPRC Non-Ref ORF": 26,
@@ -174,7 +246,9 @@
     "hml2_all_grch38": 1259,
     "nonref_herv": 473,
     "panherv_1k_ont": 1180,
-    "panherv_1k_ont_conv": 212
+    "panherv_1k_ont_conv": 212,
+    "panherv_t3_elements": 6283,
+    "panherv_t3_orfs": 5315
   },
   "te_classes": {
     "HERV_Retroviridae": 3899,

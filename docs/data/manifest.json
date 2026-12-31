@@ -1,8 +1,8 @@
 {
   "resource": "DarkGenomeDB",
-  "build_date": "2026-12-30",
-  "release_id": "2026-12-30-fba97587",
-  "release_short_id": "fba97587",
+  "build_date": "2026-12-31",
+  "release_id": "2026-12-31-de72009c",
+  "release_short_id": "de72009c",
   "status": "Pre-alpha research build",
   "license": {
     "code": "MIT",
@@ -66,6 +66,7 @@
     },
     "panherv_1k_ont_1019": {
       "donors": 1019,
+      "haplotypes": 2038,
       "superpopulation_assigned": 1006,
       "superpopulation_unassigned": 13,
       "superpopulation_counts": {
@@ -82,7 +83,72 @@
       "tier2_conversions_ge2": 212,
       "tier2_orthology_clock_audited": 364,
       "beast2_chains_converged": 8,
-      "source": "1KG-ONT Vienna long-read Pan-HERV Tier 1 & Tier 2 discovery (n=1,019 verified CRAMs, 6.13 TB; Dfam 4.0 + MAFFT + IQ-TREE 3 + BEAST 2.6.6 + 7-assembly UCSC primate/CHM13 orthology & internal-clock gene-conversion audit; kept strictly distinct from HPRC cohorts)"
+      "tier3_elements": 6283,
+      "tier3_orfs": 5315,
+      "tier3_called_ge500_donors": 6055,
+      "tier3_struct_poly_maf1pct": 3694,
+      "tier3_struct_poly_maf5pct": 2080,
+      "tier3_multistate_ge3_ge10haps": 306,
+      "tier3_clean_poly_orfs_maf5pct": 705,
+      "tier3_restored_orfs_ge20haps": 178,
+      "tier3_unique_sequence_alleles": 2724863,
+      "tier3_recurrent_sequence_alleles_ge2": 795611,
+      "tier3_hprc_91donor_validation": {
+        "n_overlap_donors": 91,
+        "categories": {
+          "CANONICAL_SOLO_LTR_127": {
+            "n_calls": 11282,
+            "n_traits_af": 127,
+            "exact_dosage_pct": 88.82,
+            "carrier_concordance_pct": 92.12,
+            "strict_exact_pct": 88.82,
+            "carrier_precision_pct": 94.76,
+            "carrier_recall_pct": 95.59,
+            "cohort_af_pearson_r": 0.7808
+          },
+          "HERV_ORF_POLYMORPHIC_LOSS": {
+            "n_calls": 10332,
+            "n_traits_af": 133,
+            "exact_dosage_pct": 84.63,
+            "carrier_concordance_pct": 94.93,
+            "strict_exact_pct": 37.77,
+            "carrier_precision_pct": 97.55,
+            "carrier_recall_pct": 97.03,
+            "cohort_af_pearson_r": 0.8058
+          },
+          "HERV_ORF_RESTORED": {
+            "n_calls": 29015,
+            "n_traits_af": 373,
+            "exact_dosage_pct": 55.9,
+            "carrier_concordance_pct": 56.48,
+            "strict_exact_pct": 54.34,
+            "carrier_precision_pct": 90.22,
+            "carrier_recall_pct": 8.44,
+            "cohort_af_pearson_r": 0.133
+          },
+          "HERV_PROVIRUS_STRUCTURAL": {
+            "n_calls": 8631,
+            "n_traits_af": 96,
+            "exact_dosage_pct": 90.81,
+            "carrier_concordance_pct": 97.28,
+            "strict_exact_pct": 90.81,
+            "carrier_precision_pct": 97.77,
+            "carrier_recall_pct": 99.32,
+            "cohort_af_pearson_r": 0.85
+          },
+          "SOLO_LTR_VNTR_OR_SV": {
+            "n_calls": 7907,
+            "n_traits_af": 90,
+            "exact_dosage_pct": 46.24,
+            "carrier_concordance_pct": 62.98,
+            "strict_exact_pct": 46.24,
+            "carrier_precision_pct": 68.84,
+            "carrier_recall_pct": 81.7,
+            "cohort_af_pearson_r": 0.0245
+          }
+        }
+      },
+      "source": "1KG-ONT Vienna long-read Pan-HERV Tier 1, Tier 2 & Tier 3 (Option B+) discovery and diploid sequence/ORF genotyping (n=1,019 verified CRAMs / 2,038 haplotypes, 6.13 TB; Dfam 4.0 + MAFFT + IQ-TREE 3 + BEAST 2.6.6 + 7-assembly UCSC primate/CHM13 orthology + CRAI-sliced de novo het-SNP phasing, multi-state genotyping, HML-2 Type 1/2 typing, homopolymer-aware probabilistic ORF calling validated against 91 overlapping HPRC PacBio HiFi donors; kept strictly distinct from HPRC cohorts)"
     }
   },
   "counts": {
@@ -160,7 +226,13 @@
     "panherv_1k_ont_audited_proviruses": 364,
     "panherv_1k_ont_tier1_insertions": 40105,
     "panherv_1k_ont_tier1_deletions": 7313,
-    "panherv_1k_ont_beast2_converged": 8
+    "panherv_1k_ont_beast2_converged": 8,
+    "panherv_1k_ont_tier3_elements": 6283,
+    "panherv_1k_ont_tier3_orfs": 5315,
+    "panherv_1k_ont_tier3_unique_alleles": 2724863,
+    "panherv_1k_ont_tier3_recurrent_alleles": 795611,
+    "panherv_1k_ont_tier3_multistate_ge3_10": 306,
+    "panherv_1k_ont_tier3_clean_poly_orfs_maf5": 705
   },
   "deduplication_note": "Default browser catalog displays 77,030 catalog records (identifier-deduplicated across files, NOT a count of distinct genomic loci or rows in a single SQLite table, because a transcript, an overlapping TE, an ORF, and a regulatory annotation can share a physical interval): 314 HML-2 records (103 with structural summaries: 99 localized + 4 unlocalized buckets) + 9,173 TE loci (9,358 total minus 185 IDs overlapping hml2_322.json) + 14,790 MEIs + 1,918 miRNAs + 28,668 lncRNAs + 14,466 pseudogenes + 7,391 ncORF records (7,380 distinct IDs; 11 appear in two tracks) + 136 other ncRNAs (1,992 total minus 1,856 overlapping lncRNA/pseudogene tables) + 76 epigenome leads + 98 standalone classified tandem/segdup HERV arrays (168 total classified arrays minus 70 attached to overlapping GRCh38 HML-2/HERV records). The optional 13,904 per-ORF TE rows (te_orfs_16013.json.gz) are separate. All 213 records in sololtr_217.json are folded into hml2_322.json (28) and te_loci.json.gz (185).",
   "orf_calling_rules": {
@@ -1542,8 +1614,8 @@
   },
   "sqlite": {
     "path": "api/darkgenomedb.sqlite",
-    "bytes": 12951552,
-    "sha256": "154286a2c76401751d7496a4c6c4948e27508ec860ca05875c860f581651cb6c",
+    "bytes": 17772544,
+    "sha256": "ac94e6122eb7fb65fb28b5260c4ac98f4952af42538d9a9635ecb1fdff6bfba6",
     "table_counts": {
       "ncorfs": 7391,
       "te_loci": 9358,
@@ -1554,7 +1626,9 @@
       "hml2_all_grch38": 1259,
       "nonref_herv": 473,
       "panherv_1k_ont": 1180,
-      "panherv_1k_ont_conv": 212
+      "panherv_1k_ont_conv": 212,
+      "panherv_t3_elements": 6283,
+      "panherv_t3_orfs": 5315
     },
     "ncorfs_primary_key": [
       "id",
@@ -1574,20 +1648,20 @@
   },
   "assets": {
     "index.html": {
-      "bytes": 81734,
-      "sha256": "b18eb5a5c81ff3ca584f5b30a6d3a3cbb6ba4f919669a2edf34f4d748b55be88"
+      "bytes": 84182,
+      "sha256": "f64cac3d26da67909078043100d3ee8b3e994acca74a183486cce52a156031d3"
     },
     "css/style.css": {
       "bytes": 57330,
       "sha256": "a1aeb147ce3945073e409ae387aaceb0cba425daefdf7d6e057f59c3844416e9"
     },
     "js/app.js": {
-      "bytes": 907130,
-      "sha256": "0bb813322fef9ceb48a81703540c0be4c88e6e8ce58ed55351b8dbd9ba6bf3c9"
+      "bytes": 931307,
+      "sha256": "9e492c54903218b81e1e124bf139d9ffbf3689a0bcb567d9cc7524f90a8a03af"
     },
     "js/expr.js": {
       "bytes": 253253,
-      "sha256": "2ff4c6320293493eda337cc0a510ed9fbecdc21ca6b3f054c051a5e3f997b8f1"
+      "sha256": "c5c11c21c91090e1354bf960c8516936f6585c9023d5730975e14009acc5cce0"
     }
   },
   "files": {
@@ -1759,6 +1833,13 @@
       "bytes": 65033,
       "sha256": "314d950e1c7927e2be8bfa0508a9af62cff7270b6bd54c3d51f02457547bde90"
     },
+    "panherv_1k_ont_tier3_1019.json.gz": {
+      "record_unit": "1KG-ONT Vienna (n=1,019 / 2,038 haps) Pan-HERV Tier 3 locus record",
+      "count": 6283,
+      "source_and_release": "Full-cohort 1,019 1KG-ONT Vienna Tier 3 (Option B+) diploid sequence, de novo phasing, multi-state structural genotyping, HML-2 Type 1/2 typing, and homopolymer-aware probabilistic ORF bundle (6,283 elements [incl. all 1,317 HML-2; 3,694 MAF>=1%; 306 multi-state >=3 states >=10 haps], 5,315 ORF targets [705 clean polymorphic coding ORFs MAF>=5%; 178 restored >=20 haps], 2,724,863 unique / 795,611 recurrent diploid sequence alleles; validated against 91 overlapping HPRC PacBio HiFi donors across 67,167 calls)",
+      "bytes": 801520,
+      "sha256": "d6f7f1fe8eab7510f9f01617420bb59935bca23b82e873fc1b160efe1cefc89f"
+    },
     "poly_traits.json.gz": {
       "record_unit": "polymorphic retroelement trait",
       "count": 2432,
@@ -1832,9 +1913,9 @@
     "summary.json": {
       "record_unit": "summary document",
       "count": 1,
-      "source_and_release": "DarkGenomeDB build 2026-12-30 (generated from live docs/data/)",
-      "bytes": 13061,
-      "sha256": "d0d2698d222474b0f1fb90013ae3a3809cbb19efdef12a4bf70cdc26a60eadcd"
+      "source_and_release": "DarkGenomeDB build 2026-12-31 (generated from live docs/data/)",
+      "bytes": 15999,
+      "sha256": "0994dcd578a718bbbf1fe6eb9ed497e5bd4e9ef4c5f706b2b64860f39c0216e8"
     },
     "tandem_754hap_allele_catalog.tsv.gz": {
       "record_unit": "754-haplotype tandem HERV structural allele",
