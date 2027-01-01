@@ -384,6 +384,7 @@ with open(MECH_DIR / "all_grch38_te_targets.tsv") as f:
 loc_raw = json.loads(gzip.decompress((MECH_DIR / "local_gc50_and_tpm_9676.json.gz").read_bytes()))
 gc50_all = loc_raw["gc50"]
 tpm_all = loc_raw["tpm"]
+ov_rep_all = loc_raw.get("ov_rep") or {}
 
 pax_raw = json.loads(gzip.decompress((MECH_DIR / "all_9676_te_juncs_cass_rm.json.gz").read_bytes()))
 juncs_all = pax_raw["juncs"]
@@ -470,8 +471,9 @@ for t in targets:
     self_tx = gc.get("self") or []
     host = gc.get("host")
 
-    # 111-group recount3 TPM
-    tpm = tpm_all.get(tid)  # {tum, tc, som, ts, tes, pit, tier}
+    # 111-group recount3 TPM (identity-bound parent feature + separate overlapping nested repeats)
+    tpm = tpm_all.get(tid)  # {fid, fname, fc, fs, fe, ffam, unit, tum, tc, som, ts, tes, pit, tier}
+    ov_rep = ov_rep_all.get(tid) or []
 
     # RM LTR architecture (ONLY for actual proviruses / >=2.2 kb HERV spans; NEVER falsely call a <2.2 kb solo-LTR a 2-LTR provirus!)
     rflag = prov_rm.get(tid) or rm_all.get(tid) or {}
@@ -815,7 +817,7 @@ for t in targets:
     is_quiet = (
         final_cls == "SILENT_NEVER_EXON" and ex_st == "NEVER_EXON"
         and not sw_code and not juncs_clean and not raw_cass
-        and not burn and not lit and not self_tx and tpm_max < 0.15
+        and not burn and not lit and not self_tx and not ov_rep and tpm_max < 0.15
         and max(best_w) < 0.15
     )
 
@@ -951,6 +953,7 @@ for t in targets:
     if host_nc: rec_out["nc"] = host_nc
     if self_tx: rec_out["self"] = self_tx
     if tpm: rec_out["tpm"] = tpm
+    if ov_rep: rec_out["ov_rep"] = ov_rep
     if ctx: rec_out["ctx"] = ctx
     if sw_code:
         rec_out["sw"] = sw_code
@@ -991,8 +994,11 @@ print(f"Matched Burn et al. 2022: {burn_matched} | Curated literature: {lit_matc
 
 payload = {
     "_meta": {
-        "build_date": "2026-12-27",
+        "build_date": "2027-01-01",
+        "tpm_decoder": "piecewise_linear_u16_v1",
+        "tpm_binding": "class_family_interval_identity_bound",
         "n_loci": len(out_loci),
+        "n_with_ov_rep": sum(1 for v in out_loci.values() if v.get("ov_rep")),
         "n_proviruses_bw6": len(prov_jg),
         "n_lit_curated": lit_matched,
         "n_burn2022": burn_matched,

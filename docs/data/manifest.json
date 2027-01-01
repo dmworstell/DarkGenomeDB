@@ -1,8 +1,8 @@
 {
   "resource": "DarkGenomeDB",
   "build_date": "2026-12-31",
-  "release_id": "2026-12-31-3f1ebbe1",
-  "release_short_id": "3f1ebbe1",
+  "release_id": "2026-12-31-9eeb9dc1",
+  "release_short_id": "9eeb9dc1",
   "status": "Pre-alpha research build",
   "license": {
     "code": "MIT",
@@ -1622,7 +1622,7 @@
   "sqlite": {
     "path": "api/darkgenomedb.sqlite",
     "bytes": 17760256,
-    "sha256": "e50ad785b5262641f99227c7323afda51899ba8e5a8da01e16c2066f41bf1084",
+    "sha256": "ae3e258762698ef2a66777934b6193100584401dd1ae638bf877619f4f83ed1b",
     "table_counts": {
       "ncorfs": 7391,
       "te_loci": 9358,
@@ -1656,19 +1656,19 @@
   "assets": {
     "index.html": {
       "bytes": 84741,
-      "sha256": "867dbef45a6c3845240fb73988a5efaf863d9981343cd4e8c7b37a78d02c01f5"
+      "sha256": "02c75d102ce0841e90d80b6d541e4ab942635585bb24ed155e7b4d999a33cf0f"
     },
     "css/style.css": {
       "bytes": 57330,
       "sha256": "a1aeb147ce3945073e409ae387aaceb0cba425daefdf7d6e057f59c3844416e9"
     },
     "js/app.js": {
-      "bytes": 1006266,
-      "sha256": "cc42af80774c5506c1f6bc56b97228f5ccc088cdd12e3512a14c615a277f7113"
+      "bytes": 1010868,
+      "sha256": "b4d8971464c89673cff8aef61f363154d1b41609dffc053944b3257e1a96f6c7"
     },
     "js/expr.js": {
       "bytes": 253253,
-      "sha256": "321a06247347eb821968acc5e894b9e9f5402f1d3c4e50ce457a755514285137"
+      "sha256": "bf57238f5755f049c10d9cb69728807eebe3d7f2d9c9593c36617b848f406197"
     }
   },
   "files": {
@@ -1737,24 +1737,24 @@
     },
     "hap_members.json.gz": {
       "record_unit": "exact per-haplotype sample membership index",
-      "count": 879,
+      "count": 877,
       "source_and_release": "Per-haplotype carrier/state/SV/ORF sample lists across HML-2 (584-hap Table S5 + 754-hap rebuild), 9,375 GRCh38 TE loci, 13,578 Pfam ORFs, 1,004 HPRC Rel. 2 SV loci, 2,098 polymorphic trait loci, and 228 tandem HERV arrays",
-      "bytes": 1548934,
-      "sha256": "b7c506b8dec3194cc8c580b4caa6629e0c7db77b71406e68d3507416162c30aa"
+      "bytes": 1259071,
+      "sha256": "ea688ef9ca6a05022aa5837a91b222eb6174a75b166266b1af89d60ee331f2b4"
     },
     "hap_members_mei.json.gz": {
       "record_unit": "exact per-haplotype HGSVC3 MEI membership index",
       "count": 14790,
       "source_and_release": "Lazy-loaded per-haplotype carrier/empty sample lists across all 14,790 HGSVC3 Alu, SVA, and LINE-1 MEIs",
-      "bytes": 280526,
-      "sha256": "de41b15378c5a07bb3c8f0cd1ed4f82b3c8b01031c07ced2fca2f6255030312b"
+      "bytes": 350271,
+      "sha256": "c4df1301177834c772d4ed86e012e59bfc8484191c0d501174613649edd8a0c5"
     },
     "hml2_322.json": {
       "record_unit": "HML-2 catalog record",
       "count": 314,
       "source_and_release": "HML-2 pangenome catalog (GRCh38 / T2T-CHM13; 28 solo-LTRs folded in; filename retains legacy 322)",
-      "bytes": 292795,
-      "sha256": "de6e8909b0dd9188b9db3e47415e831d05307c0fffcea37592dd7026dc95d669"
+      "bytes": 293451,
+      "sha256": "7f86f0cf99b23599b9e8ba657d9d46ca07ee6ae2db1f357c69d8263973db0c11"
     },
     "hml2_depth_cnv.json": {
       "record_unit": "HML-2 depth-CNV locus",
@@ -1865,8 +1865,8 @@
       "record_unit": "GRCh38 HERV provirus expression & transcription mechanism profile",
       "count": 9941,
       "source_and_release": "Empirical 28,858-sample recount3 splice junctions, 24-cohort 6-window RNA-seq profiles, GENCODE v50 host/exon roles, RepeatMasker 4.2.4 5'/3' LTR structure, Burn et al. 2022 Table S1, and curated literature mechanisms",
-      "bytes": 797614,
-      "sha256": "76037295ea1dff021c71635951e526c2554508c6be24e077d88fa4dde1d1eca2"
+      "bytes": 1061582,
+      "sha256": "19a9660c3a77ba0542c9031a089edd5519999b8b215d27a1cb54b34ef74f27e1"
     },
     "pseudogenes_te.json.gz": {
       "record_unit": "pseudogene",
@@ -1929,7 +1929,7 @@
       "count": 1,
       "source_and_release": "DarkGenomeDB build 2026-12-31 (generated from live docs/data/)",
       "bytes": 16072,
-      "sha256": "bb9dc09a5c2cb3be0334bcf29d232f37d7a30eb1ed3474b6c66b506e44479242"
+      "sha256": "fbe1572082a54f2f3a0d097d798d9e9e02419acfcae469a33e3a59ac011946ee"
     },
     "tandem_754hap_allele_catalog.tsv.gz": {
       "record_unit": "754-haplotype tandem HERV structural allele",
@@ -1963,8 +1963,8 @@
       "record_unit": "TE structural locus (pre-dedup)",
       "count": 9358,
       "source_and_release": "RepeatMasker + retro.hg38.v1 + HPRC Rel. 2-3 (185 solo-LTRs folded in; 185 IDs overlap hml2_322.json; ghost CHM13-coord 8q24.3c removed)",
-      "bytes": 585801,
-      "sha256": "81af32bea72e068b67b1155762ef165e3659ab9c27253ec962594b02e31e0b3e"
+      "bytes": 610629,
+      "sha256": "86746bcf38e8bb4d05ba9558202ab5cc19ef8ff74e821ed51060faec57e9ef0e"
     },
     "te_orfs_16013.json.gz": {
       "record_unit": "Pfam-verified non-HML-2 TE ATG-ORF (optional layer)",

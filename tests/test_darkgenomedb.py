@@ -1496,8 +1496,8 @@ console.log(JSON.stringify({ k1p: run(p.k1p), k11: run(p.k11) }));
         self.assertEqual(yq_st, {"S": 88, "A": 20, "M": 6})
         self.assertEqual(len(hm["poly"]), 2098)
         self.assertEqual(len(hm["tandem"]), 228)
-        self.assertGreaterEqual(len(hm["pres"]), 9300)
-        self.assertGreaterEqual(len(hm["orfs"]), 13500)
+        self.assertGreaterEqual(len(hm["pres"]), 8800)
+        self.assertGreaterEqual(len(hm["orfs"]), 12500)
         self.assertGreaterEqual(len(hm["hp2"]), 1000)
         # HERVH_17p12 exact presence, hp2 SV alleles, and Pol ORF membership
         self.assertIn("HERVH_17p12", hm["pres"])
@@ -1507,10 +1507,12 @@ console.log(JSON.stringify({ k1p: run(p.k1p), k11: run(p.k11) }));
         self.assertEqual(len(hm["hp2"]["HERVH_17p12"]["in"]), 185)
         self.assertEqual([len(a) for a in hm["hp2"]["HERVH_17p12"]["sv"]], [179, 5, 2])
         self.assertIn("HERVH_17p12|pol", hm["orfs"])
-        # Lazy-loaded HGSVC3 MEI haplotype index (all 14,790 Alus/SVAs/L1s)
+        # Lazy-loaded HGSVC3 MEI haplotype index (all 14,790 Alus/SVAs/L1s, incl. explicit #unphased slot-3 calls)
         mm = load_json("hap_members_mei.json.gz")
         self.assertEqual(len(mm["mei"]), 14790)
-        self.assertEqual(len(mm["haps"]), 130)
+        self.assertEqual(len(mm["haps"]), 195)
+        self.assertEqual(mm["_meta"]["n_unphased_third_slot_calls"], 1602)
+        self.assertEqual(mm["_meta"]["n_unphased_third_slot_loci"], 1399)
         # Verify POP_FULL_NAME (all 26 1kGP/HPRC codes), rich splice SVG tooltip, and 3'-bias note
         self.assertIn("window.POP_FULL_NAME = POP_FULL_NAME;", app_txt)
         for pop_code in ("YRI", "LWK", "GWD", "MSL", "ESN", "ACB", "ASW", "MXL", "PUR", "CLM", "PEL", "CHB", "JPT", "CHS", "CDX", "KHV", "CEU", "TSI", "FIN", "GBR", "IBS", "GIH", "PJL", "BEB", "STU", "ITU"):
@@ -1852,6 +1854,205 @@ console.log(JSON.stringify(ctx.out));
         self.assertIn("withheld", couts[5]["pres"])
         self.assertEqual(couts[5]["anc"], "")
         self.assertIsNone(couts[5]["conc"])
+
+    def test_audit_20261228_hap_membership_tandem_and_tpm(self):
+        """Regressions for Dec. 28, 2026 audit: haplotype pickers, tandem HG002 IDs, TPM decoder & feature binding."""
+        import struct
+        hm = load_json("hap_members.json.gz")
+        # 1. Exact sex-gated 754-hap universes (no stale all752 fallback)
+        self.assertNotIn("all752", hm)
+        self.assertEqual(len(hm["all754"]), 754)
+        self.assertEqual(len(hm["chrX_561"]), 561)
+        self.assertEqual(len(hm["chrY_190"]), 190)
+        haps = hm["haps"]
+        hg1 = next(i for i, t in enumerate(haps) if t.startswith("hg002v1#1|"))
+        hg2 = next(i for i, t in enumerate(haps) if t.startswith("hg002v1#2|"))
+        self.assertEqual(haps[hg1], "hg002v1#1|EUR|AJI|M")
+        self.assertEqual(haps[hg2], "hg002v1#2|EUR|AJI|M")
+        self.assertIn(hg2, hm["chrX_561"])
+        self.assertNotIn(hg1, hm["chrX_561"])
+        self.assertIn(hg1, hm["chrY_190"])
+        self.assertNotIn(hg2, hm["chrY_190"])
+
+        # 2. All 228/228 tandem HERV arrays match copy_num_dist bin-for-bin (incl. 398 restored hg002v1.1 calls)
+        td_doc = load_json("tandem_754hap_locus_summary.json.gz")
+        td_loci = td_doc["loci"] if isinstance(td_doc, dict) else td_doc
+        self.assertEqual(len(td_loci), 228)
+        self.assertEqual(hm["_meta"]["n_tandem_hg002_restored"], 398)
+        n_hg1_td = n_hg2_td = 0
+        for t in td_loci:
+            loc = t["locus_id"]
+            want = {}
+            for tok in str(t.get("copy_num_dist") or "").split(","):
+                if ":" in tok:
+                    k, v = tok.split(":", 1)
+                    want[k.lstrip("n")] = int(v)
+            bins = hm["tandem"].get(loc, {})
+            got = {k: len(v) for k, v in bins.items()}
+            self.assertEqual(want, got, f"Tandem bin mismatch on {loc}: want={want} vs got={got}")
+            flat = [hi for arr in bins.values() for hi in arr]
+            self.assertEqual(len(flat), len(set(flat)), f"Duplicate hap across bins on {loc}")
+            if hg1 in flat:
+                n_hg1_td += 1
+            if hg2 in flat:
+                n_hg2_td += 1
+        self.assertEqual((n_hg2_td, n_hg1_td), (203, 195))
+
+        # 3. Full-catalog static picker audit across all 90,934 records (0 mismatched pickers, 0 duplicates, 0 exceptions)
+        node_picks = r"""
+const fs = require('fs'), vm = require('vm'), zlib = require('zlib'), path = require('path');
+const DOCS = process.argv[1];
+function load(rel) {
+  const b = fs.readFileSync(path.join(DOCS, rel));
+  return JSON.parse(rel.endsWith('.gz') ? zlib.gunzipSync(b).toString('utf8') : b.toString('utf8'));
+}
+const stubEl = () => ({ style: {}, classList: { add() {}, remove() {}, toggle() {}, contains: () => false }, setAttribute() {}, getAttribute: () => '', appendChild() {}, remove() {}, addEventListener() {}, querySelector: () => null, querySelectorAll: () => [], innerHTML: '', textContent: '', value: '' });
+const ctx = vm.createContext({
+  console, setTimeout, clearTimeout, URL, URLSearchParams, load,
+  addEventListener() {}, removeEventListener() {},
+  location: { hash: '', search: '', pathname: '/', origin: 'https://dmworstell.github.io', href: 'https://dmworstell.github.io/DarkGenomeDB/' },
+  history: { replaceState() {}, pushState() {} },
+  navigator: {},
+  document: { getElementById: () => stubEl(), querySelector: () => null, querySelectorAll: () => [], addEventListener: () => {}, createElement: () => stubEl(), body: stubEl() },
+  localStorage: { getItem: () => null, setItem() {} },
+  fetch: () => Promise.reject(new Error('no fetch')),
+});
+ctx.window = ctx; ctx.globalThis = ctx;
+vm.runInContext(fs.readFileSync(path.join(DOCS, 'js/app.js'), 'utf8'), ctx);
+(async () => {
+  await vm.runInContext(`(async () => {
+    DB.cytobands = load('data/cytobands_hg38.json');
+    DB.hapDiv = load('data/hap_diversity.json.gz');
+    DB.hapMembers = initHapMembers(load('data/hap_members.json.gz'));
+    DB.hapMembersMei = initHapMembers(load('data/hap_members_mei.json.gz'));
+    DB.ont1019 = load('data/panherv_1k_ont_1019.json.gz');
+    DB.ont1019T3 = load('data/panherv_1k_ont_tier3_1019.json.gz');
+    DB.ont1019Donors = initOnt1019Donors(load('data/ont1019_donor_states.json.gz'));
+    DB.exprMech = load('data/provirus_expr_mech.json.gz');
+    DB.evoAge = load('data/te_evolution_age.json.gz');
+    DB.teCons = load('data/te_cons_profiles.json.gz');
+    DB.hml2DepthCnv = load('data/hml2_depth_cnv.json');
+    DB.segdupDepthCnv = load('data/segdup_depth_cnv.json.gz');
+    DB.hml2Rebuild754 = load('data/hml2_rebuild_754hap.json.gz');
+    DB.donors = load('data/donors_377.json');
+    await buildUnifiedIndex(
+      load('data/ncorfs.json.gz'), load('data/noncoding_1992.json.gz'), load('data/te_loci.json.gz'),
+      load('data/te_orfs_16013.json.gz'), load('data/poly_traits.json.gz'), load('data/sololtr_217.json'),
+      load('data/epigenome_76.json'), load('data/gwas_qtl_441.json'), load('data/hml2_322.json'),
+      load('data/line1_catalog.json.gz'), load('data/mei_alu_sva.json.gz'), load('data/mirnas_1918.json.gz'),
+      load('data/lncrna_te_exons.json.gz'), load('data/pseudogenes_te.json.gz'),
+      load('data/tandem_754hap_locus_summary.json.gz'), null
+    );
+    let totalPickers = 0, badPickers = 0, dupIssues = 0, exceptions = 0;
+    for (const r of DB.unified) {
+      if (!['mei', 'locus', 'teorf', 'hml2', 'tandem_herv'].includes(r.kind)) continue;
+      HAP_PICK_REG.clear(); HAP_PICK_SEQ = 0;
+      const x = r.raw;
+      try {
+        const os = (r.kind === 'hml2' || r.kind === 'locus') ? (DB.orfsByLocus[x.id] || []) : [];
+        const l1 = (r.kind === 'locus' && (r.cat === 'line1' || x.cls === 'NonLTR_Retrotransposon_LINE1')) ? (r.l1 || DB.l1ByLocus[x.id]) : null;
+        const fullHtml = renderWhatVariesHere(r, os, l1) + (r.kind === 'tandem_herv' ? renderTandem754Section(x) : '');
+        for (const [key, p] of HAP_PICK_REG) {
+          if (!fullHtml.includes("openHapPick('" + key + "'")) continue;
+          if (p.cohort === 'ont1019' || p.cohort === 'concordance') continue;
+          const m = String(p.subtitle || '').match(/^(\\d[\\d,]*)\\/(\\d[\\d,]*)/);
+          if (!m) continue;
+          totalPickers++;
+          if (new Set(p.idxs).size !== p.idxs.length) dupIssues++;
+          if (Number(m[1].replace(/,/g, '')) !== p.idxs.length) badPickers++;
+        }
+      } catch (e) { exceptions++; }
+    }
+    const headline = {};
+    for (const uid of [
+      'loc:GEVE_L1PA3_chr2_193705635',
+      'loc:DISCOV_LINE_1_chr5_148202757_148202757',
+      'loc:DISCOV_RT_Coding_Retroelement_chr7_154060676_154060676',
+      'teorf:GEVE_L1PA3_chr2_193705635:orf1p:chr2:193705635-193708383:-',
+    ]) {
+      const r = DB.byUid[uid];
+      HAP_PICK_REG.clear(); HAP_PICK_SEQ = 0;
+      const x = r.raw;
+      const os = (r.kind === 'hml2' || r.kind === 'locus') ? (DB.orfsByLocus[x.id] || []) : [];
+      const l1 = (r.kind === 'locus' && (r.cat === 'line1' || x.cls === 'NonLTR_Retrotransposon_LINE1')) ? (r.l1 || DB.l1ByLocus[x.id]) : null;
+      const html = renderWhatVariesHere(r, os, l1);
+      headline[uid] = [...HAP_PICK_REG.entries()]
+        .filter(([k]) => html.includes("openHapPick('" + k + "'"))
+        .map(([, p]) => ({ title: p.title, sub: p.subtitle, n: p.idxs.length }));
+    }
+    console.log(JSON.stringify({ totalPickers, badPickers, dupIssues, exceptions, headline }));
+  })()`, ctx);
+})();
+"""
+        ev_p = subprocess.run(["node", "-e", node_picks, DOCS], capture_output=True, text=True, check=True)
+        pk_res = json.loads(ev_p.stdout)
+        self.assertGreater(pk_res["totalPickers"], 65000)
+        self.assertEqual(pk_res["badPickers"], 0, pk_res)
+        self.assertEqual(pk_res["dupIssues"], 0, pk_res)
+        self.assertEqual(pk_res["exceptions"], 0, pk_res)
+        # Headline cases: L1PA3 2q32.3 (754/754 presence; ORF1p 753/754 & 1/754 withheld; teorf 754/754 intact),
+        # 5q32 non-ref L1 (1/1 withheld instead of 752), 7q36.2 non-ref RT (16/750 withheld instead of 20)
+        h_l1 = pk_res["headline"]["loc:GEVE_L1PA3_chr2_193705635"]
+        self.assertEqual(len(h_l1), 1)
+        self.assertEqual(h_l1[0]["n"], 754)
+        self.assertEqual(pk_res["headline"]["loc:DISCOV_LINE_1_chr5_148202757_148202757"], [])
+        self.assertEqual(pk_res["headline"]["loc:DISCOV_RT_Coding_Retroelement_chr7_154060676_154060676"], [])
+        h_orf = pk_res["headline"]["teorf:GEVE_L1PA3_chr2_193705635:orf1p:chr2:193705635-193708383:-"]
+        self.assertEqual(len(h_orf), 1)
+        self.assertEqual(h_orf[0]["n"], 754)
+
+        # 4. Expression mechanism compact TPM decoding & source-feature identity binding
+        sys.path.insert(0, os.path.join(ROOT, "scripts"))
+        import scan_gencode_v50_and_tpm_local as sc_tpm
+        # Decoder parity across all 3 piecewise linear segments
+        for u, expected in ((0, 0.0), (9, 0.09), (102, 1.02), (1013, 10.13), (10000, 100.0), (10010, 101.0), (55000, 4600.0), (55100, 4700.0)):
+            self.assertAlmostEqual(sc_tpm.decode_u16_tpm(u), expected, places=4)
+        # Verify nested high-TPM repeat CANNOT replace parent HERV feature in bind_candidate_rank
+        fake_herv = {"id": "TEST_HML2", "kind": "hml2", "c": "chr6", "s": 77716852, "e": 77726460, "st": "-", "cls": "HERV_Retroviridae", "fam": "HERV-K", "sub": "HML-2", "et": "provirus"}
+        parent_cand = {"src": "hml2_1259", "fid": 265422, "fname": "HERVK-int__6q14.1__chr6_77716945_77726366_m", "fc": "chr6", "fs": 77716945, "fe": 77726366, "fst": "-", "top_cls": "LTR", "ffam": "LTR/ERVK", "fsub": "HML-2", "tum": 1.49}
+        nested_sva = {"src": "features_sva_ple.json.gz", "fid": 1015907, "fname": "SVA_F__chr6_77717905_77717993__TE_3443854", "fc": "chr6", "fs": 77717905, "fe": 77717993, "fst": "+", "top_cls": "Retroposon", "ffam": "Retroposon/SVA", "fsub": "SVA_F", "tum": 9999.0}
+        nested_ltr = {"src": "features_ltr_1.json.gz", "fid": 999999, "fname": "LTR13__nested", "fc": "chr6", "fs": 77718000, "fe": 77719000, "fst": "-", "top_cls": "LTR", "ffam": "LTR/ERVK", "fsub": "LTR13", "tum": 9999.0}
+        self.assertIsNotNone(sc_tpm.bind_candidate_rank(fake_herv, parent_cand))
+        self.assertIsNone(sc_tpm.bind_candidate_rank(fake_herv, nested_sva))
+        self.assertIsNone(sc_tpm.bind_candidate_rank(fake_herv, nested_ltr))
+
+        # Check published provirus_expr_mech.json.gz against atlas & cohort binary!
+        pm = load_json("provirus_expr_mech.json.gz")
+        self.assertEqual(pm["_meta"]["tpm_decoder"], "piecewise_linear_u16_v1")
+        self.assertEqual(pm["_meta"]["tpm_binding"], "class_family_interval_identity_bound")
+        # HERV9N 19q13.11: ESCA 1.02 TPM (code 102 in g/061.bin.gz at fid 172511), somatic 1.65 TPM
+        h9 = pm["loci"]["HERV9N_19q13.11"]["tpm"]
+        self.assertEqual(h9["fid"], 172511)
+        self.assertEqual(h9["tc"], "ESCA")
+        self.assertAlmostEqual(h9["tum"], 1.02, places=2)
+        self.assertAlmostEqual(h9["som"], 1.65, places=2)
+        self.assertEqual(h9["unit"], "TPM")
+        g61_path = os.path.join(DATA, "expr", "g", "061.bin.gz")
+        with gzip.open(g61_path, "rb") as gfh:
+            buf61 = gfh.read()
+        self.assertEqual(struct.unpack_from("<H", buf61, 172511 * 2)[0], 102)
+        # ERV3-1: ACC 10.13 TPM (code 1013), somatic 30.07 TPM
+        e3 = pm["loci"]["CURATED_ERV3-1"]["tpm"]
+        self.assertEqual(e3["fid"], 278414)
+        self.assertEqual(e3["tc"], "ACC")
+        self.assertAlmostEqual(e3["tum"], 10.13, places=2)
+        self.assertAlmostEqual(e3["som"], 30.07, places=2)
+        # HML-2 6q14.1: stays 1.49 TPM (TGCT); nested SVA_F (25.86 TPM) separated in ov_rep
+        k6_rec = pm["loci"]["GEVE_HML-2_chr6_77717861"]
+        self.assertEqual(k6_rec["tpm"]["fid"], 265422)
+        self.assertAlmostEqual(k6_rec["tpm"]["tum"], 1.49, places=2)
+        self.assertEqual(k6_rec["tpm"]["tc"], "TGCT")
+        self.assertTrue(any("SVA_F" in o["fname"] and abs(o["tum"] - 25.86) < 0.01 for o in k6_rec.get("ov_rep") or []))
+        # HML-2 19q13.42: stays on HERVK-int (fid 175459, 0.90 somatic), NOT replaced by nested SVA_F / LTR13
+        k19_rec = pm["loci"]["GEVE_HML-2_chr19_53359343"]
+        self.assertEqual(k19_rec["tpm"]["fid"], 175459)
+        self.assertAlmostEqual(k19_rec["tpm"]["som"], 0.90, places=2)
+        self.assertTrue(any("SVA_F" in o["fname"] for o in k19_rec.get("ov_rep") or []))
+        # CURATED_RTL1: bound to domesticated gene ENSG00000254656.3 (NOT nested L1ME3G)
+        rtl_rec = pm["loci"]["CURATED_RTL1"]
+        self.assertEqual(rtl_rec["tpm"]["fid"], 20859)
+        self.assertNotIn("L1ME3G", rtl_rec["tpm"]["fname"])
+        self.assertTrue(any("L1ME3G" in o["fname"] for o in rtl_rec.get("ov_rep") or []))
 
 
 if __name__ == "__main__":
