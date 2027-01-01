@@ -2043,6 +2043,90 @@ vm.runInContext(fs.readFileSync(path.join(DOCS, 'js/app.js'), 'utf8'), ctx);
             self.assertIn("prod_754hap_r3delta_20261212", ac["DISCOV_LINE_1_chr5_148202757_148202757"]["missing_pax_source"])
             self.assertIn("prod_754hap_r3delta_20261212", ac["DISCOV_RT_Coding_Retroelement_chr7_154060676_154060676"]["missing_pax_source"])
 
+        # 6) HGSVC3 MEI BED6 & BED9 coordinate convention:
+        #    - All 2,178 REF_POLY sites emit exact deleted element spans [POS, POS+SVLEN) (leading VCF anchor stripped)
+        #    - All 12,612 NONREF sites emit explicit 2-bp breakpoint-flanking windows [POS-1, POS+1)
+        meis_all = load_json("mei_alu_sva.json.gz")
+        ref_meis = [m for m in meis_all if m.get("src") == "REF_POLY"]
+        nr_meis = [m for m in meis_all if m.get("src") == "NONREF"]
+        self.assertEqual(len(ref_meis), 2178)
+        self.assertEqual(len(nr_meis), 12612)
+        for m in ref_meis:
+            self.assertEqual(m["e"] - m["s"] + 1, m["len"], f"REF_POLY 1-based span mismatch on {m['id']}")
+        for m in nr_meis:
+            self.assertEqual(m["e"] - m["s"], 1, f"NONREF 2-bp flanking span mismatch on {m['id']}")
+        # Verify actual JS exportUnifiedBed6 and exportUnifiedBed9 on representative REF_POLY & NONREF rows
+        node_bed = r"""
+const fs = require('fs'), vm = require('vm'), zlib = require('zlib'), path = require('path');
+const DOCS = process.argv[1];
+const meis = JSON.parse(zlib.gunzipSync(fs.readFileSync(path.join(DOCS, 'data/mei_alu_sva.json.gz'))).toString('utf8'));
+const src = fs.readFileSync(path.join(DOCS, 'js/app.js'), 'utf8');
+const s0 = src.indexOf('function getUnifiedBedInterval(');
+const e0 = src.indexOf('\nfunction exportUnmatched(', s0);
+const files = {};
+const ctx = {
+  isChm13OnlyRec: () => false,
+  dl: (fn, txt) => { files[fn] = txt; },
+  Math, Number, String, Array, Object,
+};
+vm.runInNewContext(src.slice(s0, e0), ctx);
+const sampleIds = [
+  'chr12-129099799-DEL-221',
+  'chr1-591438-DEL-313',
+  'chr1-1530532-DEL-319',
+  'chr1-683234-INS-2747',
+  'MEI_5131-chr17-5055892',
+];
+const recs = sampleIds.map(id => {
+  const m = meis.find(x => x.id === id);
+  return {
+    kind: 'mei', subId: m.id, name: `${m.sub} · ${m.c}`,
+    chrom: m.c, start: m.s, end: m.e, strand: m.st || '',
+    varTier: m.src === 'NONREF' ? 'nonref' : 'variable',
+    varLabel: m.src === 'NONREF' ? 'Non-ref' : 'Variable',
+    globalFreq: m.af, hasCcre: false, hasCnv: false, cat: m.cls.toLowerCase(), raw: m,
+  };
+});
+// Verify all 14,790 MEIs via getUnifiedBedInterval too
+let badRef = 0, badNr = 0;
+for (const m of meis) {
+  const iv = ctx.getUnifiedBedInterval({ kind: 'mei', start: m.s, end: m.e, raw: m });
+  if (m.src === 'REF_POLY') { if (iv.e0 - iv.s0 !== m.len) badRef++; }
+  else { if (iv.e0 - iv.s0 !== 2) badNr++; }
+}
+ctx.exportUnifiedBed6(recs, 'test_mei');
+ctx.exportUnifiedBed9(recs, 'test_mei');
+console.log(JSON.stringify({ badRef, badNr, bed6: files['test_mei_hg38.bed'].trim().split('\n'), bed9: files['test_mei_IGV_UCSC_hg38.bed'].trim().split('\n') }));
+"""
+        ev_b = subprocess.run(["node", "-e", node_bed, DOCS], capture_output=True, text=True, check=True)
+        bres = json.loads(ev_b.stdout)
+        self.assertEqual((bres["badRef"], bres["badNr"]), (0, 0), bres)
+        # Check chr12-129099799-DEL-221 exact 221-bp BED6 and BED9 coordinates: chr12 129099798 129100019
+        b6_0 = bres["bed6"][0].split("\t")
+        b9_0 = bres["bed9"][1].split("\t")
+        self.assertEqual((b6_0[0], int(b6_0[1]), int(b6_0[2]), int(b6_0[2]) - int(b6_0[1]), b6_0[5]), ("chr12", 129099798, 129100019, 221, "-"))
+        self.assertEqual((b9_0[0], int(b9_0[1]), int(b9_0[2]), int(b9_0[6]), int(b9_0[7]), int(b9_0[2]) - int(b9_0[1])), ("chr12", 129099798, 129100019, 129099798, 129100019, 221))
+        # Check chr1-591438-DEL-313 (313 bp) and chr1-1530532-DEL-319 (319 bp)
+        self.assertEqual((bres["bed6"][1].split("\t")[1], bres["bed6"][1].split("\t")[2]), ("591437", "591750"))
+        self.assertEqual((bres["bed6"][2].split("\t")[1], bres["bed6"][2].split("\t")[2]), ("1530531", "1530850"))
+        # Check chr1-683234-INS-2747 (2-bp breakpoint window 683232..683234) and MEI_5131-chr17-5055892 (5055891..5055893)
+        b6_nr1 = bres["bed6"][3].split("\t")
+        b9_nr1 = bres["bed9"][4].split("\t")
+        self.assertEqual((b6_nr1[0], int(b6_nr1[1]), int(b6_nr1[2]), int(b6_nr1[2]) - int(b6_nr1[1])), ("chr1", 683232, 683234, 2))
+        self.assertEqual((b9_nr1[0], int(b9_nr1[1]), int(b9_nr1[2]), int(b9_nr1[6]), int(b9_nr1[7])), ("chr1", 683232, 683234, 683232, 683234))
+        b6_nr2 = bres["bed6"][4].split("\t")
+        self.assertEqual((b6_nr2[0], int(b6_nr2[1]), int(b6_nr2[2]), int(b6_nr2[2]) - int(b6_nr2[1])), ("chr17", 5055891, 5055893, 2))
+        self.assertIn("2-bp breakpoint windows", bres["bed9"][0])
+        # Check manifest.json, summary.json, and index.html BED convention documentation
+        for doc_name, bc in (("summary.json", self.summary["bed_coordinate_convention"]), ("manifest.json", self.manifest["bed_coordinate_convention"])):
+            self.assertIn("chr12-129099799-DEL-221", bc["hgsvc3_ref_poly_2178"], doc_name)
+            self.assertIn("221 bp", bc["hgsvc3_ref_poly_2178"], doc_name)
+            self.assertIn("2-bp", bc["hgsvc3_nonref_12612"], doc_name)
+        with open(os.path.join(DOCS, "index.html"), encoding="utf-8") as fh_i:
+            idx_html = fh_i.read()
+        self.assertIn("2-bp breakpoint windows", idx_html)
+        self.assertIn("VCF anchor stripped", idx_html)
+
         # 4. Expression mechanism compact TPM decoding & source-feature identity binding
         sys.path.insert(0, os.path.join(ROOT, "scripts"))
         import scan_gencode_v50_and_tpm_local as sc_tpm

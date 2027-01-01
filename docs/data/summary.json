@@ -1,7 +1,7 @@
 {
   "build_date": "2026-12-31",
-  "release_id": "2026-12-31-85850eda",
-  "release_short_id": "85850eda",
+  "release_id": "2026-12-31-7a1acc3f",
+  "release_short_id": "7a1acc3f",
   "status": "Pre-alpha research build",
   "cohorts": {
     "domain_survey_377": {
@@ -425,6 +425,11 @@
         "missing_pax_source": "/cluster/tufts/coffinlab/dworst01/pan_herv_project/generations/prod_754hap_r3delta_20261212/ (combine.py unified pan_herv_orf_records.tsv & r3delta_locus_summary)"
       }
     }
+  },
+  "bed_coordinate_convention": {
+    "format": "0-based half-open GRCh38 [chromStart, chromEnd) for BED6 and BED9 (IGV/UCSC); 1-based closed [start_hg38, end_hg38] for TSV/CSV.",
+    "hgsvc3_ref_poly_2178": "Exact deleted reference element span with the shared 1-bp leading VCF anchor base stripped (1-based [POS+1, POS+SVLEN], BED [POS, POS+SVLEN), exact span == |SVLEN|; e.g., chr12-129099799-DEL-221 -> chr12:129099798-129100019 = 221 bp).",
+    "hgsvc3_nonref_12612": "2-bp GRCh38 breakpoint-flanking window [POS-1, POS+1) straddling the 0-bp insertion site between 1-based POS and POS+1 for IGV/UCSC display (e.g., chr1-683234-INS-2747 -> chr1:683232-683234 = 2 bp; inserted length 2,747 bp is reported in catalog/TSV)."
   },
   "noncoding_biotypes": {
     "3prime_overlapping_ncRNA": 4,

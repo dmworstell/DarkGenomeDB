@@ -168,10 +168,13 @@ def parse_hgsvc3_meis(pop_map):
 
                 pos = int(row["POS"])
                 if is_ref_del:
+                    # Standard VCF deletion: POS is the shared 1-bp leading anchor base (REF[0] == ALT[0], len(ALT) == 1).
+                    # Exact 1-based closed deleted element span is [POS + 1, POS + svlen] (0-based BED [POS, POS + svlen), exact span == svlen).
                     svlen = max(1, len(row["REF"]) - len(row["ALT"]))
-                    start, end = pos, pos + svlen
+                    start, end = pos + 1, pos + svlen
                     sub, ori, tsd, tail = cls, "", "", ""
                 else:
+                    # Non-reference insertion: 0 bp on GRCh38; store 1-based flanking bases [POS, POS + 1] -> 2-bp BED breakpoint window [POS - 1, POS + 1).
                     svlen = max(1, len(row["ALT"]) - len(row["REF"]))
                     start, end = pos, pos + 1
                     sub, ori, tsd, tail = parse_mei_subfamily(

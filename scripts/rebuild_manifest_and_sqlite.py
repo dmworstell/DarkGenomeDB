@@ -785,6 +785,19 @@ def main():
         "tag_tiers": tag_tier_counts,
         "trait_categories": trait_cat_counts,
         "hap_membership_coverage": (hm_doc.get("_meta") or {}).get("withheld_summary", {}),
+        "bed_coordinate_convention": {
+            "format": "0-based half-open GRCh38 [chromStart, chromEnd) for BED6 and BED9 (IGV/UCSC); 1-based closed [start_hg38, end_hg38] for TSV/CSV.",
+            "hgsvc3_ref_poly_2178": (
+                "Exact deleted reference element span with the shared 1-bp leading VCF anchor base stripped "
+                "(1-based [POS+1, POS+SVLEN], BED [POS, POS+SVLEN), exact span == |SVLEN|; e.g., "
+                "chr12-129099799-DEL-221 -> chr12:129099798-129100019 = 221 bp)."
+            ),
+            "hgsvc3_nonref_12612": (
+                "2-bp GRCh38 breakpoint-flanking window [POS-1, POS+1) straddling the 0-bp insertion site "
+                "between 1-based POS and POS+1 for IGV/UCSC display (e.g., chr1-683234-INS-2747 -> "
+                "chr1:683232-683234 = 2 bp; inserted length 2,747 bp is reported in catalog/TSV)."
+            ),
+        },
     }
     if "noncoding_biotypes" in old_summary:
         new_summary["noncoding_biotypes"] = dict(sorted(Counter(x.get("bt") for x in noncoding).items()))
@@ -988,6 +1001,7 @@ def main():
         "cohorts": new_summary["cohorts"],
         "counts": new_summary["counts"],
         "hap_membership_coverage": new_summary["hap_membership_coverage"],
+        "bed_coordinate_convention": new_summary["bed_coordinate_convention"],
         "deduplication_note": (
             f"Default browser catalog displays {browser_loci_total:,} catalog records (identifier-deduplicated across files, "
             f"NOT a count of distinct genomic loci or rows in a single SQLite table, because a transcript, an overlapping TE, "

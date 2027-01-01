@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>DarkGenomeDB — Human Dark-Genome Pangenome Atlas</title>
   <link rel="icon" type="image/svg+xml" href="img/favicon.svg" />
-  <link rel="stylesheet" href="css/style.css?r=85850eda" />
+  <link rel="stylesheet" href="css/style.css?r=7a1acc3f" />
 </head>
 <body>
 <svg xmlns="http://www.w3.org/2000/svg" style="display:none" aria-hidden="true">
@@ -303,8 +303,8 @@
                   <span id="export-scope-lbl">Export results:</span>
                   <button type="button" class="act-link" onclick="exportActiveTable('tsv')">TSV</button><span class="sep-dot">&middot;</span>
                   <button type="button" class="act-link" onclick="exportActiveTable('csv')">CSV</button><span class="sep-dot">&middot;</span>
-                  <button type="button" class="act-link" onclick="exportActiveTable('bed')">BED6</button><span class="sep-dot">&middot;</span>
-                  <button type="button" class="act-link" onclick="exportActiveTable('bed9')">IGV</button><span class="sep-dot">&middot;</span>
+                  <button type="button" class="act-link" onclick="exportActiveTable('bed')" data-tip="0-based half-open GRCh38 BED6||Exact element spans for reference-present loci (VCF leading anchor stripped on HGSVC3 deletions); 2-bp breakpoint-flanking windows [POS-1, POS+1) for non-reference insertions" title="0-based half-open GRCh38 BED6: exact element spans for reference-present loci (VCF anchor stripped on HGSVC3 deletions); 2-bp breakpoint windows [POS-1, POS+1) for non-reference insertions">BED6</button><span class="sep-dot">&middot;</span>
+                  <button type="button" class="act-link" onclick="exportActiveTable('bed9')" data-tip="0-based half-open GRCh38 BED9 (IGV/UCSC)||Exact element spans for reference-present loci (VCF leading anchor stripped on HGSVC3 deletions); 2-bp breakpoint-flanking windows [POS-1, POS+1) for non-reference insertions" title="0-based half-open GRCh38 BED9 (IGV/UCSC): exact element spans for reference-present loci (VCF anchor stripped on HGSVC3 deletions); 2-bp breakpoint windows [POS-1, POS+1) for non-reference insertions">IGV BED9</button><span class="sep-dot">&middot;</span>
                   <button type="button" class="act-link" onclick="exportActiveFasta()">FASTA</button>
                 </span>
               </div>
@@ -545,7 +545,7 @@
 
         <div class="sec-head">
           <h2>Curated download tables (full release slices)</h2>
-          <span class="note-line">TSV for R/Python &middot; CSV for spreadsheets &middot; BED6 for IGV/UCSC &middot; CC-BY 4.0</span>
+          <span class="note-line">TSV/CSV (1-based GRCh38) &middot; BED6/BED9 (0-based half-open: exact hg38 element spans, VCF anchor stripped on HGSVC3 ref deletions; 2-bp breakpoint windows [POS&minus;1, POS+1) for non-ref insertions) &middot; CC-BY 4.0</span>
         </div>
         <div class="table-wrap" style="margin-bottom:24px;">
           <table>
@@ -553,8 +553,8 @@
             <tbody>
               <tr>
                 <td><strong>Polymorphic Alu &amp; SVA elements</strong></td>
-                <td class="note-line">13,192 HGSVC3 Alu and SVA insertions/deletions with AFR–SAS frequencies, Fst, ENCODE cCREs, TFBS &amp; RNA-exon hits</td>
-                <td style="white-space:nowrap;"><button class="btn btn-sm" onclick="exportSlice('alu_sva','tsv')">TSV</button> <button class="btn btn-sm" onclick="exportSlice('alu_sva','csv')">CSV</button> <button class="btn btn-sm" onclick="exportSlice('alu_sva','bed')">BED6</button></td>
+                <td class="note-line">13,192 HGSVC3 Alu and SVA insertions/deletions with AFR–SAS frequencies, Fst, ENCODE cCREs, TFBS &amp; RNA-exon hits (BED6: exact deleted hg38 element spans on reference-present loci; 2-bp breakpoint windows [POS&minus;1, POS+1) on non-reference insertions)</td>
+                <td style="white-space:nowrap;"><button class="btn btn-sm" onclick="exportSlice('alu_sva','tsv')">TSV</button> <button class="btn btn-sm" onclick="exportSlice('alu_sva','csv')">CSV</button> <button class="btn btn-sm" onclick="exportSlice('alu_sva','bed')" title="0-based half-open BED6: exact hg38 element spans on ref-present loci; 2-bp breakpoint windows [POS-1, POS+1) on non-ref insertions">BED6</button></td>
               </tr>
               <tr>
                 <td><strong>Enhancer &amp; TFBS-overlapping TEs</strong></td>
@@ -764,7 +764,7 @@ curl "http://127.0.0.1:8010/api/panherv_1k_ont?flag=HUMAN_SPECIFIC_CONCORDANT_YO
   </footer>
 
   <div id="pan-tip" class="pan-tip" role="tooltip" aria-hidden="true"></div>
-  <script src="js/app.js?r=85850eda"></script>
-  <script src="js/expr.js?r=85850eda"></script>
+  <script src="js/app.js?r=7a1acc3f"></script>
+  <script src="js/expr.js?r=7a1acc3f"></script>
 </body>
 </html>
