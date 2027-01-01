@@ -640,12 +640,91 @@ def verify_5sp_freqs(pos_set, called_set, tr, prefix):
     return True
 
 
+WITHHELD_REASONS = {
+    1: {
+        "code": "orf_split_cutoff_mismatch",
+        "short": "ORF length-split cutoff mismatch",
+        "detail": (
+            "Stored per-haplotype extract (pax_all_te_haps.json.gz) used a legacy fixed aa threshold "
+            "(e.g., 287 aa for ORF1p, 1100 aa for ORF2p) instead of the 80% canonical threshold used in "
+            "tightened_nonhml2_orf_summary_754hap.tsv.gz; exact full-length vs. partial haplotype identities "
+            "require Pax pan_herv_clean_pfam_orfs_GRCh38.tsv.gz."
+        ),
+        "missing_source": "/cluster/tufts/coffinlab/dworst01/pan_herv_project/generations/prod_754hap_r2r3_20261211/published/GRCh38_clean_v2/pan_herv_clean_pfam_orfs_GRCh38.tsv.gz",
+    },
+    2: {
+        "code": "source_count_disagreement",
+        "short": "catalog vs. extraction manifest count disagreement",
+        "detail": (
+            "Published catalog summary count (02_master_locus_catalog_GRCh38.tsv / tightened_nonhml2_orf_summary_754hap.tsv.gz) "
+            "disagrees with raw extraction_status=='OK' counts in combined_extraction_manifest_GRCh38.tsv "
+            "(e.g., fail-closed ORF-stage technical_error or absence filtering in pan_herv/orf/combine.py); "
+            "exact haplotype identities require the Pax unified per-haplotype call table (pan_herv_orf_records.tsv)."
+        ),
+        "missing_source": "/cluster/tufts/coffinlab/dworst01/pan_herv_project/generations/prod_754hap_r3delta_20261212/ (combine.py unified pan_herv_orf_records.tsv & r3delta_locus_summary)",
+    },
+    3: {
+        "code": "hg002v1_het_ambiguous",
+        "short": "hg002v1 heterozygous or single-haplotype uncalled state unresolved locally",
+        "detail": (
+            "Displayed 754-haplotype count includes hg002v1 (maternal/paternal) in a heterozygous or "
+            "single-haplotype uncalled state not resolved by local 752-haplotype extracts or haplotype_genotypes_754.tsv.gz; "
+            "requires re-running scripts/extract_all_te_hap_members.py on Pax."
+        ),
+        "missing_source": "/cluster/tufts/coffinlab/dworst01/pan_herv_project/generations/prod_754hap_r2r3_20261211/extraction/GRCh38/per_assembly_manifests/ & pan_herv_clean_pfam_orfs_GRCh38.tsv.gz",
+    },
+    4: {
+        "code": "callable_set_unverified",
+        "short": "per-haplotype callable denominator set unverified locally",
+        "detail": (
+            "Exact per-haplotype callable set could not be uniquely matched to the locus callable count locally; "
+            "requires Pax per-assembly manifests."
+        ),
+        "missing_source": "/cluster/tufts/coffinlab/dworst01/pan_herv_project/generations/prod_754hap_r2r3_20261211/extraction/GRCh38/per_assembly_manifests/",
+    },
+    5: {
+        "code": "no_local_per_hap_source",
+        "short": "no local per-haplotype call record",
+        "detail": (
+            "No local per-haplotype call table covers this locus or ORF; exact identities require Pax "
+            "pan_herv_clean_pfam_orfs_GRCh38.tsv.gz or per-assembly manifests."
+        ),
+        "missing_source": "/cluster/tufts/coffinlab/dworst01/pan_herv_project/generations/prod_754hap_r2r3_20261211/published/GRCh38_clean_v2/pan_herv_clean_pfam_orfs_GRCh38.tsv.gz",
+    },
+    6: {
+        "code": "superpop_count_mismatch",
+        "short": "5-superpopulation verification mismatch",
+        "detail": (
+            "Local per-haplotype membership did not exactly reproduce Track 1b 5-superpopulation counts or frequencies; "
+            "withheld pending Pax re-extraction."
+        ),
+        "missing_source": "/cluster/tufts/coffinlab/dworst01/pan_herv_project/generations/prod_754hap_r2r3_20261211/published/GRCh38_clean_v2/pan_herv_clean_pfam_orfs_GRCh38.tsv.gz",
+    },
+}
+
+WHY_TO_CODE = {
+    "withheld_no_source": 5,
+    "withheld_5sp_mismatch": 6,
+    "withheld_hg002_ambig": 3,
+    "withheld_source_count_disagree": 2,
+    "withheld_callable_set_unverified": 4,
+    "withheld_split_cutoff_mismatch": 1,
+}
+
+LEGACY_CANON_MIN_FULL = {
+    "gag": 450, "capsid": 350, "pro": 200, "pol": 600, "env": 400,
+    "rec": 95, "np9": 65, "orf1p": 287, "orf2p": 1100, "orf2p_en": 200,
+}
+
 pax_p = STAGED / "pax_all_te_haps.json.gz"
 hp2_univ_out = {}
 pres_out = {}
 pres_verified_sets = {}  # cid -> (ones_set, zeros_set, univ_set)
 orfs_out = {}
 hp2_out = {}
+wh_pres_out = {}    # cid -> reason_code or [2, raw_ok, raw_call]
+wh_orfs_out = {}    # cid|ft -> reason_code
+wh_splits_out = {}  # cid|ft -> reason_code or [1, raw_full_cnt, legacy_cut, canon_80pct]
 pres_audit = Counter()
 orf_audit = Counter()
 orf_full_audit = Counter()
@@ -697,7 +776,7 @@ if pax_p.exists():
                     o_s = o_s & u_full
                     z_s = z_s & u_full
                     if len(o_s) == target_np and len(o_s) + len(z_s) == target_nh and verify_5sp_counts(o_s, o_s | z_s, dr):
-                        return o_s, z_s, "exact_geno754"
+                        return o_s, z_s, "exact_geno754", None
 
         # Next check pax["pres"] restricted to sex-gated u_full
         enc = None
@@ -707,36 +786,58 @@ if pax_p.exists():
                 break
         if enc is None:
             if target_np == target_nh == len(u_full) and verify_5sp_counts(u_full, u_full, dr):
-                return set(u_full), set(), "exact_fixed_universe"
-            return None, None, "withheld_no_source"
+                return set(u_full), set(), "exact_fixed_universe", None
+            return None, None, "withheld_no_source", None
 
         o_raw, z_raw = decode_pax_enc(enc, pax_u_idx, pax_remap)
         ones = o_raw & u_full
         zeros = z_raw & u_full
+        raw_info = (len(ones), len(ones) + len(zeros))
         dm = target_nh - (len(ones) + len(zeros))
         dnp = target_np - len(ones)
         dab = (target_nh - target_np) - len(zeros)
 
         if dm == 0 and dnp == 0 and dab == 0:
             if verify_5sp_counts(ones, ones | zeros, dr):
-                return ones, zeros, "exact_752_complete"
-            return None, None, "withheld_5sp_mismatch"
+                return ones, zeros, "exact_752_complete", None
+            return None, None, "withheld_5sp_mismatch", raw_info
 
         if dm == len(hg_extra) and dnp == len(hg_extra) and dab == 0:
             o_fin = ones | hg_extra
             if verify_5sp_counts(o_fin, o_fin | zeros, dr):
-                return o_fin, zeros, "exact_0dof_hg_pres"
-            return None, None, "withheld_5sp_mismatch"
+                return o_fin, zeros, "exact_0dof_hg_pres", None
+            return None, None, "withheld_5sp_mismatch", raw_info
 
         if dm == len(hg_extra) and dnp == 0 and dab == len(hg_extra):
             z_fin = zeros | hg_extra
             if verify_5sp_counts(ones, ones | z_fin, dr):
-                return ones, z_fin, "exact_0dof_hg_abs"
-            return None, None, "withheld_5sp_mismatch"
+                return ones, z_fin, "exact_0dof_hg_abs", None
+            return None, None, "withheld_5sp_mismatch", raw_info
 
         if 0 <= dm <= len(hg_extra) and 0 <= dnp <= dm and 0 <= dab <= dm:
-            return None, None, "withheld_hg002_ambig"
-        return None, None, "withheld_source_count_disagree"
+            return None, None, "withheld_hg002_ambig", raw_info
+        return None, None, "withheld_source_count_disagree", raw_info
+
+    nonref_by_member = {}
+    nr_p = PAN_DATA / "nonref_herv_473.json.gz"
+    if nr_p.exists():
+        with gzip.open(nr_p, "rt") as f:
+            for nr in json.load(f):
+                for m_id in str(nr.get("members") or "").split(";"):
+                    m_id = m_id.strip()
+                    if m_id and nr.get("nh"):
+                        nonref_by_member[m_id] = (int(nr.get("np") or 0), int(nr.get("nh") or 0))
+
+    def record_wh_pres(cid, why, raw_info, disp_np=None, disp_nh=None):
+        code = WHY_TO_CODE.get(why, 5)
+        if code == 2 and raw_info is not None:
+            rec = [2, int(raw_info[0]), int(raw_info[1])]
+            nr_pair = nonref_by_member.get(cid)
+            if nr_pair and (nr_pair[0] != disp_np or nr_pair[1] != disp_nh):
+                rec.extend([nr_pair[0], nr_pair[1]])
+            wh_pres_out[cid] = rec
+        else:
+            wh_pres_out[cid] = code
 
     seen_pres_ids = set()
     for x in te_loci_all:
@@ -753,12 +854,14 @@ if pax_p.exists():
                 if lg in denom_by and int(denom_by[lg]["n_haps_callable"]) == nh and int(denom_by[lg]["n_haps_ok"]) == np:
                     dr = denom_by[lg]
                     break
-        o_s, z_s, why = resolve_verified_pres(cid, ch, np, nh, cands, dr)
+        o_s, z_s, why, raw_info = resolve_verified_pres(cid, ch, np, nh, cands, dr)
         pres_audit[f"te_loci:{why}"] += 1
         if o_s is not None:
             u_full = chrom_univ_set(ch)
             pres_out[cid] = encode_binary_on_univ(o_s, z_s, u_full)
             pres_verified_sets[cid] = (o_s, z_s, u_full)
+        else:
+            record_wh_pres(cid, why, raw_info, np, nh)
 
     for x in hml2_all:
         cid = x["id"]
@@ -773,12 +876,14 @@ if pax_p.exists():
         dr = denom_by.get(cid)
         if dr is not None and (int(dr["n_haps_callable"]) != nh or int(dr["n_haps_ok"]) != np):
             dr = None
-        o_s, z_s, why = resolve_verified_pres(cid, ch, np, nh, cands, dr)
+        o_s, z_s, why, raw_info = resolve_verified_pres(cid, ch, np, nh, cands, dr)
         pres_audit[f"hml2:{why}"] += 1
         if o_s is not None:
             u_full = chrom_univ_set(ch)
             pres_out[cid] = encode_binary_on_univ(o_s, z_s, u_full)
             pres_verified_sets[cid] = (o_s, z_s, u_full)
+        else:
+            record_wh_pres(cid, why, raw_info, np, nh)
 
     for x in sololtr_all:
         cid = x["lid"]
@@ -792,12 +897,14 @@ if pax_p.exists():
         nh, np = int(dr["n_haps_callable"]), int(dr["n_haps_ok"])
         if nh <= 0:
             continue
-        o_s, z_s, why = resolve_verified_pres(cid, ch, np, nh, [cid], dr)
+        o_s, z_s, why, raw_info = resolve_verified_pres(cid, ch, np, nh, [cid], dr)
         pres_audit[f"sololtr:{why}"] += 1
         if o_s is not None:
             u_full = chrom_univ_set(ch)
             pres_out[cid] = encode_binary_on_univ(o_s, z_s, u_full)
             pres_verified_sets[cid] = (o_s, z_s, u_full)
+        else:
+            record_wh_pres(cid, why, raw_info, np, nh)
 
     # 5c. Source-validated 754-hap Pfam ORFs (exact n_int/nh AND exact n_full/n_part!)
     def find_tight_row(o, x):
@@ -853,6 +960,7 @@ if pax_p.exists():
 
         if called_verified is None or len(called_verified) != nh:
             orf_audit["withheld_callable_set_unverified"] += 1
+            wh_orfs_out[f"{lid}|{ft}"] = WHY_TO_CODE["withheld_callable_set_unverified"]
             continue
 
         # Resolve intact vs disrupted over called_verified
@@ -921,16 +1029,16 @@ if pax_p.exists():
                 why_orf = "withheld_source_count_disagree"
 
         if intact_fin is None:
-            orf_audit[why_orf or "withheld_no_source"] += 1
+            wcode = why_orf or "withheld_no_source"
+            orf_audit[wcode] += 1
+            wh_orfs_out[f"{lid}|{ft}"] = WHY_TO_CODE.get(wcode, 5)
             continue
 
         assert len(intact_fin) == ni and len(dis_fin) == (nh - ni) and not (intact_fin & dis_fin)
         orf_audit[why_orf] += 1
 
         # Encode [flag, minority] on chrom's sex-gated universe, plus optional missing list if called_verified != u_full
-        # Format for orfs[cid|ft]: [flag, list, miss_or_null, full_enc_or_omitted]
-        #Wait: keep compact & unambiguous! Store dict-free array:
-        #  [flag, list, miss_list_or_0] + ([full_enc] if verified full_enc else [])
+        # Format for orfs[cid|ft]: [flag, list, miss_list] + ([full_enc] if verified full_enc else [])
         miss_list = sorted(u_full - called_verified)
         if len(intact_fin) <= len(dis_fin):
             rec = [1, sorted(intact_fin), miss_list]
@@ -941,24 +1049,42 @@ if pax_p.exists():
         n_full = int(o.get("n_full") or 0)
         if 0 < n_full < ni:
             full_fin = None
-            if oenc is not None and len(oenc) >= 3 and isinstance(oenc[2], list) and len(oenc[2]) == 2 and oenc[2][0] in (0, 1):
+            why_split = None
+            raw_full_cnt = None
+            if oenc is None:
+                why_split = "withheld_no_source"
+            elif not (len(oenc) >= 3 and isinstance(oenc[2], list) and len(oenc[2]) == 2 and oenc[2][0] in (0, 1)):
+                why_split = "withheld_split_cutoff_mismatch"
+                raw_full_cnt = -1
+            else:
                 f_raw, _ = decode_pax_enc(oenc[2], pax_u_idx, pax_remap)
                 i752_f = intact_fin & pax_752_hi
                 hg_in_i = intact_fin - pax_752_hi
                 f752 = f_raw & i752_f
                 t752 = i752_f - f752
+                raw_full_cnt = len(f752)
                 dnf = n_full - len(f752)
                 dnt = (ni - n_full) - len(t752)
                 if dnf == 0 and dnt == 0 and not hg_in_i:
                     if verify_5sp_freqs(f752, called_verified, tr, "full"):
                         full_fin = f752
+                    else:
+                        why_split = "withheld_5sp_mismatch"
                 elif dnf == len(hg_in_i) and dnt == 0:
                     cand_f = f752 | hg_in_i
                     if verify_5sp_freqs(cand_f, called_verified, tr, "full"):
                         full_fin = cand_f
+                    else:
+                        why_split = "withheld_5sp_mismatch"
                 elif dnf == 0 and dnt == len(hg_in_i):
                     if verify_5sp_freqs(f752, called_verified, tr, "full"):
                         full_fin = f752
+                    else:
+                        why_split = "withheld_5sp_mismatch"
+                elif 0 <= dnf <= len(hg_in_i) and 0 <= dnt <= len(hg_in_i) and dnf + dnt == len(hg_in_i):
+                    why_split = "withheld_hg002_ambig"
+                else:
+                    why_split = "withheld_split_cutoff_mismatch"
             if full_fin is not None:
                 assert len(full_fin) == n_full and full_fin.issubset(intact_fin)
                 trunc_fin = intact_fin - full_fin
@@ -968,17 +1094,27 @@ if pax_p.exists():
                     rec.append([0, sorted(trunc_fin)])
                 orf_full_audit["verified_full_split"] += 1
             else:
-                orf_full_audit["withheld_full_split_mismatch"] += 1
+                orf_full_audit[why_split or "withheld_split_cutoff_mismatch"] += 1
+                scode = WHY_TO_CODE.get(why_split, 1)
+                if scode == 1:
+                    leg_cut = LEGACY_CANON_MIN_FULL.get(ft, 250)
+                    canon_80 = round(0.80 * float(o.get("canon_aa") or 0), 1)
+                    wh_splits_out[f"{lid}|{ft}"] = [1, int(raw_full_cnt if raw_full_cnt is not None else -1), int(leg_cut), canon_80]
+                else:
+                    wh_splits_out[f"{lid}|{ft}"] = scode
 
         orfs_out[f"{lid}|{ft}"] = rec
 
     print("Presence audit:", dict(pres_audit))
     print("ORF intact audit:", dict(orf_audit))
     print("ORF full/trunc split audit:", dict(orf_full_audit))
-    print(f"Verified outputs: pres={len(pres_out)}, orfs={len(orfs_out)}, hp2={len(hp2_out)}")
+    print(
+        f"Verified outputs: pres={len(pres_out)}, orfs={len(orfs_out)}, hp2={len(hp2_out)}; "
+        f"explicitly withheld: pres={len(wh_pres_out)}, orfs={len(wh_orfs_out)}, splits={len(wh_splits_out)}"
+    )
 
 # ------------------------------------------------------------------
-# 6. HML-2 locus ID -> canonical loc aliases
+# 6. HML-2 locus ID -> canonical loc aliases & withheld summary metadata
 # ------------------------------------------------------------------
 hml2_id_to_loc = {}
 with open(PAN_DATA / "hml2_322.json") as f:
@@ -986,10 +1122,89 @@ with open(PAN_DATA / "hml2_322.json") as f:
         if r.get("loc") and r["loc"] in hml2_members:
             hml2_id_to_loc[r["id"]] = r["loc"]
 
+def _sum_reason_codes(wh_dict):
+    c = Counter()
+    for v in wh_dict.values():
+        code = v[0] if isinstance(v, list) else int(v)
+        c[WITHHELD_REASONS[code]["code"]] += 1
+    return dict(sorted(c.items()))
+
+n_mixed_orfs_total = sum(1 for o in te_orfs_all if 0 < int(o.get("n_full") or 0) < int(o.get("n_int") or 0))
+n_mixed_base_withheld = sum(
+    1 for o in te_orfs_all
+    if 0 < int(o.get("n_full") or 0) < int(o.get("n_int") or 0)
+    and f"{o['lid']}|{str(o.get('ft') or '').lower()}" not in orfs_out
+)
+withheld_summary = {
+    "policy": "Zero-guesswork source validation: per-haplotype membership lists are published only when exact counts, sex-gated denominators, disjointness, and Track 1b 5-superpopulation summaries match with 0 degrees of freedom. Any missing or contradictory source is withheld and flagged explicitly in both the UI and release summary.",
+    "categories": {
+        "hml2_table_s5_structural": {"verified": len(hml2_members), "withheld": 0},
+        "tandem_herv_754hap": {"verified": len(tandem_members), "withheld": 0, "hg002v1_calls_restored": sum(hg002_restored_calls.values())},
+        "te_and_hml2_presence_754hap": {
+            "verified": len(pres_out),
+            "withheld": len(wh_pres_out),
+            "withheld_by_reason": _sum_reason_codes(wh_pres_out),
+        },
+        "te_orf_intact_754hap": {
+            "verified": len(orfs_out),
+            "withheld": len(wh_orfs_out),
+            "withheld_by_reason": _sum_reason_codes(wh_orfs_out),
+        },
+        "te_orf_mixed_full_vs_partial_splits": {
+            "total_mixed_orfs": n_mixed_orfs_total,
+            "verified": int(orf_full_audit.get("verified_full_split", 0)),
+            "withheld_split_only": len(wh_splits_out),
+            "withheld_base_orf_also_withheld": n_mixed_base_withheld,
+            "withheld_split_by_reason": _sum_reason_codes(wh_splits_out),
+        },
+        "hgsvc3_mei": {"verified": 14790, "withheld": 0, "explicit_unphased_third_slot_calls": 1602},
+    },
+    "reasons": {str(k): v for k, v in WITHHELD_REASONS.items()},
+    "audited_cases": {
+        "GEVE_L1PA3_chr2_193705635:orf1p_split": {
+            "locus_id": "GEVE_L1PA3_chr2_193705635",
+            "display_name": "L1PA3 2q32.3 (193.71 Mb)",
+            "verified_lists": ["754/754 presence", "754/754 any-Pfam-intact ORF1p", "738/754 orf2p_en", "745/754 pol"],
+            "withheld_list": "753/754 full-length ORF1p (>=270.4 aa; modal 271 aa, max 338 aa) vs. 1/754 partial (204 aa, 1 of 108 EUR haplotypes)",
+            "reason_code": "orf_split_cutoff_mismatch",
+            "contradictory_or_insufficient_local_files": [
+                "pax_all_te_haps.json.gz (legacy extract_all_te_hap_members.py used CANON_MIN_FULL['orf1p']=287 aa -> stored only 1 hap HG01479#2 at 338 aa, collapsing 271 aa and 204 aa together and omitting hg002v1)",
+                "tightened_nonhml2_orf_summary_754hap.tsv.gz & 04_orf_intactness_by_locus_GRCh38.tsv (aggregate counts only: eur_full=0.9907 = 107/108 EUR; no per-haplotype lengths)",
+            ],
+            "missing_pax_source": "/cluster/tufts/coffinlab/dworst01/pan_herv_project/generations/prod_754hap_r2r3_20261211/published/GRCh38_clean_v2/pan_herv_clean_pfam_orfs_GRCh38.tsv.gz",
+        },
+        "DISCOV_LINE_1_chr5_148202757_148202757": {
+            "locus_id": "DISCOV_LINE_1_chr5_148202757_148202757",
+            "display_name": "Non-ref L1_5prime_truncated_ORF2 5q32",
+            "verified_lists": [],
+            "withheld_list": "1/1 HPRC non-reference insertion presence",
+            "reason_code": "source_count_disagreement",
+            "contradictory_or_insufficient_local_files": [
+                "02_master_locus_catalog_GRCh38.tsv (catalog_source=HPRC_R3_netnew): 1 present / 1 interrogated / 0 absent",
+                "nonref_herv_master_754hap.tsv & nonref_herv_473.json.gz (NR_HERV_chr5_148202757, from r3_netnew_delta_GRCh38.tsv): discovery_support_haps=1 / 292 (max_len_bp=3143)",
+                "pax_all_te_haps.json.gz (from raw combined_extraction_manifest_GRCh38.tsv extraction_status=='OK', before pan_herv/orf/combine.py fail-closed ORF-stage technical_error filtering): 752/752 OK",
+            ],
+            "missing_pax_source": "/cluster/tufts/coffinlab/dworst01/pan_herv_project/generations/prod_754hap_r3delta_20261212/ (combine.py unified pan_herv_orf_records.tsv & r3delta_locus_summary)",
+        },
+        "DISCOV_RT_Coding_Retroelement_chr7_154060676_154060676": {
+            "locus_id": "DISCOV_RT_Coding_Retroelement_chr7_154060676_154060676",
+            "display_name": "Non-ref RVT_candidate 7q36.2",
+            "verified_lists": [],
+            "withheld_list": "16/750 HPRC non-reference insertion presence (734 absent)",
+            "reason_code": "source_count_disagreement",
+            "contradictory_or_insufficient_local_files": [
+                "02_master_locus_catalog_GRCh38.tsv (catalog_source=HPRC_R3_netnew): 16 present / 750 interrogated / 734 absent",
+                "pax_all_te_haps.json.gz (from raw combined_extraction_manifest_GRCh38.tsv extraction_status=='OK'/'Insertion_Absent', before pan_herv/orf/combine.py filtering and omitting hg002v1): 20 OK / 732 Insertion_Absent / 752 total",
+            ],
+            "missing_pax_source": "/cluster/tufts/coffinlab/dworst01/pan_herv_project/generations/prod_754hap_r3delta_20261212/ (combine.py unified pan_herv_orf_records.tsv & r3delta_locus_summary)",
+        },
+    },
+}
+
 payload = {
     "_meta": {
         "build_date": "2027-01-01",
-        "schema_ver": 2,
+        "schema_ver": 3,
         "n_haps": len(haps_list),
         "n_all754": len(all_754_idxs),
         "n_chrX_561": len(chrX_561_idxs),
@@ -999,8 +1214,13 @@ payload = {
         "n_tandem": len(tandem_members),
         "n_tandem_hg002_restored": sum(hg002_restored_calls.values()),
         "n_pres": len(pres_out),
+        "n_pres_withheld": len(wh_pres_out),
         "n_orfs": len(orfs_out),
+        "n_orfs_withheld": len(wh_orfs_out),
+        "n_orf_splits_verified": int(orf_full_audit.get("verified_full_split", 0)),
+        "n_orf_splits_withheld": len(wh_splits_out),
         "n_hp2": len(hp2_out),
+        "withheld_summary": withheld_summary,
     },
     "haps": haps_list,
     "all754": all_754_idxs,
@@ -1014,6 +1234,10 @@ payload = {
     "pres": pres_out,
     "orfs": orfs_out,
     "hp2": hp2_out,
+    "wh_reasons": {str(k): v for k, v in WITHHELD_REASONS.items()},
+    "wh_pres": wh_pres_out,
+    "wh_orfs": wh_orfs_out,
+    "wh_splits": wh_splits_out,
 }
 
 out_p = PAN_DATA / "hap_members.json.gz"

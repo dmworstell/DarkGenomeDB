@@ -1747,7 +1747,9 @@ console.log(JSON.stringify(ctx.out));
         self.assertNotIn("2× depth call", app_full)
         self.assertNotIn("3&prime; body bars", app_full)
         self.assertNotIn("inspect HiFi vs ONT QC above", app_full)
-        self.assertIn("2× split-read (unconfirmed)", app_full)
+        self.assertNotIn("2× split-read (unconfirmed)", app_full)
+        self.assertNotIn("unconfirmed &plusmn;20 kb split-read", app_full)
+        self.assertNotIn("ONT depth QC:", app_full)
         self.assertIn("Ref-matching (GRCh38 allele)", app_full)
         self.assertIn("internal Body bars", app_full)
         self.assertIn("function computeOnt1019HprcConcordance(", app_full)
@@ -1827,25 +1829,26 @@ console.log(JSON.stringify(ctx.out));
             capture_output=True, text=True, check=True,
         )
         couts = json.loads(ev2.stdout)
-        # 1q22 (hdc=37): 58 shared HPRC donors excluded -> 951 non-HPRC ONT donors; 53/58 agree (4 t2x split-read on P/P)
+        # 1q22: 58 shared HPRC donors excluded -> 951 non-HPRC ONT donors; non-tandem REF_PROVIRUS 2x split-read artifacts cleanly folded (57/58 agree, no unconfirmed UI noise)
         self.assertTrue(couts[0]["isDeduped"])
         self.assertEqual((couts[0]["allDonors"], couts[0]["nExcluded"]), (951, 58))
-        self.assertEqual(couts[0]["conc"], {"ov": 58, "ag": 53, "t2x": 4, "prov": 57})
+        self.assertEqual(couts[0]["conc"], {"ov": 58, "ag": 57, "t2x": 0, "prov": 57})
         self.assertIn("1000G ONT (non-HPRC)", couts[0]["structRow"])
-        self.assertIn("2× split-read (unconfirmed)", couts[0]["structRow"])
-        self.assertIn("ONT depth QC: 37 of 1,009", couts[0]["structRow"])
-        self.assertIn("HiFi vs ONT QC: 53/58 (91.4%)", couts[0]["structRow"])
+        self.assertNotIn("unconfirmed", couts[0]["structRow"].lower())
+        self.assertNotIn("2× split-read", couts[0]["structRow"])
+        self.assertNotIn("ONT depth QC", couts[0]["structRow"])
+        self.assertIn("HiFi vs ONT QC: 57/58 (98.3%)", couts[0]["structRow"])
         self.assertIn("1000G ONT (non-HPRC)", couts[0]["anc"])
-        # 3q13.2 (hdc=0): ONT's own zero-depth QC folds unconfirmed split-read calls -> 58/58 (100%)
+        # 3q13.2: non-tandem REF_PROVIRUS split-read calls folded -> 58/58 (100%), no noisy QC banner
         self.assertEqual(couts[1]["conc"], {"ov": 58, "ag": 58, "t2x": 0, "prov": 58})
-        self.assertIn("ONT depth QC:", couts[1]["structRow"])
+        self.assertNotIn("ONT depth QC", couts[1]["structRow"])
         self.assertNotIn("2× split-read", couts[1]["structRow"])
         # HERVH_17p12: 91 shared HPRC-377 donors excluded out of 1,013 called ONT donors -> 922 non-HPRC ONT donors; 91/91 exact match
         self.assertEqual((couts[2]["allDonors"], couts[2]["nExcluded"]), (922, 91))
         self.assertEqual(couts[2]["conc"], {"ov": 91, "ag": 91, "t2x": 0, "prov": 91})
-        # HERVH_1q31.1b (hdc=0): ONT zero-depth QC folds 11 unconfirmed split-read calls -> 90/90 (100%)
+        # HERVH_1q31.1b: split-read calls folded -> 90/90 (100%), no noisy QC banner
         self.assertEqual(couts[3]["conc"], {"ov": 90, "ag": 90, "t2x": 0, "prov": 90})
-        self.assertIn("ONT depth QC:", couts[3]["structRow"])
+        self.assertNotIn("ONT depth QC", couts[3]["structRow"])
         # HML-2_11q12.1 (GRCh38 LTR remnant): displays Ref-matching (GRCh38 allele) & high like-with-like concordance
         self.assertIn("Ref-matching (GRCh38 allele)", couts[4]["structRow"])
         self.assertGreaterEqual(couts[4]["conc"]["ag"] / max(1, couts[4]["conc"]["ov"]), 0.95)
@@ -1934,6 +1937,7 @@ vm.runInContext(fs.readFileSync(path.join(DOCS, 'js/app.js'), 'utf8'), ctx);
     DB.hml2DepthCnv = load('data/hml2_depth_cnv.json');
     DB.segdupDepthCnv = load('data/segdup_depth_cnv.json.gz');
     DB.hml2Rebuild754 = load('data/hml2_rebuild_754hap.json.gz');
+    DB.nonrefHerv = load('data/nonref_herv_473.json.gz');
     DB.donors = load('data/donors_377.json');
     await buildUnifiedIndex(
       load('data/ncorfs.json.gz'), load('data/noncoding_1992.json.gz'), load('data/te_loci.json.gz'),
@@ -1964,6 +1968,7 @@ vm.runInContext(fs.readFileSync(path.join(DOCS, 'js/app.js'), 'utf8'), ctx);
       } catch (e) { exceptions++; }
     }
     const headline = {};
+    const headlineHtml = {};
     for (const uid of [
       'loc:GEVE_L1PA3_chr2_193705635',
       'loc:DISCOV_LINE_1_chr5_148202757_148202757',
@@ -1976,11 +1981,13 @@ vm.runInContext(fs.readFileSync(path.join(DOCS, 'js/app.js'), 'utf8'), ctx);
       const os = (r.kind === 'hml2' || r.kind === 'locus') ? (DB.orfsByLocus[x.id] || []) : [];
       const l1 = (r.kind === 'locus' && (r.cat === 'line1' || x.cls === 'NonLTR_Retrotransposon_LINE1')) ? (r.l1 || DB.l1ByLocus[x.id]) : null;
       const html = renderWhatVariesHere(r, os, l1);
+      const staticHtml = (LOCUS_STRAT_STATE && LOCUS_STRAT_STATE.data && LOCUS_STRAT_STATE.data.staticRowsHtml) ? LOCUS_STRAT_STATE.data.staticRowsHtml : html;
+      headlineHtml[uid] = staticHtml;
       headline[uid] = [...HAP_PICK_REG.entries()]
-        .filter(([k]) => html.includes("openHapPick('" + k + "'"))
+        .filter(([k]) => staticHtml.includes("openHapPick('" + k + "'"))
         .map(([, p]) => ({ title: p.title, sub: p.subtitle, n: p.idxs.length }));
     }
-    console.log(JSON.stringify({ totalPickers, badPickers, dupIssues, exceptions, headline }));
+    console.log(JSON.stringify({ totalPickers, badPickers, dupIssues, exceptions, headline, headlineHtml }));
   })()`, ctx);
 })();
 """
@@ -1990,16 +1997,51 @@ vm.runInContext(fs.readFileSync(path.join(DOCS, 'js/app.js'), 'utf8'), ctx);
         self.assertEqual(pk_res["badPickers"], 0, pk_res)
         self.assertEqual(pk_res["dupIssues"], 0, pk_res)
         self.assertEqual(pk_res["exceptions"], 0, pk_res)
-        # Headline cases: L1PA3 2q32.3 (754/754 presence; ORF1p 753/754 & 1/754 withheld; teorf 754/754 intact),
-        # 5q32 non-ref L1 (1/1 withheld instead of 752), 7q36.2 non-ref RT (16/750 withheld instead of 20)
+        # Headline cases:
+        # 1) L1PA3 2q32.3: 754/754 presence + 754/754 all-intact ORF1p superset + 745/754 & 9/754 ORF2p (pol);
+        #    753/754 vs 1/754 ORF1p split explicitly flagged unavailable naming pan_herv_clean_pfam_orfs_GRCh38.tsv.gz
         h_l1 = pk_res["headline"]["loc:GEVE_L1PA3_chr2_193705635"]
-        self.assertEqual(len(h_l1), 1)
-        self.assertEqual(h_l1[0]["n"], 754)
+        self.assertEqual([p["n"] for p in h_l1], [754, 754, 745, 9])
+        html_l1 = pk_res["headlineHtml"]["loc:GEVE_L1PA3_chr2_193705635"]
+        self.assertIn("Haplotype list unavailable for 753/754 vs. 1/754 length split", html_l1)
+        self.assertIn("pan_herv_clean_pfam_orfs_GRCh38.tsv.gz", html_l1)
+        self.assertIn("View all 754 intact haplotypes", html_l1)
+        # 2) 5q32 non-ref L1: 0 HPRC pickers + explicit withheld notice naming both contradictory counts & Pax source
         self.assertEqual(pk_res["headline"]["loc:DISCOV_LINE_1_chr5_148202757_148202757"], [])
+        html_5q = pk_res["headlineHtml"]["loc:DISCOV_LINE_1_chr5_148202757_148202757"]
+        self.assertIn("HPRC haplotype list withheld", html_5q)
+        self.assertIn("1/1", html_5q)
+        self.assertIn("1/292", html_5q)
+        self.assertIn("752/752", html_5q)
+        self.assertIn("pan_herv_orf_records.tsv", html_5q)
+        # 3) 7q36.2 non-ref RT: 0 HPRC pickers + explicit withheld notice naming 16/750 vs 20/752 & Pax source
         self.assertEqual(pk_res["headline"]["loc:DISCOV_RT_Coding_Retroelement_chr7_154060676_154060676"], [])
+        html_7q = pk_res["headlineHtml"]["loc:DISCOV_RT_Coding_Retroelement_chr7_154060676_154060676"]
+        self.assertIn("HPRC haplotype list withheld", html_7q)
+        self.assertIn("16/750", html_7q)
+        self.assertIn("20/752", html_7q)
+        self.assertIn("pan_herv_orf_records.tsv", html_7q)
+        # 4) teorf 2q32.3 ORF1p row: verified 754/754 intact picker
         h_orf = pk_res["headline"]["teorf:GEVE_L1PA3_chr2_193705635:orf1p:chr2:193705635-193708383:-"]
         self.assertEqual(len(h_orf), 1)
         self.assertEqual(h_orf[0]["n"], 754)
+        # 5) Explicit withheld-list accounting present in hap_members.json.gz, summary.json, and manifest.json
+        for doc_name, cov in (
+            ("hap_members._meta", hm["_meta"]["withheld_summary"]),
+            ("summary.json", self.summary["hap_membership_coverage"]),
+            ("manifest.json", self.manifest["hap_membership_coverage"]),
+        ):
+            self.assertEqual(cov["categories"]["tandem_herv_754hap"]["verified"], 228, doc_name)
+            self.assertEqual(cov["categories"]["tandem_herv_754hap"]["withheld"], 0, doc_name)
+            self.assertGreater(cov["categories"]["te_and_hml2_presence_754hap"]["withheld"], 0, doc_name)
+            self.assertGreater(cov["categories"]["te_orf_mixed_full_vs_partial_splits"]["withheld_split_only"], 0, doc_name)
+            ac = cov["audited_cases"]
+            self.assertIn("GEVE_L1PA3_chr2_193705635:orf1p_split", ac, doc_name)
+            self.assertIn("DISCOV_LINE_1_chr5_148202757_148202757", ac, doc_name)
+            self.assertIn("DISCOV_RT_Coding_Retroelement_chr7_154060676_154060676", ac, doc_name)
+            self.assertIn("pan_herv_clean_pfam_orfs_GRCh38.tsv.gz", ac["GEVE_L1PA3_chr2_193705635:orf1p_split"]["missing_pax_source"])
+            self.assertIn("prod_754hap_r3delta_20261212", ac["DISCOV_LINE_1_chr5_148202757_148202757"]["missing_pax_source"])
+            self.assertIn("prod_754hap_r3delta_20261212", ac["DISCOV_RT_Coding_Retroelement_chr7_154060676_154060676"]["missing_pax_source"])
 
         # 4. Expression mechanism compact TPM decoding & source-feature identity binding
         sys.path.insert(0, os.path.join(ROOT, "scripts"))

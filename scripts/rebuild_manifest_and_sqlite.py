@@ -784,6 +784,7 @@ def main():
         "top_families": te_fam_counts,
         "tag_tiers": tag_tier_counts,
         "trait_categories": trait_cat_counts,
+        "hap_membership_coverage": (hm_doc.get("_meta") or {}).get("withheld_summary", {}),
     }
     if "noncoding_biotypes" in old_summary:
         new_summary["noncoding_biotypes"] = dict(sorted(Counter(x.get("bt") for x in noncoding).items()))
@@ -832,7 +833,24 @@ def main():
         "public_kidney_medulla_herv_tpm.json.gz": ("public kidney medulla vs cortex HERV TPM profile", f"Public normal human kidney RNA-seq (PRJNA638927 + PRJNA878298, n={kidney_doc.get('n_samples_done', 0)}/{kidney_doc.get('n_samples_total', 12)}) quantified with {kidney_doc.get('metric', 'EM TPM')} over unified 602,056-feature catalog (v2 clades)", len(kidney_doc.get("herv_rows", [])) if isinstance(kidney_doc, dict) else 0),
         "te_evolution_age.json.gz": ("TE evolutionary age, orthology, archaic & 1k-ONT record", "16-species UCSC v2 + 8 T2T-Primate assemblies, 4-genome archaic hominins (Altai/Vindija/Chagyrskaya/Denisova), 5'-3' LTR K2P divergence, Bayesian HML-2 dating v8, and 1k-ONT 932/976 validation", len(evo_doc.get("loci", {})) if isinstance(evo_doc, dict) else 0),
         "te_sunburst_nets.json.gz": ("TE sequence diversity & superpopulation sunburst network", "HPRC long-read KCON MSAs + HPRC Rel. 2 phased wave VCF haplotype diversity, TMRCA, Tajima's D & radial MST sunburst networks (strictly long-read)", len(sb_doc.get("loci", {})) if isinstance(sb_doc, dict) else 0),
-        "hap_members.json.gz": ("exact per-haplotype sample membership index", "Per-haplotype carrier/state/SV/ORF sample lists across HML-2 (584-hap Table S5 + 754-hap rebuild), 9,375 GRCh38 TE loci, 13,578 Pfam ORFs, 1,004 HPRC Rel. 2 SV loci, 2,098 polymorphic trait loci, and 228 tandem HERV arrays", len(hm_doc.get("haps", [])) if isinstance(hm_doc, dict) else 0),
+        "hap_members.json.gz": (
+            "exact per-haplotype sample membership index",
+            (
+                f"Source-validated per-haplotype carrier/state/SV/ORF sample lists across HML-2 "
+                f"({(hm_doc.get('_meta') or {}).get('n_hml2', 0)} loci), "
+                f"{(hm_doc.get('_meta') or {}).get('n_pres', 0):,} verified GRCh38 TE/HML-2 presence loci "
+                f"({(hm_doc.get('_meta') or {}).get('n_pres_withheld', 0):,} explicitly withheld), "
+                f"{(hm_doc.get('_meta') or {}).get('n_orfs', 0):,} verified Pfam ORFs "
+                f"({(hm_doc.get('_meta') or {}).get('n_orfs_withheld', 0):,} explicitly withheld; "
+                f"{(hm_doc.get('_meta') or {}).get('n_orf_splits_verified', 0)} mixed full/partial splits verified, "
+                f"{(hm_doc.get('_meta') or {}).get('n_orf_splits_withheld', 0)} split lists withheld), "
+                f"{(hm_doc.get('_meta') or {}).get('n_hp2', 0):,} HPRC Rel. 2 SV loci, "
+                f"{(hm_doc.get('_meta') or {}).get('n_poly', 0):,} polymorphic trait loci, and "
+                f"{(hm_doc.get('_meta') or {}).get('n_tandem', 0)}/228 tandem HERV arrays (incl. "
+                f"{(hm_doc.get('_meta') or {}).get('n_tandem_hg002_restored', 0)} restored HG002 calls)"
+            ),
+            len(hm_doc.get("haps", [])) if isinstance(hm_doc, dict) else 0,
+        ),
         "hap_members_mei.json.gz": ("exact per-haplotype HGSVC3 MEI membership index", "Lazy-loaded per-haplotype carrier/empty sample lists across all 14,790 HGSVC3 Alu, SVA, and LINE-1 MEIs", len(hm_mei_doc.get("mei", {})) if isinstance(hm_mei_doc, dict) else 0),
         "provirus_expr_mech.json.gz": ("GRCh38 HERV provirus expression & transcription mechanism profile", "Empirical 28,858-sample recount3 splice junctions, 24-cohort 6-window RNA-seq profiles, GENCODE v50 host/exon roles, RepeatMasker 4.2.4 5'/3' LTR structure, Burn et al. 2022 Table S1, and curated literature mechanisms", len(pm_doc.get("loci", {})) if isinstance(pm_doc, dict) else 0),
         "panherv_1k_ont_1019.json.gz": ("1000G ONT (1,019 donors) non-ref/tandem HERV locus", "1000 Genomes ONT long-read HERV insertion and provirus-deletion survey across 1,019 donors (1,180 polished non-ref/tandem loci across 27 superfamilies, 212 recurrent GRCh38 provirus deletion events [170 solo-LTR conversions + 42 empty-site deletions], 364 primate-orthology + internal-clock audited proviruses, 8/8 converged BEAST 2.6.6 chains, 183x age-vs-conversion gradient, CHM13v2.0 cross-check)", len(ph1k_doc.get("loci", [])) if isinstance(ph1k_doc, dict) else 0),
@@ -969,6 +987,7 @@ def main():
         "license": {"code": "MIT", "curated_data": "CC-BY 4.0"},
         "cohorts": new_summary["cohorts"],
         "counts": new_summary["counts"],
+        "hap_membership_coverage": new_summary["hap_membership_coverage"],
         "deduplication_note": (
             f"Default browser catalog displays {browser_loci_total:,} catalog records (identifier-deduplicated across files, "
             f"NOT a count of distinct genomic loci or rows in a single SQLite table, because a transcript, an overlapping TE, "
