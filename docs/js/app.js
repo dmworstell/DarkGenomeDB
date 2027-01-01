@@ -304,7 +304,7 @@ function trimText(s, max = 50) {
 }
 
 const PAN_BUILD_DATE = '2026-12-31';
-const PAN_RELEASE_ID = '2026-12-31-7a1acc3f';
+const PAN_RELEASE_ID = '2026-12-31-fb517a8e';
 const PAN_UNLOC_MSG = 'Unlocalized group. Locus frequency unavailable.';
 
 function isChm13OnlyRec(r) {
@@ -3160,7 +3160,7 @@ function applyBrowseBootstrap(boot) {
 function ensureBrowseBootstrapIfEmpty() {
   if (fullCatalogLoaded || catalogBootstrapOnly || DB.unified.length) return Promise.resolve(false);
   if (_bootstrapFetchPromise) return _bootstrapFetchPromise;
-  _bootstrapFetchPromise = fetchJsonMaybeGz('data/browse_bootstrap.json.gz?r=7a1acc3f', { immediate: true })
+  _bootstrapFetchPromise = fetchJsonMaybeGz('data/browse_bootstrap.json.gz?r=fb517a8e', { immediate: true })
     .then(boot => {
       if (!fullCatalogLoaded && !DB.unified.length && getActiveTabId() === 'browse' && browseView === 'elements' && !activeLookupMode) {
         return applyBrowseBootstrap(boot);
@@ -3175,20 +3175,20 @@ function ensureDetailData() {
   if (detailDataLoaded) return Promise.resolve();
   if (detailDataPromise) return detailDataPromise;
   detailDataPromise = Promise.all([
-    fetchJsonMaybeGz('data/donors_377.json?r=7a1acc3f'),
-    fetchJsonMaybeGz('data/fasta_catalog.json?r=7a1acc3f'),
-    fetchJsonMaybeGz('data/hap_diversity.json.gz?r=7a1acc3f'),
-    fetchJsonMaybeGz('data/hml2_gtex_burn2022.json.gz?r=7a1acc3f').catch(() => null),
-    fetchJsonMaybeGz('data/hml2_depth_cnv.json?r=7a1acc3f').catch(() => ({})),
-    fetchJsonMaybeGz('data/segdup_depth_cnv.json.gz?r=7a1acc3f').catch(() => ({ _meta: {}, loci: {} })),
-    fetchJsonMaybeGz('data/te_cons_profiles.json.gz?r=7a1acc3f').catch(() => ({ cons: {}, loci: {} })),
-    fetchJsonMaybeGz('data/te_evolution_age.json.gz?r=7a1acc3f').catch(() => ({ _meta: {}, loci: {}, by_id: {} })),
-    fetchJsonMaybeGz('data/te_sunburst_nets.json.gz?r=7a1acc3f').catch(() => ({ _meta: {}, loci: {}, by_id: {} })),
-    fetchJsonMaybeGz('data/hap_members.json.gz?r=7a1acc3f').catch(() => null),
-    fetchJsonMaybeGz('data/provirus_expr_mech.json.gz?r=7a1acc3f').catch(() => ({ _meta: {}, loci: {} })),
-    fetchJsonMaybeGz('data/panherv_1k_ont_1019.json.gz?r=7a1acc3f').catch(() => null),
-    fetchJsonMaybeGz('data/panherv_1k_ont_tier3_1019.json.gz?r=7a1acc3f').catch(() => null),
-    fetchJsonMaybeGz('data/ont1019_donor_states.json.gz?r=7a1acc3f').catch(() => null),
+    fetchJsonMaybeGz('data/donors_377.json?r=fb517a8e'),
+    fetchJsonMaybeGz('data/fasta_catalog.json?r=fb517a8e'),
+    fetchJsonMaybeGz('data/hap_diversity.json.gz?r=fb517a8e'),
+    fetchJsonMaybeGz('data/hml2_gtex_burn2022.json.gz?r=fb517a8e').catch(() => null),
+    fetchJsonMaybeGz('data/hml2_depth_cnv.json?r=fb517a8e').catch(() => ({})),
+    fetchJsonMaybeGz('data/segdup_depth_cnv.json.gz?r=fb517a8e').catch(() => ({ _meta: {}, loci: {} })),
+    fetchJsonMaybeGz('data/te_cons_profiles.json.gz?r=fb517a8e').catch(() => ({ cons: {}, loci: {} })),
+    fetchJsonMaybeGz('data/te_evolution_age.json.gz?r=fb517a8e').catch(() => ({ _meta: {}, loci: {}, by_id: {} })),
+    fetchJsonMaybeGz('data/te_sunburst_nets.json.gz?r=fb517a8e').catch(() => ({ _meta: {}, loci: {}, by_id: {} })),
+    fetchJsonMaybeGz('data/hap_members.json.gz?r=fb517a8e').catch(() => null),
+    fetchJsonMaybeGz('data/provirus_expr_mech.json.gz?r=fb517a8e').catch(() => ({ _meta: {}, loci: {} })),
+    fetchJsonMaybeGz('data/panherv_1k_ont_1019.json.gz?r=fb517a8e').catch(() => null),
+    fetchJsonMaybeGz('data/panherv_1k_ont_tier3_1019.json.gz?r=fb517a8e').catch(() => null),
+    fetchJsonMaybeGz('data/ont1019_donor_states.json.gz?r=fb517a8e').catch(() => null),
   ]).then(([donors, fasta, hapDiv, hml2Gtex, hml2DepthCnv, segdupDepthCnv, consProfiles, teEvo, teSunburst, hapMembers, provMech, panHerv1k, panHervT3, ont1019Donors]) => {
     DB.donors = donors;
     DB.fasta = fasta;
@@ -3258,22 +3258,22 @@ function ensureFullCatalog(isBackgroundExpr = false) {
   fullCatalogPromise = (async () => {
     try {
       const [cytobands, ncorfs, noncoding, loci, teorfs, traits, epigenome, gwas, hml2, line1, meis, mirnas, lncrnas, pseudos, fiberFire, tandemDoc] = await Promise.all([
-        fetchJsonMaybeGz('data/cytobands_hg38.json?r=7a1acc3f', fOpts),
-        fetchJsonMaybeGz('data/ncorfs.json.gz?r=7a1acc3f', fOpts),
-        fetchJsonMaybeGz('data/noncoding_1992.json.gz?r=7a1acc3f', fOpts),
-        fetchJsonMaybeGz('data/te_loci.json.gz?r=7a1acc3f', fOpts),
-        fetchJsonMaybeGz('data/te_orfs_16013.json.gz?r=7a1acc3f', fOpts),
-        fetchJsonMaybeGz('data/poly_traits.json.gz?r=7a1acc3f', fOpts),
-        fetchJsonMaybeGz('data/epigenome_76.json?r=7a1acc3f', fOpts),
-        fetchJsonMaybeGz('data/gwas_qtl_441.json?r=7a1acc3f', fOpts),
-        fetchJsonMaybeGz('data/hml2_322.json?r=7a1acc3f', fOpts),
-        fetchJsonMaybeGz('data/line1_catalog.json.gz?r=7a1acc3f', fOpts),
-        fetchJsonMaybeGz('data/mei_alu_sva.json.gz?r=7a1acc3f', fOpts),
-        fetchJsonMaybeGz('data/mirnas_1918.json.gz?r=7a1acc3f', fOpts),
-        fetchJsonMaybeGz('data/lncrna_te_exons.json.gz?r=7a1acc3f', fOpts),
-        fetchJsonMaybeGz('data/pseudogenes_te.json.gz?r=7a1acc3f', fOpts),
-        fetchJsonMaybeGz('data/fiberseq_fire.json.gz?r=7a1acc3f', fOpts).catch(() => ({ _meta: {}, loci: {} })),
-        fetchJsonMaybeGz('data/tandem_754hap_locus_summary.json.gz?r=7a1acc3f', fOpts).catch(() => ({ loci: [] })),
+        fetchJsonMaybeGz('data/cytobands_hg38.json?r=fb517a8e', fOpts),
+        fetchJsonMaybeGz('data/ncorfs.json.gz?r=fb517a8e', fOpts),
+        fetchJsonMaybeGz('data/noncoding_1992.json.gz?r=fb517a8e', fOpts),
+        fetchJsonMaybeGz('data/te_loci.json.gz?r=fb517a8e', fOpts),
+        fetchJsonMaybeGz('data/te_orfs_16013.json.gz?r=fb517a8e', fOpts),
+        fetchJsonMaybeGz('data/poly_traits.json.gz?r=fb517a8e', fOpts),
+        fetchJsonMaybeGz('data/epigenome_76.json?r=fb517a8e', fOpts),
+        fetchJsonMaybeGz('data/gwas_qtl_441.json?r=fb517a8e', fOpts),
+        fetchJsonMaybeGz('data/hml2_322.json?r=fb517a8e', fOpts),
+        fetchJsonMaybeGz('data/line1_catalog.json.gz?r=fb517a8e', fOpts),
+        fetchJsonMaybeGz('data/mei_alu_sva.json.gz?r=fb517a8e', fOpts),
+        fetchJsonMaybeGz('data/mirnas_1918.json.gz?r=fb517a8e', fOpts),
+        fetchJsonMaybeGz('data/lncrna_te_exons.json.gz?r=fb517a8e', fOpts),
+        fetchJsonMaybeGz('data/pseudogenes_te.json.gz?r=fb517a8e', fOpts),
+        fetchJsonMaybeGz('data/fiberseq_fire.json.gz?r=fb517a8e', fOpts).catch(() => ({ _meta: {}, loci: {} })),
+        fetchJsonMaybeGz('data/tandem_754hap_locus_summary.json.gz?r=fb517a8e', fOpts).catch(() => ({ loci: [] })),
       ]);
       const cytoIdx = buildCytobandIndex(cytobands);
       const yc = makeYieldCtrl(() => (catalogYieldUrgent ? { budgetMs: 12, delayMs: 0 } : { budgetMs: 8, delayMs: 8 }));
@@ -3424,7 +3424,7 @@ async function init() {
 
   if (isPlainBrowseLanding) {
     try {
-      const boot = await fetchJsonMaybeGz('data/browse_bootstrap.json.gz?r=7a1acc3f', { immediate: true });
+      const boot = await fetchJsonMaybeGz('data/browse_bootstrap.json.gz?r=fb517a8e', { immediate: true });
       if (applyBrowseBootstrap(boot)) {
         // Yield a frame so Chrome paints the exact first 50 rows and facet totals before starting background load
         await new Promise(r => (typeof requestAnimationFrame === 'function' ? requestAnimationFrame(() => setTimeout(r, 0)) : setTimeout(r, 0)));
@@ -5261,7 +5261,8 @@ function buildUnifiedExportRows(arr) {
 function getUnifiedBedInterval(r) {
   // 0-based half-open BED [s0, e0) from 1-based closed GRCh38 coordinates:
   // - Reference-present elements (incl. 2,178 HGSVC3 REF_POLY deletions, VCF leading anchor stripped): exact element span [start-1, end)
-  // - Non-reference insertions (0 bp on GRCh38; incl. 12,612 HGSVC3 NONREF MEIs): 2-bp breakpoint-flanking window [POS-1, POS+1)
+  // - HGSVC3 nonreference MEIs (12,612 loci): 2-bp breakpoint-flanking window [POS-1, POS+1)
+  // - Other nonreference insertion catalogs: 1-bp or 2-bp breakpoint interval following each source's coordinates (e.g., s==e -> 1 bp)
   const s0 = Math.max(0, r.start - 1);
   const e0 = Math.max(r.start, r.end || r.start + 1);
   return { s0, e0 };
@@ -5294,7 +5295,7 @@ function exportOrfFaa(arr, filenameBase) {
 function exportUnifiedBed9(arr, filenameBase) {
   const withCoords = arr.filter(r => !isChm13OnlyRec(r) && r.chrom && r.chrom.startsWith('chr') && r.start > 0);
   if (!withCoords.length) return;
-  const header = `track name="${filenameBase}" description="DarkGenomeDB dark-genome loci (hg38 0-based BED: exact reference spans; 2-bp breakpoint windows for non-ref insertions)" itemRgb="On"`;
+  const header = `track name="${filenameBase}" description="DarkGenomeDB dark-genome loci (hg38 0-based BED: exact reference spans; 2-bp breakpoint windows for HGSVC3 nonreference MEIs; source breakpoint intervals for other non-ref insertions)" itemRgb="On"`;
   const lines = [header].concat(withCoords.map(r => {
     const { s0, e0 } = getUnifiedBedInterval(r);
     const nm = `${r.name.replace(/\s+/g, '_')}|${r.ccre || r.varLabel.replace(/\s+/g, '_')}`;
@@ -8224,7 +8225,7 @@ function initOnt1019Donors(raw) {
 function ensureMeiHapMembers() {
   if (DB.hapMembersMei) return Promise.resolve(DB.hapMembersMei);
   if (meiHapPromise) return meiHapPromise;
-  meiHapPromise = fetchJsonMaybeGz('data/hap_members_mei.json.gz?r=7a1acc3f')
+  meiHapPromise = fetchJsonMaybeGz('data/hap_members_mei.json.gz?r=fb517a8e')
     .then(raw => {
       DB.hapMembersMei = initHapMembers(raw);
       return DB.hapMembersMei;
@@ -15711,13 +15712,13 @@ function buildPanHervT3Index(doc) {
 function ensurePanHerv1kOntData() {
   const p2 = DB.panHerv1kOnt
     ? Promise.resolve(DB.panHerv1kOnt)
-    : fetchJsonMaybeGz('data/panherv_1k_ont_1019.json.gz?r=7a1acc3f').catch(() => null).then(d => {
+    : fetchJsonMaybeGz('data/panherv_1k_ont_1019.json.gz?r=fb517a8e').catch(() => null).then(d => {
         if (d) { DB.panHerv1kOnt = d; DB.panHerv1kOntIdx = buildPanHerv1kOntIndex(d); }
         return d;
       });
   const p3 = DB.panHervT3
     ? Promise.resolve(DB.panHervT3)
-    : fetchJsonMaybeGz('data/panherv_1k_ont_tier3_1019.json.gz?r=7a1acc3f').catch(() => null).then(d => {
+    : fetchJsonMaybeGz('data/panherv_1k_ont_tier3_1019.json.gz?r=fb517a8e').catch(() => null).then(d => {
         if (d) { DB.panHervT3 = d; DB.panHervT3Idx = buildPanHervT3Index(d); }
         return d;
       });

@@ -1,8 +1,8 @@
 {
   "resource": "DarkGenomeDB",
   "build_date": "2026-12-31",
-  "release_id": "2026-12-31-7a1acc3f",
-  "release_short_id": "7a1acc3f",
+  "release_id": "2026-12-31-fb517a8e",
+  "release_short_id": "fb517a8e",
   "status": "Pre-alpha research build",
   "license": {
     "code": "MIT",
@@ -376,7 +376,8 @@
   "bed_coordinate_convention": {
     "format": "0-based half-open GRCh38 [chromStart, chromEnd) for BED6 and BED9 (IGV/UCSC); 1-based closed [start_hg38, end_hg38] for TSV/CSV.",
     "hgsvc3_ref_poly_2178": "Exact deleted reference element span with the shared 1-bp leading VCF anchor base stripped (1-based [POS+1, POS+SVLEN], BED [POS, POS+SVLEN), exact span == |SVLEN|; e.g., chr12-129099799-DEL-221 -> chr12:129099798-129100019 = 221 bp).",
-    "hgsvc3_nonref_12612": "2-bp GRCh38 breakpoint-flanking window [POS-1, POS+1) straddling the 0-bp insertion site between 1-based POS and POS+1 for IGV/UCSC display (e.g., chr1-683234-INS-2747 -> chr1:683232-683234 = 2 bp; inserted length 2,747 bp is reported in catalog/TSV)."
+    "hgsvc3_nonref_12612": "2-bp GRCh38 breakpoint-flanking window [POS-1, POS+1) straddling the 0-bp insertion site between 1-based POS and POS+1 for IGV/UCSC display (e.g., chr1-683234-INS-2747 -> chr1:683232-683234 = 2 bp; inserted length 2,747 bp is reported in catalog/TSV).",
+    "other_nonref_insertions": "Follow each upstream catalog's GRCh38 breakpoint interval converted via [start-1, max(start, end)) (1-bp point marker when start == end, e.g., DISCOV_LINE_1_chr5_148202757_148202757 -> chr5:148202756-148202757 = 1 bp; 2-bp window when end == start + 1)."
   },
   "deduplication_note": "Default browser catalog displays 77,030 catalog records (identifier-deduplicated across files, NOT a count of distinct genomic loci or rows in a single SQLite table, because a transcript, an overlapping TE, an ORF, and a regulatory annotation can share a physical interval): 314 HML-2 records (103 with structural summaries: 99 localized + 4 unlocalized buckets) + 9,173 TE loci (9,358 total minus 185 IDs overlapping hml2_322.json) + 14,790 MEIs + 1,918 miRNAs + 28,668 lncRNAs + 14,466 pseudogenes + 7,391 ncORF records (7,380 distinct IDs; 11 appear in two tracks) + 136 other ncRNAs (1,992 total minus 1,856 overlapping lncRNA/pseudogene tables) + 76 epigenome leads + 98 standalone classified tandem/segdup HERV arrays (168 total classified arrays minus 70 attached to overlapping GRCh38 HML-2/HERV records). The optional 13,904 per-ORF TE rows (te_orfs_16013.json.gz) are separate. All 213 records in sololtr_217.json are folded into hml2_322.json (28) and te_loci.json.gz (185).",
   "orf_calling_rules": {
@@ -1792,20 +1793,20 @@
   },
   "assets": {
     "index.html": {
-      "bytes": 86519,
-      "sha256": "333a478834a7d5e89282a9b7313ba4f681b335a1d87f997ce014a9a923cbb05a"
+      "bytes": 86932,
+      "sha256": "85f0be9c140cfdd5788a0200e652785dfd72ea725077b095e68eca3aab0f8d97"
     },
     "css/style.css": {
       "bytes": 57330,
       "sha256": "a1aeb147ce3945073e409ae387aaceb0cba425daefdf7d6e057f59c3844416e9"
     },
     "js/app.js": {
-      "bytes": 1019959,
-      "sha256": "5c440ed55c519e8c44bda0e0cbe5840ef6b35bf48f3043787ec202269e82173b"
+      "bytes": 1020123,
+      "sha256": "29c85eaefcd42c5740566d80dc66da73b9633f4fe2daf7a82a163a1b64e2084f"
     },
     "js/expr.js": {
       "bytes": 253253,
-      "sha256": "05b764c5613cce718e8654dfb19a3ebe13c657353a2810918c5c93bff4487729"
+      "sha256": "d815d57fe69954e34ec32000b2a0cdc04aad5a31962266ba1ce05552462a8e39"
     }
   },
   "files": {
@@ -2065,8 +2066,8 @@
       "record_unit": "summary document",
       "count": 1,
       "source_and_release": "DarkGenomeDB build 2026-12-31 (generated from live docs/data/)",
-      "bytes": 25298,
-      "sha256": "db47fd10c0eb8eb77f7383607c73bf69870dae1a061d5decf5d231e3e289ed6e"
+      "bytes": 25586,
+      "sha256": "c1cbe1014bf846ac233e78793122dd46b99b45a7d9f2bbea77563e676e6c198c"
     },
     "tandem_754hap_allele_catalog.tsv.gz": {
       "record_unit": "754-haplotype tandem HERV structural allele",

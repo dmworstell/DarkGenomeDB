@@ -1,7 +1,7 @@
 {
   "build_date": "2026-12-31",
-  "release_id": "2026-12-31-7a1acc3f",
-  "release_short_id": "7a1acc3f",
+  "release_id": "2026-12-31-fb517a8e",
+  "release_short_id": "fb517a8e",
   "status": "Pre-alpha research build",
   "cohorts": {
     "domain_survey_377": {
@@ -429,7 +429,8 @@
   "bed_coordinate_convention": {
     "format": "0-based half-open GRCh38 [chromStart, chromEnd) for BED6 and BED9 (IGV/UCSC); 1-based closed [start_hg38, end_hg38] for TSV/CSV.",
     "hgsvc3_ref_poly_2178": "Exact deleted reference element span with the shared 1-bp leading VCF anchor base stripped (1-based [POS+1, POS+SVLEN], BED [POS, POS+SVLEN), exact span == |SVLEN|; e.g., chr12-129099799-DEL-221 -> chr12:129099798-129100019 = 221 bp).",
-    "hgsvc3_nonref_12612": "2-bp GRCh38 breakpoint-flanking window [POS-1, POS+1) straddling the 0-bp insertion site between 1-based POS and POS+1 for IGV/UCSC display (e.g., chr1-683234-INS-2747 -> chr1:683232-683234 = 2 bp; inserted length 2,747 bp is reported in catalog/TSV)."
+    "hgsvc3_nonref_12612": "2-bp GRCh38 breakpoint-flanking window [POS-1, POS+1) straddling the 0-bp insertion site between 1-based POS and POS+1 for IGV/UCSC display (e.g., chr1-683234-INS-2747 -> chr1:683232-683234 = 2 bp; inserted length 2,747 bp is reported in catalog/TSV).",
+    "other_nonref_insertions": "Follow each upstream catalog's GRCh38 breakpoint interval converted via [start-1, max(start, end)) (1-bp point marker when start == end, e.g., DISCOV_LINE_1_chr5_148202757_148202757 -> chr5:148202756-148202757 = 1 bp; 2-bp window when end == start + 1)."
   },
   "noncoding_biotypes": {
     "3prime_overlapping_ncRNA": 4,

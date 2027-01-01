@@ -2116,15 +2116,24 @@ console.log(JSON.stringify({ badRef, badNr, bed6: files['test_mei_hg38.bed'].tri
         self.assertEqual((b9_nr1[0], int(b9_nr1[1]), int(b9_nr1[2]), int(b9_nr1[6]), int(b9_nr1[7])), ("chr1", 683232, 683234, 683232, 683234))
         b6_nr2 = bres["bed6"][4].split("\t")
         self.assertEqual((b6_nr2[0], int(b6_nr2[1]), int(b6_nr2[2]), int(b6_nr2[2]) - int(b6_nr2[1])), ("chr17", 5055891, 5055893, 2))
-        self.assertIn("2-bp breakpoint windows", bres["bed9"][0])
+        # BED9 header and HTML controls scope 2-bp breakpoint windows specifically to HGSVC3 nonreference MEIs
+        self.assertIn("2-bp breakpoint windows for HGSVC3 nonreference MEIs", bres["bed9"][0])
+        self.assertIn("source breakpoint intervals for other non-ref insertions", bres["bed9"][0])
+        # Check non-HGSVC3 point non-ref locus (5q32 L1: start==end==148202757 -> 1-bp BED [148202756, 148202757))
+        l5 = next(x for x in self.te_loci if x["id"] == "DISCOV_LINE_1_chr5_148202757_148202757")
+        self.assertEqual((l5["s"] - 1, max(l5["s"], l5["e"])), (148202756, 148202757))
         # Check manifest.json, summary.json, and index.html BED convention documentation
         for doc_name, bc in (("summary.json", self.summary["bed_coordinate_convention"]), ("manifest.json", self.manifest["bed_coordinate_convention"])):
             self.assertIn("chr12-129099799-DEL-221", bc["hgsvc3_ref_poly_2178"], doc_name)
             self.assertIn("221 bp", bc["hgsvc3_ref_poly_2178"], doc_name)
             self.assertIn("2-bp", bc["hgsvc3_nonref_12612"], doc_name)
+            self.assertIn("DISCOV_LINE_1_chr5_148202757_148202757", bc["other_nonref_insertions"], doc_name)
         with open(os.path.join(DOCS, "index.html"), encoding="utf-8") as fh_i:
             idx_html = fh_i.read()
         self.assertIn("2-bp breakpoint windows", idx_html)
+        self.assertIn("HGSVC3 nonreference MEIs", idx_html)
+        self.assertNotIn("2-bp breakpoint windows [POS-1, POS+1) for non-reference insertions", idx_html)
+        self.assertNotIn("2-bp breakpoint windows [POS&minus;1, POS+1) for non-ref insertions", idx_html)
         self.assertIn("VCF anchor stripped", idx_html)
 
         # 4. Expression mechanism compact TPM decoding & source-feature identity binding

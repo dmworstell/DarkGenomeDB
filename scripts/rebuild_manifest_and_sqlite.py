@@ -797,6 +797,11 @@ def main():
                 "between 1-based POS and POS+1 for IGV/UCSC display (e.g., chr1-683234-INS-2747 -> "
                 "chr1:683232-683234 = 2 bp; inserted length 2,747 bp is reported in catalog/TSV)."
             ),
+            "other_nonref_insertions": (
+                "Follow each upstream catalog's GRCh38 breakpoint interval converted via [start-1, max(start, end)) "
+                "(1-bp point marker when start == end, e.g., DISCOV_LINE_1_chr5_148202757_148202757 -> "
+                "chr5:148202756-148202757 = 1 bp; 2-bp window when end == start + 1)."
+            ),
         },
     }
     if "noncoding_biotypes" in old_summary:
