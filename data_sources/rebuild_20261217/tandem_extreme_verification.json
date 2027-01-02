@@ -760,6 +760,168 @@
         "dist_nearest_L": 876041,
         "dist_nearest_R": 570202
       }
+    },
+    {
+      "locus_id": "TH_084_HERVH_chr17_11971k",
+      "sample": "HG02642",
+      "hap": "hap1",
+      "n": 7,
+      "ctg": "chr17_haplotype1-0000016",
+      "s": 71400765,
+      "e": 71434169,
+      "span_bp": 33404,
+      "ont_flagger_noHap": {
+        "hits_pm10kb": [],
+        "dist_nearest_L": 11392765,
+        "dist_nearest_R": null
+      },
+      "hifi_flagger_noHap": {
+        "hits_pm10kb": [],
+        "dist_nearest_L": 31048765,
+        "dist_nearest_R": 4453831
+      },
+      "nucflag_flags": {
+        "hits_pm10kb": [],
+        "dist_nearest_L": 3896091,
+        "dist_nearest_R": 286757
+      },
+      "nucflag_all": {
+        "hits_pm10kb": [
+          {
+            "s": 70000000,
+            "e": 71720926,
+            "lbl": "correct"
+          }
+        ],
+        "dist_nearest_L": 1400765,
+        "dist_nearest_R": 286757
+      },
+      "ont_bam": {
+        "bam_contig": "chr17_haplotype1-0000016",
+        "n_primary_region": 95,
+        "n_supp_in_array": 0,
+        "n_clip_ge2kb_in_array": 1,
+        "n_span_any_500bp": 16,
+        "n_span_strict_1kb_mq20": 16,
+        "n_span_strict_maxindel_lt500": 16,
+        "span_strict_top": [
+          {
+            "qname": "0b242ec5-a3ed-430f-b71a-e80326186d7f",
+            "pos": 71183493,
+            "end": 71575036,
+            "mapq": 60,
+            "rspan": 391543,
+            "net_indel": -90,
+            "max_indel": 8
+          },
+          {
+            "qname": "449494ef-b47a-4363-baa1-0724e8d5e8fd",
+            "pos": 71227728,
+            "end": 71478890,
+            "mapq": 60,
+            "rspan": 251162,
+            "net_indel": -28,
+            "max_indel": 8
+          },
+          {
+            "qname": "f8237c65-088e-4073-a3f0-18f2aa1a7719",
+            "pos": 71390311,
+            "end": 71637406,
+            "mapq": 60,
+            "rspan": 247095,
+            "net_indel": -64,
+            "max_indel": 8
+          },
+          {
+            "qname": "20b3945b-4a38-4333-8398-a4a897667fa0",
+            "pos": 71216624,
+            "end": 71446065,
+            "mapq": 60,
+            "rspan": 229441,
+            "net_indel": -60,
+            "max_indel": 5
+          },
+          {
+            "qname": "7a70f666-ec1a-4267-8dac-d4e6d038bf61",
+            "pos": 71360687,
+            "end": 71584905,
+            "mapq": 60,
+            "rspan": 224218,
+            "net_indel": -48,
+            "max_indel": 7
+          },
+          {
+            "qname": "2894a4e5-a157-489b-9a10-ba4d2f8a08e8",
+            "pos": 71372045,
+            "end": 71592103,
+            "mapq": 60,
+            "rspan": 220058,
+            "net_indel": 253,
+            "max_indel": 298
+          },
+          {
+            "qname": "9554c3c8-c69a-4e51-a85e-533b04d430fd",
+            "pos": 71356135,
+            "end": 71570432,
+            "mapq": 60,
+            "rspan": 214297,
+            "net_indel": -97,
+            "max_indel": 7
+          },
+          {
+            "qname": "b37af964-4846-44e9-b9e1-c415af17053b",
+            "pos": 71323628,
+            "end": 71476608,
+            "mapq": 60,
+            "rspan": 152980,
+            "net_indel": -88,
+            "max_indel": 10
+          }
+        ],
+        "depth_all_L": 36.12,
+        "depth_all_core": 34.56,
+        "depth_all_R": 35.96,
+        "depth_all_ratio": 0.959
+      },
+      "hifi_bam": {
+        "bam_contig": "chr17_haplotype1-0000016",
+        "n_primary_region": 183,
+        "n_supp_in_array": 0,
+        "n_clip_ge2kb_in_array": 0,
+        "n_span_any_500bp": 0,
+        "n_span_strict_1kb_mq20": 0,
+        "n_span_strict_maxindel_lt500": 0,
+        "span_strict_top": [],
+        "depth_all_L": 42.57,
+        "depth_all_core": 43.96,
+        "depth_all_R": 38.02,
+        "depth_all_ratio": 1.091
+      },
+      "label": "TH_084_HERVH_n7_HG02642"
+    },
+    {
+      "label": "TH_176_HML2_n6_HG04115_R2R3",
+      "locus_id": "TH_176_HML2_chr7_4582k",
+      "sample": "HG04115",
+      "r2_ctg": "HG04115#1#CM086754.1",
+      "r2_span_bp": 51990,
+      "r3_span_bp": 51991,
+      "n": 6,
+      "r2_hifi_flagger": "Hap (0 flags across 58.6 Mb)",
+      "r2_ont_flagger": "Hap (0 flags across 48.9 Mb)",
+      "r2_nucflag_hifi": "correct (0 flags across 805 kb)"
+    },
+    {
+      "label": "TH_176_HML2_n5_HG03669_R2R3",
+      "locus_id": "TH_176_HML2_chr7_4582k",
+      "sample": "HG03669",
+      "r2_ctg": "HG03669#2#JBHDTE010000004.1",
+      "r2_span_bp": 26478,
+      "r2_n": 3,
+      "r3_span_bp": 43487,
+      "r3_n": 5,
+      "r2_ont_flagger_v12": "Col (3696000-3712000)",
+      "r2_nucflag_v102": "HET + COLLAPSE_OTHER (3689841-3718420)"
     }
   ],
   "quaak_r3_cnv_chm13_checks": {

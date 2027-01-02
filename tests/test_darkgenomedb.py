@@ -843,10 +843,14 @@ vm.runInNewContext(body, ctx);
     def test_wave2_20261218_profiles_repeats_and_freqs(self):
         # Consensus structural profiles + exact breaks + TSDs
         cp = load_json("te_cons_profiles.json.gz")
-        self.assertEqual(cp["n_profiles"], 7554)
+        self.assertEqual(cp["n_profiles"], 9312)
         loci = cp["loci"]
-        nonref_ids = {x["id"] for x in self.te_loci if x.get("rs") in ("ABSENT", "empty_site")}
-        self.assertEqual(sum(1 for lid in nonref_ids if lid in loci), 0)
+        nonref_l1_ids = {
+            x["id"] for x in self.te_loci
+            if x.get("rs") in ("ABSENT", "empty_site")
+            and (x.get("cls") == "NonLTR_Retrotransposon_LINE1" or x.get("fam") == "LINE-1")
+        }
+        self.assertEqual(sum(1 for lid in nonref_l1_ids if lid in loci), len(nonref_l1_ids))
         ervw = loci["CURATED_ERVW-1"]
         self.assertEqual(ervw["l5"][0], "LTR17")
         self.assertEqual(ervw["l3"][0], "LTR17")
@@ -1248,7 +1252,7 @@ Promise.all([expIsBlob ? captured.text() : Promise.resolve(expText), failPromise
         for nid in ("POLYLTR_LTR5_Hs_chr4_9979980", "POLYLTR_LTR5_chr6_26734078", "KCON_NOVEL_LTR5_Hs_chr10_132630708", "POLYLTR_LTR5_Hs_chr19_57485569"):
             self.assertTrue(any(x["id"] == nid and x.get("r754") for x in hml2), nid)
         cp_loci = load_json("te_cons_profiles.json.gz")["loci"]
-        self.assertEqual(sum(1 for v in cp_loci.values() if v.get("twin_primed")), 114)
+        self.assertEqual(sum(1 for v in cp_loci.values() if v.get("twin_primed")), 361)
         self.assertIn("strand_mismatch_note", cp_loci.get("POLYLTR_LTR12B_chrY_20083088", {}))
         self.assertIn("audit_pass2_20261218", self.manifest)
         self.assertIn("5&prime;-inverted (twin-primed) LINE-1", app_js)
@@ -2523,6 +2527,64 @@ console.log(JSON.stringify({
         self.assertEqual(res["k11qEnv"], 2, res)
         for k in ("h7pHasOntCol", "h7pHasGagCnt", "h7pHasLesion", "h7pHasAnc", "h7pNoOldCaveat", "h11qHasOntCol"):
             self.assertTrue(res[k], (k, res))
+
+    def test_whole_db_audit_fixes_20270102(self):
+        """Regression guard for 2027-01-02 whole-DB audit: 0 withheld HPRC pickers,
+        1,758 non-ref LINE-1 consensus/RM424 profiles, 0 Unknown TEs, 0 UNRESOLVED_OR_COMPLEX
+        solo-LTRs, 0 awaiting-BAM tandems, and resolved PHERV_INS_001159."""
+        # 1. Zero withheld HPRC haplotype picker lists
+        hm = load_json("hap_members.json.gz")
+        self.assertEqual(len(hm["wh_pres"]), 0)
+        self.assertEqual(len(hm["wh_orfs"]), 0)
+        self.assertEqual(len(hm["wh_splits"]), 0)
+        self.assertEqual(hm["_meta"]["n_pres_withheld"], 0)
+        self.assertEqual(hm["_meta"]["n_orfs_withheld"], 0)
+        self.assertEqual(hm["_meta"]["n_orf_splits_withheld"], 0)
+        self.assertIn("HML6_5q13.2e|pro", hm["orfs"])
+        self.assertEqual(len(hm["orfs"]["HML6_5q13.2e|pro"]), 4)
+        self.assertIn("DISCOV_ERVL_chr12_117748771_117749128|pol", hm["orfs"])
+        self.assertEqual(len(hm["orfs"]["DISCOV_ERVL_chr12_117748771_117749128|pol"]), 4)
+        self.assertIn("HML2_SCAN_00030", hm["pres"])
+
+        # 2. All 1,758 non-ref LINE-1s profiled (1,705 L1.3 + 53 RM424), 0 'consensus break alignment pending'
+        cp = load_json("te_cons_profiles.json.gz")
+        self.assertEqual(cp["n_profiles"], 9312)
+        self.assertIn("DISCOV_LINE_1_chr8_46619180_46619181", cp["loci"])
+        self.assertGreaterEqual(cp["loci"]["DISCOV_LINE_1_chr8_46619180_46619181"]["gb"]["orf2p"]["ns"], 5)
+        with open(os.path.join(DOCS, "js", "app.js"), encoding="utf-8") as fh:
+            app_js = fh.read()
+        self.assertNotIn("consensus break alignment pending", app_js)
+
+        # 3. Zero 'Unknown' TE loci or ORFs
+        self.assertEqual(sum(1 for x in self.te_loci if str(x.get("fam", "")).lower() == "unknown"), 0)
+        te_orfs = load_json("te_orfs_16013.json.gz")
+        self.assertEqual(sum(1 for x in te_orfs if str(x.get("fam", "")).lower() == "unknown"), 0)
+        by_id = {x["id"]: x for x in self.te_loci}
+        self.assertEqual(by_id["GEVE_Unknown_chr2_69960659"]["gn"], "ASPRV1")
+        self.assertEqual(by_id["GEVE_Unknown_chrX_52279581"]["sub"], "ERVL108-int")
+
+        # 4. Zero UNRESOLVED_OR_COMPLEX solo-LTRs across sololtr_217, hml2_322, poly_traits
+        for fn in ("sololtr_217.json", "hml2_322.json", "poly_traits.json.gz"):
+            self.assertNotIn("UNRESOLVED_OR_COMPLEX", json.dumps(load_json(fn)), fn)
+        sl_by_id = {x["lid"]: x for x in load_json("sololtr_217.json")}
+        self.assertEqual(sl_by_id["HML2_SCAN_00005"]["pur"], "PURE_SOLO_LTR")
+        self.assertEqual(sl_by_id["HML2_SCAN_00005"]["bp"], 968)
+        self.assertEqual(sl_by_id["HML2_SCAN_00021"]["pur"], "PURE_SOLO_LTR")
+        self.assertEqual(sl_by_id["HML2_SCAN_00021"]["bp"], 962)
+
+        # 5. Zero quaak_flank_clean_awaiting_bam tandems
+        td = load_json("tandem_754hap_locus_summary.json.gz")["loci"]
+        td_by_id = {x["locus_id"]: x for x in td}
+        self.assertNotIn("awaiting", json.dumps(td).lower())
+        self.assertEqual(td_by_id["TH_084_HERVH_chr17_11971k"]["raw_read_ver"]["status"], "ont_r10_confirmed")
+        self.assertEqual(td_by_id["TH_176_HML2_chr7_4582k"]["raw_read_ver"]["status"], "r2_r3_flagger_nucflag_confirmed")
+
+        # 6. Resolved PHERV_INS_001159 (0 UNRESOLVED_ORTHOLOGY_YOUNG_CLOCK)
+        ont = load_json("panherv_1k_ont_1019.json.gz")
+        self.assertNotIn("UNRESOLVED_ORTHOLOGY_YOUNG_CLOCK", json.dumps(ont))
+        p1159 = next(x for x in ont["loci"] if x["id"] == "PHERV_INS_001159")
+        self.assertEqual(p1159["flag"], "INSIDE_REF_ERV_TANDEM")
+        self.assertEqual(p1159["o_hi"], 6.4)
 
 
 if __name__ == "__main__":

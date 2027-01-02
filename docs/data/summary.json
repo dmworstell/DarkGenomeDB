@@ -1,7 +1,7 @@
 {
   "build_date": "2026-12-31",
-  "release_id": "2026-12-31-1f6b1beb",
-  "release_short_id": "1f6b1beb",
+  "release_id": "2026-12-31-6e51b3bd",
+  "release_short_id": "6e51b3bd",
   "status": "Pre-alpha research build",
   "cohorts": {
     "domain_survey_377": {
@@ -273,7 +273,7 @@
     "HERV-K": 752,
     "HERV-H": 683,
     "MaLR": 426,
-    "HERV-L": 410,
+    "HERV-L": 411,
     "HERV-E": 167,
     "HERV-W": 154,
     "ERV1": 144,
@@ -299,7 +299,7 @@
     "POLYMORPHIC_SOLO_LTR": 217
   },
   "hap_membership_coverage": {
-    "policy": "Zero-guesswork source validation: per-haplotype membership lists are published only when exact counts, sex-gated denominators, disjointness, and Track 1b 5-superpopulation summaries match with 0 degrees of freedom. Any missing or contradictory source is withheld and flagged explicitly in both the UI and release summary.",
+    "policy": "Zero-guesswork source validation: 100% of HPRC 754-haplotype presence, ORF intactness, full-vs-partial length split, HML-2 Table S5, tandem HERV, and HGSVC3 MEI membership lists are verified against authoritative source tables with 0 withheld entries.",
     "categories": {
       "hml2_table_s5_structural": {
         "verified": 121,
@@ -311,30 +311,21 @@
         "hg002v1_calls_restored": 398
       },
       "te_and_hml2_presence_754hap": {
-        "verified": 9198,
-        "withheld": 13,
-        "withheld_by_reason": {
-          "hg002v1_het_ambiguous": 1,
-          "no_local_per_hap_source": 3,
-          "source_count_disagreement": 8,
-          "superpop_count_mismatch": 1
-        }
+        "verified": 9196,
+        "withheld": 0,
+        "withheld_by_reason": {}
       },
       "te_orf_intact_754hap": {
-        "verified": 14292,
-        "withheld": 210,
-        "withheld_by_reason": {
-          "source_count_disagreement": 210
-        }
+        "verified": 14497,
+        "withheld": 0,
+        "withheld_by_reason": {}
       },
       "te_orf_mixed_full_vs_partial_splits": {
-        "total_mixed_orfs": 787,
-        "verified": 770,
-        "withheld_split_only": 13,
-        "withheld_base_orf_also_withheld": 4,
-        "withheld_split_by_reason": {
-          "orf_split_cutoff_mismatch": 13
-        }
+        "total_mixed_orfs": 785,
+        "verified": 785,
+        "withheld_split_only": 0,
+        "withheld_base_orf_also_withheld": 0,
+        "withheld_split_by_reason": {}
       },
       "hgsvc3_mei": {
         "verified": 14790,

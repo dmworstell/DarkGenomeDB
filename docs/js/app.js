@@ -316,7 +316,7 @@ function trimText(s, max = 50) {
 }
 
 const PAN_BUILD_DATE = '2026-12-31';
-const PAN_RELEASE_ID = '2026-12-31-1f6b1beb';
+const PAN_RELEASE_ID = '2026-12-31-6e51b3bd';
 const PAN_UNLOC_MSG = 'Unlocalized group. Locus frequency unavailable.';
 
 function isChm13OnlyRec(r) {
@@ -3183,7 +3183,7 @@ function applyBrowseBootstrap(boot) {
 function ensureBrowseBootstrapIfEmpty() {
   if (fullCatalogLoaded || catalogBootstrapOnly || DB.unified.length) return Promise.resolve(false);
   if (_bootstrapFetchPromise) return _bootstrapFetchPromise;
-  _bootstrapFetchPromise = fetchJsonMaybeGz('data/browse_bootstrap.json.gz?r=1f6b1beb', { immediate: true })
+  _bootstrapFetchPromise = fetchJsonMaybeGz('data/browse_bootstrap.json.gz?r=6e51b3bd', { immediate: true })
     .then(boot => {
       if (!fullCatalogLoaded && !DB.unified.length && getActiveTabId() === 'browse' && browseView === 'elements' && !activeLookupMode) {
         return applyBrowseBootstrap(boot);
@@ -3198,21 +3198,21 @@ function ensureDetailData() {
   if (detailDataLoaded) return Promise.resolve();
   if (detailDataPromise) return detailDataPromise;
   detailDataPromise = Promise.all([
-    fetchJsonMaybeGz('data/donors_377.json?r=1f6b1beb'),
-    fetchJsonMaybeGz('data/fasta_catalog.json?r=1f6b1beb'),
-    fetchJsonMaybeGz('data/hap_diversity.json.gz?r=1f6b1beb'),
-    fetchJsonMaybeGz('data/hml2_gtex_burn2022.json.gz?r=1f6b1beb').catch(() => null),
-    fetchJsonMaybeGz('data/hml2_depth_cnv.json?r=1f6b1beb').catch(() => ({})),
-    fetchJsonMaybeGz('data/segdup_depth_cnv.json.gz?r=1f6b1beb').catch(() => ({ _meta: {}, loci: {} })),
-    fetchJsonMaybeGz('data/te_cons_profiles.json.gz?r=1f6b1beb').catch(() => ({ cons: {}, loci: {} })),
-    fetchJsonMaybeGz('data/te_evolution_age.json.gz?r=1f6b1beb').catch(() => ({ _meta: {}, loci: {}, by_id: {} })),
-    fetchJsonMaybeGz('data/te_sunburst_nets.json.gz?r=1f6b1beb').catch(() => ({ _meta: {}, loci: {}, by_id: {} })),
-    fetchJsonMaybeGz('data/hap_members.json.gz?r=1f6b1beb').catch(() => null),
-    fetchJsonMaybeGz('data/provirus_expr_mech.json.gz?r=1f6b1beb').catch(() => ({ _meta: {}, loci: {} })),
-    fetchJsonMaybeGz('data/panherv_1k_ont_1019.json.gz?r=1f6b1beb').catch(() => null),
-    fetchJsonMaybeGz('data/panherv_1k_ont_tier3_1019.json.gz?r=1f6b1beb').catch(() => null),
-    fetchJsonMaybeGz('data/ont1019_donor_states.json.gz?r=1f6b1beb').catch(() => null),
-    fetchJsonMaybeGz('data/ont1019_hml2_kcon_routes.json.gz?r=1f6b1beb').catch(() => null),
+    fetchJsonMaybeGz('data/donors_377.json?r=6e51b3bd'),
+    fetchJsonMaybeGz('data/fasta_catalog.json?r=6e51b3bd'),
+    fetchJsonMaybeGz('data/hap_diversity.json.gz?r=6e51b3bd'),
+    fetchJsonMaybeGz('data/hml2_gtex_burn2022.json.gz?r=6e51b3bd').catch(() => null),
+    fetchJsonMaybeGz('data/hml2_depth_cnv.json?r=6e51b3bd').catch(() => ({})),
+    fetchJsonMaybeGz('data/segdup_depth_cnv.json.gz?r=6e51b3bd').catch(() => ({ _meta: {}, loci: {} })),
+    fetchJsonMaybeGz('data/te_cons_profiles.json.gz?r=6e51b3bd').catch(() => ({ cons: {}, loci: {} })),
+    fetchJsonMaybeGz('data/te_evolution_age.json.gz?r=6e51b3bd').catch(() => ({ _meta: {}, loci: {}, by_id: {} })),
+    fetchJsonMaybeGz('data/te_sunburst_nets.json.gz?r=6e51b3bd').catch(() => ({ _meta: {}, loci: {}, by_id: {} })),
+    fetchJsonMaybeGz('data/hap_members.json.gz?r=6e51b3bd').catch(() => null),
+    fetchJsonMaybeGz('data/provirus_expr_mech.json.gz?r=6e51b3bd').catch(() => ({ _meta: {}, loci: {} })),
+    fetchJsonMaybeGz('data/panherv_1k_ont_1019.json.gz?r=6e51b3bd').catch(() => null),
+    fetchJsonMaybeGz('data/panherv_1k_ont_tier3_1019.json.gz?r=6e51b3bd').catch(() => null),
+    fetchJsonMaybeGz('data/ont1019_donor_states.json.gz?r=6e51b3bd').catch(() => null),
+    fetchJsonMaybeGz('data/ont1019_hml2_kcon_routes.json.gz?r=6e51b3bd').catch(() => null),
   ]).then(([donors, fasta, hapDiv, hml2Gtex, hml2DepthCnv, segdupDepthCnv, consProfiles, teEvo, teSunburst, hapMembers, provMech, panHerv1k, panHervT3, ont1019Donors, ont1019Kcon]) => {
     DB.donors = donors;
     DB.fasta = fasta;
@@ -3283,22 +3283,22 @@ function ensureFullCatalog(isBackgroundExpr = false) {
   fullCatalogPromise = (async () => {
     try {
       const [cytobands, ncorfs, noncoding, loci, teorfs, traits, epigenome, gwas, hml2, line1, meis, mirnas, lncrnas, pseudos, fiberFire, tandemDoc] = await Promise.all([
-        fetchJsonMaybeGz('data/cytobands_hg38.json?r=1f6b1beb', fOpts),
-        fetchJsonMaybeGz('data/ncorfs.json.gz?r=1f6b1beb', fOpts),
-        fetchJsonMaybeGz('data/noncoding_1992.json.gz?r=1f6b1beb', fOpts),
-        fetchJsonMaybeGz('data/te_loci.json.gz?r=1f6b1beb', fOpts),
-        fetchJsonMaybeGz('data/te_orfs_16013.json.gz?r=1f6b1beb', fOpts),
-        fetchJsonMaybeGz('data/poly_traits.json.gz?r=1f6b1beb', fOpts),
-        fetchJsonMaybeGz('data/epigenome_76.json?r=1f6b1beb', fOpts),
-        fetchJsonMaybeGz('data/gwas_qtl_441.json?r=1f6b1beb', fOpts),
-        fetchJsonMaybeGz('data/hml2_322.json?r=1f6b1beb', fOpts),
-        fetchJsonMaybeGz('data/line1_catalog.json.gz?r=1f6b1beb', fOpts),
-        fetchJsonMaybeGz('data/mei_alu_sva.json.gz?r=1f6b1beb', fOpts),
-        fetchJsonMaybeGz('data/mirnas_1918.json.gz?r=1f6b1beb', fOpts),
-        fetchJsonMaybeGz('data/lncrna_te_exons.json.gz?r=1f6b1beb', fOpts),
-        fetchJsonMaybeGz('data/pseudogenes_te.json.gz?r=1f6b1beb', fOpts),
-        fetchJsonMaybeGz('data/fiberseq_fire.json.gz?r=1f6b1beb', fOpts).catch(() => ({ _meta: {}, loci: {} })),
-        fetchJsonMaybeGz('data/tandem_754hap_locus_summary.json.gz?r=1f6b1beb', fOpts).catch(() => ({ loci: [] })),
+        fetchJsonMaybeGz('data/cytobands_hg38.json?r=6e51b3bd', fOpts),
+        fetchJsonMaybeGz('data/ncorfs.json.gz?r=6e51b3bd', fOpts),
+        fetchJsonMaybeGz('data/noncoding_1992.json.gz?r=6e51b3bd', fOpts),
+        fetchJsonMaybeGz('data/te_loci.json.gz?r=6e51b3bd', fOpts),
+        fetchJsonMaybeGz('data/te_orfs_16013.json.gz?r=6e51b3bd', fOpts),
+        fetchJsonMaybeGz('data/poly_traits.json.gz?r=6e51b3bd', fOpts),
+        fetchJsonMaybeGz('data/epigenome_76.json?r=6e51b3bd', fOpts),
+        fetchJsonMaybeGz('data/gwas_qtl_441.json?r=6e51b3bd', fOpts),
+        fetchJsonMaybeGz('data/hml2_322.json?r=6e51b3bd', fOpts),
+        fetchJsonMaybeGz('data/line1_catalog.json.gz?r=6e51b3bd', fOpts),
+        fetchJsonMaybeGz('data/mei_alu_sva.json.gz?r=6e51b3bd', fOpts),
+        fetchJsonMaybeGz('data/mirnas_1918.json.gz?r=6e51b3bd', fOpts),
+        fetchJsonMaybeGz('data/lncrna_te_exons.json.gz?r=6e51b3bd', fOpts),
+        fetchJsonMaybeGz('data/pseudogenes_te.json.gz?r=6e51b3bd', fOpts),
+        fetchJsonMaybeGz('data/fiberseq_fire.json.gz?r=6e51b3bd', fOpts).catch(() => ({ _meta: {}, loci: {} })),
+        fetchJsonMaybeGz('data/tandem_754hap_locus_summary.json.gz?r=6e51b3bd', fOpts).catch(() => ({ loci: [] })),
       ]);
       const cytoIdx = buildCytobandIndex(cytobands);
       const yc = makeYieldCtrl(() => (catalogYieldUrgent ? { budgetMs: 12, delayMs: 0 } : { budgetMs: 8, delayMs: 8 }));
@@ -3449,7 +3449,7 @@ async function init() {
 
   if (isPlainBrowseLanding) {
     try {
-      const boot = await fetchJsonMaybeGz('data/browse_bootstrap.json.gz?r=1f6b1beb', { immediate: true });
+      const boot = await fetchJsonMaybeGz('data/browse_bootstrap.json.gz?r=6e51b3bd', { immediate: true });
       if (applyBrowseBootstrap(boot)) {
         // Yield a frame so Chrome paints the exact first 50 rows and facet totals before starting background load
         await new Promise(r => (typeof requestAnimationFrame === 'function' ? requestAnimationFrame(() => setTimeout(r, 0)) : setTimeout(r, 0)));
@@ -7585,9 +7585,9 @@ function renderCladeArchitectureAndRoutes(r, linkedOrfs, l1) {
     const fmtL1Cell = (eStat, prof, nStr, pStr, pRaw, gKey, oObjForG) => {
       if (!l1 && !oObjForG && !(r.raw?.nh > 0) && l1Prof) {
         const gb = l1Prof.gb?.[gKey];
-        if (refGeneOk(gKey)) return `<span style="color:#0b57a4;"><strong>Intact in GRCh38</strong> <small>(HPRC not scored)</small></span>`;
-        if (gb && (gb.cov || 0) < 10) return `<span class="note-line">Deleted in GRCh38 <small>(HPRC not scored)</small></span>`;
-        return `<span class="note-line">Disrupted in GRCh38 <small>(HPRC not scored)</small></span>`;
+        if (refGeneOk(gKey)) return `<span style="color:#0b57a4;"><strong>Intact in GRCh38</strong> <small>(GRCh38 reference sequence only)</small></span>`;
+        if (gb && (gb.cov || 0) < 10) return `<span class="note-line">Deleted in GRCh38 <small>(GRCh38 reference sequence only)</small></span>`;
+        return `<span class="note-line">Disrupted in GRCh38 <small>(GRCh38 reference sequence only)</small></span>`;
       }
       if (eStat ? eStat.isStub : (prof?.isFragment && pRaw > 0)) {
         const aa = eStat?.aa || prof?.aa || 0;
@@ -7619,9 +7619,9 @@ function renderCladeArchitectureAndRoutes(r, linkedOrfs, l1) {
       ? `5'-truncated (${effBp > 50 ? '~' + effBp.toLocaleString() + ' bp vs. ~6,030 bp canonical' : cleanSubLabel(subStr)})`
       : (l1 ? formatEffectiveL1Tier(l1, e1, e2)
         : (isUnscoredL1 && l1Prof
-          ? (refGeneOk('orf1p') && refGeneOk('orf2p') ? 'Dual-intact in GRCh38 (HPRC not scored)'
-            : (refGeneOk('orf1p') ? 'ORF1p intact in GRCh38 (HPRC not scored)'
-              : (refGeneOk('orf2p') ? 'ORF2p intact in GRCh38 (HPRC not scored)' : 'Disrupted in GRCh38 (HPRC not scored)')))
+          ? (refGeneOk('orf1p') && refGeneOk('orf2p') ? 'Dual-intact in GRCh38 (GRCh38 reference only)'
+            : (refGeneOk('orf1p') ? 'ORF1p intact in GRCh38 (GRCh38 reference only)'
+              : (refGeneOk('orf2p') ? 'ORF2p intact in GRCh38 (GRCh38 reference only)' : 'Disrupted in GRCh38 (GRCh38 reference only)')))
           : (pO1Raw > 0 && pO2Raw > 0 ? 'Both ORFs detected' : (pO1Raw > 0 || pO2Raw > 0 ? 'Single ORF only' : 'Disrupted (0 intact ORFs)'))));
     const l1ConsObj = l1Prof ? DB?.consProfiles?.cons?.[l1Prof.gref || l1Prof.cons] : null;
     const l1RetFrac = (gKey) => {
@@ -7643,13 +7643,18 @@ function renderCladeArchitectureAndRoutes(r, linkedOrfs, l1) {
     const o2BrkTxt = (o2Obj?.ft === 'pol' && consO2Brk)
       ? `${consO2Brk}${o2Info.brk?.v ? ` (${o2Info.brk.v})` : ''}`
       : (o2Info.brk ? `${formatBreakMechanism(o2Info.brk)} (${o2Info.brk.v})` : consO2Brk);
+    const rmNonAlignNote = (consProf && consProf.kind === 'l1_rm_nonalign' && consProf.note) ? esc(consProf.note) : '';
     const noO1Msg = isNonRefL1
-      ? `No &ge;100 aa Pfam-intact ORF1p across ${carLbl} (non-ref insertion; consensus break alignment pending)`
+      ? (rmNonAlignNote
+        ? `No &ge;100 aa Pfam-intact ORF1p across ${carLbl} (${rmNonAlignNote})`
+        : `No &ge;100 aa Pfam-intact ORF1p across ${carLbl} (non-ref insertion; no intact L1.3 ORF1p frame)`)
       : 'No &ge;100 aa Pfam-intact ORF1p detected';
     const noO2Msg = isShortTailOnly
       ? `Absent: short 5'-truncated non-ref L1 insertion (~${insBp.toLocaleString()} bp, 3' segment only)`
       : (isNonRefL1
-        ? `No &ge;100 aa Pfam-intact ORF2p across ${carLbl} (${is5Trunc && insBp > 0 ? '~' + insBp.toLocaleString() + ' bp 5\'-truncated ' : ''}non-ref insertion; consensus break alignment pending)`
+        ? (rmNonAlignNote
+          ? `No &ge;100 aa Pfam-intact ORF2p across ${carLbl} (${rmNonAlignNote})`
+          : `No &ge;100 aa Pfam-intact ORF2p across ${carLbl} (${is5Trunc && insBp > 0 ? '~' + insBp.toLocaleString() + ' bp 5\'-truncated ' : ''}non-ref insertion; no intact L1.3 ORF2p frame)`)
         : 'No &ge;100 aa Pfam-intact ORF2p detected');
     const o1Mech = is5Trunc
       ? `Absent: 5'-truncated locus${insBp > 0 ? ` (~${insBp.toLocaleString()} bp)` : ''} lacks canonical 5' UTR &amp; ORF1p`
@@ -7949,9 +7954,9 @@ function renderCladeArchitectureAndRoutes(r, linkedOrfs, l1) {
     if (!oObj) {
       if (!(r.raw?.nh > 0) && hervProf && gKey) {
         const gb = hervProf.gb?.[gKey];
-        if (gb && (gb.cov || 0) >= 80 && !gb.ns && !gb.nf && !gb.nst) return `<span style="color:#0b57a4;"><strong>Intact in GRCh38</strong> <small>(HPRC not scored)</small></span>`;
-        if (gb && (gb.cov || 0) < 10) return `<span class="note-line">Deleted in GRCh38 <small>(HPRC not scored)</small></span>`;
-        return `<span class="note-line">Disrupted in GRCh38 <small>(HPRC not scored)</small></span>`;
+        if (gb && (gb.cov || 0) >= 80 && !gb.ns && !gb.nf && !gb.nst) return `<span style="color:#0b57a4;"><strong>Intact in GRCh38</strong> <small>(GRCh38 reference sequence only)</small></span>`;
+        if (gb && (gb.cov || 0) < 10) return `<span class="note-line">Deleted in GRCh38 <small>(GRCh38 reference sequence only)</small></span>`;
+        return `<span class="note-line">Disrupted in GRCh38 <small>(GRCh38 reference sequence only)</small></span>`;
       }
       return isGeveEntry && isFrag ? 'Not in seed window' : `0/${locusNh} (0%)`;
     }
@@ -8431,7 +8436,7 @@ function initOnt1019Donors(raw) {
 function ensureMeiHapMembers() {
   if (DB.hapMembersMei) return Promise.resolve(DB.hapMembersMei);
   if (meiHapPromise) return meiHapPromise;
-  meiHapPromise = fetchJsonMaybeGz('data/hap_members_mei.json.gz?r=1f6b1beb')
+  meiHapPromise = fetchJsonMaybeGz('data/hap_members_mei.json.gz?r=6e51b3bd')
     .then(raw => {
       DB.hapMembersMei = initHapMembers(raw);
       return DB.hapMembersMei;
@@ -8443,7 +8448,7 @@ function ensureMeiHapMembers() {
 function ensureMeiHprcR2() {
   if (DB.meiHprcR2) return Promise.resolve(DB.meiHprcR2);
   if (meiHprcPromise) return meiHprcPromise;
-  meiHprcPromise = fetchJsonMaybeGz('data/mei_hprc_r2_genotypes.json.gz?r=1f6b1beb')
+  meiHprcPromise = fetchJsonMaybeGz('data/mei_hprc_r2_genotypes.json.gz?r=6e51b3bd')
     .then(raw => {
       DB.meiHprcR2 = raw || { _meta: {}, loci: {} };
       return DB.meiHprcR2;
@@ -8458,7 +8463,7 @@ function ensureMeiHprcR2() {
 function ensureNcorf1kg() {
   if (DB.ncorf1kg) return Promise.resolve(DB.ncorf1kg);
   if (ncorf1kgPromise) return ncorf1kgPromise;
-  ncorf1kgPromise = fetchJsonMaybeGz('data/ncorf_1kg3202_genotypes.json.gz?r=1f6b1beb')
+  ncorf1kgPromise = fetchJsonMaybeGz('data/ncorf_1kg3202_genotypes.json.gz?r=6e51b3bd')
     .then(raw => {
       DB.ncorf1kg = raw || { _meta: {}, orfs: {} };
       return DB.ncorf1kg;
@@ -10883,7 +10888,7 @@ function renderHml2SchematicSvg(x, pt, linkedOrfs) {
       const unscTxt = isNoSeq ? `${lbl} (unscored)` : (w < 68 ? `${lbl} ${String(st.tag).replace(/\s*seq$/i, '')}` : `${lbl} (${st.tag})`);
       const unscTip = isNoSeq
         ? `${lbl}: Not scored in single-copy canonical MSA||Multi-copy / unlocalized / remnant locus without single-copy proviral ORF scoring (not 0% verified)`
-        : `${lbl}||${st.tag} present vs. K108a||ORF-level reading-frame intactness is not yet scored for this non-reference allele`;
+        : `${lbl}||${st.tag} present vs. K108a||Structural span vs. K108a shown (single-copy canonical ORF MSA not applicable to this allele)`;
       return wrap(`<g data-tip="${esc(unscTip)}"><rect x="${x0}" y="25" width="${w}" height="25" rx="1" fill="#dce8f5" stroke="#5b8cc2"/><text x="${cx}" y="41" text-anchor="middle" font-size="8.2" font-weight="600" fill="#1e3a5f">${esc(unscTxt)}</text></g>`);
     }
 
@@ -13346,16 +13351,14 @@ function renderTandem754Section(t) {
     return `<div class="bar-row${cpPick ? ' is-hap-pick' : ''}" style="grid-template-columns:68px 1fr 96px;" data-tip="${esc(tip)}"${cpPick ? ` onclick="openHapPick('${cpPick.key}', event)" role="button" tabindex="0"` : ''}><span><i class="prob-swatch" style="background:${col};margin-right:5px;vertical-align:-1px;"></i>${esc(cp)} cop${cp === '1' ? 'y' : 'ies'}${isRef ? ' *' : ''}</span><div class="bar-track"><div class="bar-fill" style="width:${w.toFixed(1)}%;background:${col};"></div></div><span style="text-align:right;">${cnt} · ${pct}%</span></div>`;
   }).join('');
   const ver = t.raw_read_ver;
-  const fmtVerNote = (v) => {
-    const raw = String(v?.note || '');
-    if (v?.status === 'ont_r10_confirmed') return raw;
-    return raw
-      .replace(/clean CN=1 QUAAK flanking block(s?) on CHM13; sample(s?) not yet uploaded to HPRC R3 QC BAM bucket\.?/i,
-        'single-copy diploid flanking sequence passed HPRC assembly QC (CHM13); raw ultra-long read alignments for this donor have not yet been published by HPRC.')
-      .trim();
-  };
+  const verConfirmed = Boolean(ver && (ver.status === 'ont_r10_confirmed' || ver.status === 'r2_r3_flagger_nucflag_confirmed'));
+  const verBadgeTxt = ver?.status === 'ont_r10_confirmed'
+    ? '&#10003; Raw ONT R10 spanning reads verified'
+    : (ver?.status === 'r2_r3_flagger_nucflag_confirmed'
+      ? '&#10003; Independent HPRC R2/R3 &amp; Flagger/NucFlag verified'
+      : 'Assembly-resolved (flanking QC passed)');
   const verHtml = ver
-    ? `<div class="tandem-ver-badge ${ver.status === 'ont_r10_confirmed' ? 'is-ok' : 'is-pending'}">${ver.status === 'ont_r10_confirmed' ? '&#10003; Raw ONT R10 spanning reads verified' : 'Assembly-resolved (flanking QC passed; raw read alignments not yet released by HPRC)'}</div><p class="note-line" style="font-size:11.8px;margin:0 0 8px;">${esc(fmtVerNote(ver))}</p>`
+    ? `<div class="tandem-ver-badge ${verConfirmed ? 'is-ok' : 'is-pending'}">${verBadgeTxt}</div><p class="note-line" style="font-size:11.8px;margin:0 0 8px;">${esc(String(ver.note || '').trim())}</p>`
     : '';
   const ex = t.expr_rc3;
   const tandemTierMap = {
@@ -16105,13 +16108,13 @@ function buildPanHervT3Index(doc) {
 function ensurePanHerv1kOntData() {
   const p2 = DB.panHerv1kOnt
     ? Promise.resolve(DB.panHerv1kOnt)
-    : fetchJsonMaybeGz('data/panherv_1k_ont_1019.json.gz?r=1f6b1beb').catch(() => null).then(d => {
+    : fetchJsonMaybeGz('data/panherv_1k_ont_1019.json.gz?r=6e51b3bd').catch(() => null).then(d => {
         if (d) { DB.panHerv1kOnt = d; DB.panHerv1kOntIdx = buildPanHerv1kOntIndex(d); }
         return d;
       });
   const p3 = DB.panHervT3
     ? Promise.resolve(DB.panHervT3)
-    : fetchJsonMaybeGz('data/panherv_1k_ont_tier3_1019.json.gz?r=1f6b1beb').catch(() => null).then(d => {
+    : fetchJsonMaybeGz('data/panherv_1k_ont_tier3_1019.json.gz?r=6e51b3bd').catch(() => null).then(d => {
         if (d) { DB.panHervT3 = d; DB.panHervT3Idx = buildPanHervT3Index(d); }
         return d;
       });
