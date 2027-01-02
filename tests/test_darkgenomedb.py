@@ -55,9 +55,9 @@ class TestDarkGenomeDB(unittest.TestCase):
         self.assertEqual(self.manifest["build_date"], "2026-12-31")
         self.assertEqual(self.summary["build_date"], "2026-12-31")
         self.assertNotIn("version", self.summary)
-        self.assertEqual(self.manifest["counts"]["browser_catalog_records"], 76879)
+        self.assertEqual(self.manifest["counts"]["browser_catalog_records"], 76869)
         self.assertEqual(self.manifest["counts"]["te_loci_overlapping_hml2_deduped"], 185)
-        self.assertEqual(self.manifest["counts"]["pfam_te_orfs_optional"], 14506)
+        self.assertEqual(self.manifest["counts"]["pfam_te_orfs_optional"], 14497)
         for fname, info in self.manifest["files"].items():
             fp = os.path.join(DATA, fname)
             self.assertTrue(os.path.isfile(fp), fname)
@@ -76,8 +76,8 @@ class TestDarkGenomeDB(unittest.TestCase):
             counts,
             {
                 "ncorfs": 7391,
-                "te_loci": 9208,
-                "te_orfs": 14506,
+                "te_loci": 9198,
+                "te_orfs": 14497,
                 "poly_traits": 2432,
                 "noncoding_genes": 1992,
                 "epigenome": 76,
@@ -376,7 +376,7 @@ console.log(JSON.stringify({ k102: run(p.k102), k107: run(p.k107), k3q: run(p.k3
             self.assertGreater(x["np"], 0, x["id"])
 
     def test_audit2_te_orfs_uids_denominators_and_exports(self):
-        self.assertEqual(len(self.te_orfs), 14506)
+        self.assertEqual(len(self.te_orfs), 14497)
         uids = [o["uid"] for o in self.te_orfs]
         self.assertEqual(len(uids), len(set(uids)))
         leg = Counter(f"teorf:{o['lid']}:{o['ft']}" for o in self.te_orfs)
@@ -615,7 +615,7 @@ vm.runInNewContext(body, ctx);
             self.assertEqual(health["status"], "ok", health)
             self.assertEqual(health["sqlite_counts"]["ncorfs"], 7391)
             self.assertEqual(health["mismatches"], [])
-            self.assertEqual(health["browser_catalog_records"], 76879)
+            self.assertEqual(health["browser_catalog_records"], 76869)
             self.assertEqual(health["release_id"], self.manifest["release_id"])
             xp_uid = next(o["uid"] for o in self.te_orfs if o["lid"] == "HERVH_Xp22.33" and o["ft"] == "pro")
             from urllib.parse import quote
@@ -949,7 +949,7 @@ vm.runInNewContext(body, ctx);
 
         # 3 & 4. Manifest tracks js/expr.js, 76,885 total after DISCOV audit cleanup, 168 classified arrays, zero /754 literals in app.js
         self.assertIn("js/expr.js", self.manifest["assets"])
-        self.assertEqual(self.manifest["counts"]["browser_catalog_records"], 76879)
+        self.assertEqual(self.manifest["counts"]["browser_catalog_records"], 76869)
         self.assertEqual(self.manifest["counts"]["tandem_herv_classified_arrays"], 168)
         self.assertEqual(self.manifest["counts"]["tandem_herv_standalone_records"], 97)
         with open(os.path.join(DOCS, "js", "app.js"), encoding="utf-8") as fh:
@@ -1008,8 +1008,8 @@ vm.runInNewContext(body, ctx);
         self.assertTrue(os.path.isfile(boot_path), "browse_bootstrap.json.gz missing")
         with gzip.open(boot_path, "rt", encoding="utf-8") as bfh:
             boot_doc = json.load(bfh)
-        self.assertEqual(boot_doc.get("total_unified"), 91385)
-        self.assertEqual(boot_doc.get("total_catalog"), 76879)
+        self.assertEqual(boot_doc.get("total_unified"), 91366)
+        self.assertEqual(boot_doc.get("total_catalog"), 76869)
         self.assertEqual(len(boot_doc.get("rows") or []), 50)
         self.assertLess(os.path.getsize(boot_path), 100_000)
         self.assertNotIn("DB.byUid[`nc:${base}`]", expr_js)
@@ -2188,9 +2188,10 @@ console.log(JSON.stringify({ badRef, badNr, bed6: files['test_mei_hg38.bed'].tri
         self.assertIn("usedOntOrfKeys.add(gKey);", app_js)
         self.assertIn("usedOntPolyOrfKeys.add(fk);", app_js)
         self.assertNotIn("hprcOrfKeysPoly.size === 0", app_js)
-        # 2. Canonical translation & frameshift routes integrates 377-donor column + ONT scope note
+        # 2. Canonical translation & frameshift routes integrates 377-donor & 1000G ONT KCON columns + fallback scope note
         self.assertIn("HPRC 377-donor (n=${n7})", app_js)
-        self.assertIn("1000G ONT ran reference-pinned single-frame ORF scans rather than KCON frameshift/splice calling", app_js)
+        self.assertIn("1000G ONT (n=${nO.toLocaleString()})", app_js)
+        self.assertIn("ran the same KCON-MSA frameshift and spliced-exon caller on Tier 3 polished haplotypes", app_js)
         # 3. Fusion Pol-Env naming, Polymorphic event ONT pairing, and ORF ancestry pairing exist
         self.assertIn("function isOnt1019PolEnvFusion(o)", app_js)
         self.assertIn("return 'Pol-Env fusion';", app_js)
@@ -2370,11 +2371,11 @@ console.log(JSON.stringify({
                 ov = sum(max(0, min(b, w1) - max(a, w0)) for a, b in cov)
                 self.assertFalse(ov / (w1 - w0) < 0.35 and (rt.get(g) or 0) > 0, (r.get("loc"), g))
 
-        # 2. Zero HERV_HMM_candidate loci remain; chr11 11q13.4 classified as HERV-E; Alu/AT false positives purged; RVT_candidate <= 30
+        # 2. Zero HERV_HMM_candidate and zero RVT_candidate loci remain; chr11 11q13.4 classified as HERV-E; Alu/AT/satellite false positives purged
         rem_hmm = [r for r in self.te_loci if r.get("sub") == "HERV_HMM_candidate" or r.get("fam") == "HERV_ORF_Discovery"]
         self.assertEqual(rem_hmm, [])
         rem_rvt = [r for r in self.te_loci if r.get("sub") == "RVT_candidate" or r.get("fam") == "RT_Coding_Retroelement"]
-        self.assertLessEqual(len(rem_rvt), 30)
+        self.assertEqual(rem_rvt, [])
         loc_map = {r["id"]: r for r in self.te_loci}
         self.assertEqual(loc_map["DISCOV_HERV_ORF_Discovery_chr11_71903884_71903885"]["sub"], "HERVE-int")
         self.assertEqual(loc_map["DISCOV_HERV_ORF_Discovery_chr13_41442561_41442562"]["sub"], "HERVE-int")
@@ -2398,7 +2399,7 @@ console.log(JSON.stringify({
         self.assertIn("struct-state-grid", app_js)
         self.assertIn("function parseOnt1019DisrTokens(", app_js)
         self.assertIn("Split-read QC", app_js)
-        self.assertIn("Cohort scope: HGSVC3 long-read MEI callset", app_js)
+        self.assertIn("Cross-genotyped in HPRC Release 2", app_js)
         self.assertIn("Cohort scope: HPRC Release 2 phased assemblies", app_js)
 
         node_chk = r"""
@@ -2448,6 +2449,68 @@ console.log(JSON.stringify({
         self.assertFalse(res["hasRawSoloToken"], res)
         self.assertFalse(res["hasRawT2Orf"], res)
         for k in ("hasCleanStartLost", "hasCleanFsChip", "hasCleanStopChip", "hasAncRow", "hasOmittedNote", "miniDOk", "miniSOk"):
+            self.assertTrue(res[k], (k, res))
+
+    def test_ont1019_kcon_routes_and_mei_hprc_xgeno(self):
+        """Regression guard for 1000G ONT HML-2 KCON route integration, HPRC Rel. 2 MEI cross-genotyping, and 0 RVT_candidate."""
+        kcon = load_json("ont1019_hml2_kcon_routes.json.gz")
+        self.assertGreaterEqual(len(kcon.get("loci", {})), 90)
+        self.assertGreaterEqual(len(kcon.get("by_id", {})), 85)
+        self.assertEqual(kcon["_meta"]["sha1_mismatch"], 0)
+
+        mei_hprc = load_json("mei_hprc_r2_genotypes.json.gz")
+        self.assertGreaterEqual(len(mei_hprc.get("loci", {})), 12500)
+        alu11 = mei_hprc["loci"].get("chr11-25583578-INS-328")
+        self.assertIsNotNone(alu11)
+        self.assertEqual(alu11["nh"], 466)
+        self.assertGreater(alu11["np"], 250)
+
+        # Verify live Node VM rendering of 1000G ONT KCON column, ancestry pills, and top lesions on 7p22.1 & 11q22.1
+        node_chk = r"""
+const fs = require('fs'), path = require('path'), zlib = require('zlib'), vm = require('vm');
+const docsDir = process.argv[1];
+const appSrc = fs.readFileSync(path.join(docsDir, 'js', 'app.js'), 'utf8');
+const ctx = { console, Math, Number, String, Array, Object, Set, Map, JSON, RegExp, Date };
+vm.createContext(ctx);
+const loadGz = rel => JSON.parse(zlib.gunzipSync(fs.readFileSync(path.join(docsDir, 'data', rel))).toString('utf8'));
+const hml2 = JSON.parse(fs.readFileSync(path.join(docsDir, 'data', 'hml2_322.json'), 'utf8'));
+const kcon = loadGz('ont1019_hml2_kcon_routes.json.gz');
+function extractFn(name) {
+  const re = new RegExp(`function ${name}\\b`);
+  const m = re.exec(appSrc);
+  if (!m) throw new Error('missing ' + name);
+  let i = m.index, d = 0, st = false;
+  for (; i < appSrc.length; i++) {
+    if (appSrc[i] === '{') { d++; st = true; }
+    else if (appSrc[i] === '}') { d--; if (st && d === 0) return appSrc.slice(m.index, i + 1); }
+  }
+  throw new Error('unclosed ' + name);
+}
+const fns = ['esc', 'lookupOnt1019KconForRecord', 'renderOntKconSubSummary', 'renderSingleRouteBlock', 'renderFrameshiftRoutesTable'];
+vm.runInContext('var DB = {}; var SUNBURST_SP_COLORS = {AFR:"#d97706",AMR:"#dc2626",EAS:"#0284c7",EUR:"#2563eb",SAS:"#7c3aed"};\n' + fns.map(extractFn).join('\n'), ctx);
+ctx.DB.ont1019Kcon = kcon;
+const x7p = hml2.find(x => x.loc === 'HML-2_7p22.1' || x.loc === '7p22.1');
+const x11q = hml2.find(x => x.loc === 'HML-2_11q22.1' || x.loc === '11q22.1');
+const k7p = ctx.lookupOnt1019KconForRecord({ kind: 'hml2', raw: x7p });
+const k11q = ctx.lookupOnt1019KconForRecord({ kind: 'hml2', raw: x11q });
+const h7p = ctx.renderFrameshiftRoutesTable(x7p.routes, x7p.pt, x7p, '', true, k7p);
+const h11q = ctx.renderFrameshiftRoutesTable(x11q.routes, x11q.pt, x11q, '', true, k11q);
+console.log(JSON.stringify({
+  k7pN: k7p?.n || 0,
+  h7pHasOntCol: h7p.includes('1000G ONT (n=2,001)'),
+  h7pHasGagCnt: h7p.includes('<strong>570</strong> / 2,001'),
+  h7pHasLesion: h7p.includes('Stop@179'),
+  h7pHasAnc: h7p.includes('1000G ONT KCON ancestry stratification'),
+  h7pNoOldCaveat: !h7p.includes('rather than KCON frameshift/splice calling'),
+  k11qEnv: k11q?.env || 0,
+  h11qHasOntCol: h11q.includes('1000G ONT (n=881)'),
+}));
+"""
+        ev = subprocess.run(["node", "-e", node_chk, DOCS], capture_output=True, text=True, check=True)
+        res = json.loads(ev.stdout)
+        self.assertEqual(res["k7pN"], 2001, res)
+        self.assertEqual(res["k11qEnv"], 2, res)
+        for k in ("h7pHasOntCol", "h7pHasGagCnt", "h7pHasLesion", "h7pHasAnc", "h7pNoOldCaveat", "h11qHasOntCol"):
             self.assertTrue(res[k], (k, res))
 
 
