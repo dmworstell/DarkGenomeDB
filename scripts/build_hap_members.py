@@ -716,7 +716,8 @@ LEGACY_CANON_MIN_FULL = {
     "rec": 95, "np9": 65, "orf1p": 287, "orf2p": 1100, "orf2p_en": 200,
 }
 
-pax_p = STAGED / "pax_all_te_haps.json.gz"
+pax_v2_p = Path("/Users/Daniel/.gemini/antigravity/brain/da3eab81-72c3-4f22-a61b-80d417c077d0/scratch/pax_sync_20270101/pax_all_te_haps_v2_clean.json.gz")
+pax_p = pax_v2_p if pax_v2_p.exists() else (STAGED / "pax_all_te_haps.json.gz")
 hp2_univ_out = {}
 pres_out = {}
 pres_verified_sets = {}  # cid -> (ones_set, zeros_set, univ_set)
@@ -728,6 +729,7 @@ wh_splits_out = {}  # cid|ft -> reason_code or [1, raw_full_cnt, legacy_cut, can
 pres_audit = Counter()
 orf_audit = Counter()
 orf_full_audit = Counter()
+hg002_all_hi = {get_hap_idx("hg002v1", "1"), get_hap_idx("hg002v1", "2")}
 
 if pax_p.exists():
     with gzip.open(pax_p, "rt") as f:
@@ -796,25 +798,26 @@ if pax_p.exists():
         dm = target_nh - (len(ones) + len(zeros))
         dnp = target_np - len(ones)
         dab = (target_nh - target_np) - len(zeros)
+        hg_cand = ((hg002_all_hi & u_full) | hg_extra) - (ones | zeros)
 
         if dm == 0 and dnp == 0 and dab == 0:
             if verify_5sp_counts(ones, ones | zeros, dr):
-                return ones, zeros, "exact_752_complete", None
+                return ones, zeros, "exact_754_complete", None
             return None, None, "withheld_5sp_mismatch", raw_info
 
-        if dm == len(hg_extra) and dnp == len(hg_extra) and dab == 0:
-            o_fin = ones | hg_extra
+        if dm > 0 and dm == len(hg_cand) and dnp == len(hg_cand) and dab == 0:
+            o_fin = ones | hg_cand
             if verify_5sp_counts(o_fin, o_fin | zeros, dr):
                 return o_fin, zeros, "exact_0dof_hg_pres", None
             return None, None, "withheld_5sp_mismatch", raw_info
 
-        if dm == len(hg_extra) and dnp == 0 and dab == len(hg_extra):
-            z_fin = zeros | hg_extra
+        if dm > 0 and dm == len(hg_cand) and dnp == 0 and dab == len(hg_cand):
+            z_fin = zeros | hg_cand
             if verify_5sp_counts(ones, ones | z_fin, dr):
                 return ones, z_fin, "exact_0dof_hg_abs", None
             return None, None, "withheld_5sp_mismatch", raw_info
 
-        if 0 <= dm <= len(hg_extra) and 0 <= dnp <= dm and 0 <= dab <= dm:
+        if 0 <= dm <= len(hg_cand) and 0 <= dnp <= dm and 0 <= dab <= dm:
             return None, None, "withheld_hg002_ambig", raw_info
         return None, None, "withheld_source_count_disagree", raw_info
 
@@ -849,6 +852,8 @@ if pax_p.exists():
         ch = x.get("c") or ""
         cands = [cid] + [lg for lg in (x.get("leg") or []) if lg != cid]
         dr = denom_by.get(cid)
+        if dr is not None and (int(dr["n_haps_callable"]) != nh or int(dr["n_haps_ok"]) != np):
+            dr = None
         if dr is None:
             for lg in cands[1:]:
                 if lg in denom_by and int(denom_by[lg]["n_haps_callable"]) == nh and int(denom_by[lg]["n_haps_ok"]) == np:
@@ -934,6 +939,12 @@ if pax_p.exists():
         x = te_by_id.get(lid) or {}
         cands = [lid] + [lg for lg in (x.get("leg") or []) if lg != lid]
         tr = find_tight_row(o, x)
+        if tr is not None:
+            try:
+                if int(tr.get("n_haps_callable") or -1) != nh or int(tr.get("n_haps_any_intact") or -1) != ni:
+                    tr = None
+            except ValueError:
+                tr = None
 
         # Determine exact verified callable set for this locus (must have len == nh!)
         called_verified = None
@@ -953,10 +964,11 @@ if pax_p.exists():
             if penc is not None:
                 p1, p0 = decode_pax_enc(penc, pax_u_idx, pax_remap)
                 c752 = (p1 | p0) & u_full
+                hg_miss_c = ((hg002_all_hi & u_full) | hg_extra) - c752
                 if len(c752) == nh:
                     called_verified = c752
-                elif len(c752) + len(hg_extra) == nh:
-                    called_verified = c752 | hg_extra
+                elif len(c752) + len(hg_miss_c) == nh:
+                    called_verified = c752 | hg_miss_c
 
         if called_verified is None or len(called_verified) != nh:
             orf_audit["withheld_callable_set_unverified"] += 1
@@ -1164,39 +1176,23 @@ withheld_summary = {
         "GEVE_L1PA3_chr2_193705635:orf1p_split": {
             "locus_id": "GEVE_L1PA3_chr2_193705635",
             "display_name": "L1PA3 2q32.3 (193.71 Mb)",
-            "verified_lists": ["754/754 presence", "754/754 any-Pfam-intact ORF1p", "738/754 orf2p_en", "745/754 pol"],
-            "withheld_list": "753/754 full-length ORF1p (>=270.4 aa; modal 271 aa, max 338 aa) vs. 1/754 partial (204 aa, 1 of 108 EUR haplotypes)",
-            "reason_code": "orf_split_cutoff_mismatch",
-            "contradictory_or_insufficient_local_files": [
-                "pax_all_te_haps.json.gz (legacy extract_all_te_hap_members.py used CANON_MIN_FULL['orf1p']=287 aa -> stored only 1 hap HG01479#2 at 338 aa, collapsing 271 aa and 204 aa together and omitting hg002v1)",
-                "tightened_nonhml2_orf_summary_754hap.tsv.gz & 04_orf_intactness_by_locus_GRCh38.tsv (aggregate counts only: eur_full=0.9907 = 107/108 EUR; no per-haplotype lengths)",
-            ],
-            "missing_pax_source": "/cluster/tufts/coffinlab/dworst01/pan_herv_project/generations/prod_754hap_r2r3_20261211/published/GRCh38_clean_v2/pan_herv_clean_pfam_orfs_GRCh38.tsv.gz",
+            "status": "RESTORED_AND_VERIFIED" if "GEVE_L1PA3_chr2_193705635|orf1p" not in wh_splits_out else "WITHHELD",
+            "verified_lists": ["754/754 presence", "754/754 any-Pfam-intact ORF1p", "753/754 full-length ORF1p vs. 1/754 partial (NA20762#1, EUR)", "738/754 orf2p_en", "745/754 pol"],
+            "source": "Pax prod_754hap_r2r3_20261211 pan_herv_clean_pfam_orfs_GRCh38.tsv.gz (0.80x canon_aa threshold)",
         },
         "DISCOV_LINE_1_chr5_148202757_148202757": {
             "locus_id": "DISCOV_LINE_1_chr5_148202757_148202757",
             "display_name": "Non-ref L1_5prime_truncated_ORF2 5q32",
-            "verified_lists": [],
-            "withheld_list": "1/1 HPRC non-reference insertion presence",
-            "reason_code": "source_count_disagreement",
-            "contradictory_or_insufficient_local_files": [
-                "02_master_locus_catalog_GRCh38.tsv (catalog_source=HPRC_R3_netnew): 1 present / 1 interrogated / 0 absent",
-                "nonref_herv_master_754hap.tsv & nonref_herv_473.json.gz (NR_HERV_chr5_148202757, from r3_netnew_delta_GRCh38.tsv): discovery_support_haps=1 / 292 (max_len_bp=3143)",
-                "pax_all_te_haps.json.gz (from raw combined_extraction_manifest_GRCh38.tsv extraction_status=='OK', before pan_herv/orf/combine.py fail-closed ORF-stage technical_error filtering): 752/752 OK",
-            ],
-            "missing_pax_source": "/cluster/tufts/coffinlab/dworst01/pan_herv_project/generations/prod_754hap_r3delta_20261212/ (combine.py unified pan_herv_orf_records.tsv & r3delta_locus_summary)",
+            "status": "RESTORED_AND_VERIFIED" if "DISCOV_LINE_1_chr5_148202757_148202757" not in wh_pres_out else "WITHHELD",
+            "verified_lists": ["1/754 HPRC non-reference insertion presence (NA18612#1; 753 absent)", "1/754 pol (RVT_1, 847 aa) in NA18612#1"],
+            "source": "Pax prod_754hap_r3delta_20261212 combined_extraction_manifest_GRCh38.tsv + pan_herv_orf_records_GRCh38.tsv",
         },
         "DISCOV_RT_Coding_Retroelement_chr7_154060676_154060676": {
             "locus_id": "DISCOV_RT_Coding_Retroelement_chr7_154060676_154060676",
             "display_name": "Non-ref RVT_candidate 7q36.2",
-            "verified_lists": [],
-            "withheld_list": "16/750 HPRC non-reference insertion presence (734 absent)",
-            "reason_code": "source_count_disagreement",
-            "contradictory_or_insufficient_local_files": [
-                "02_master_locus_catalog_GRCh38.tsv (catalog_source=HPRC_R3_netnew): 16 present / 750 interrogated / 734 absent",
-                "pax_all_te_haps.json.gz (from raw combined_extraction_manifest_GRCh38.tsv extraction_status=='OK'/'Insertion_Absent', before pan_herv/orf/combine.py filtering and omitting hg002v1): 20 OK / 732 Insertion_Absent / 752 total",
-            ],
-            "missing_pax_source": "/cluster/tufts/coffinlab/dworst01/pan_herv_project/generations/prod_754hap_r3delta_20261212/ (combine.py unified pan_herv_orf_records.tsv & r3delta_locus_summary)",
+            "status": "RESTORED_AND_VERIFIED" if "DISCOV_RT_Coding_Retroelement_chr7_154060676_154060676" not in wh_pres_out else "WITHHELD",
+            "verified_lists": ["16/750 HPRC non-reference insertion presence (734 absent)", "16/750 pol (RT_RNaseH, 182 aa)"],
+            "source": "Pax prod_754hap_r3delta_20261212 pan_herv_orf_records_GRCh38.tsv",
         },
     },
 }

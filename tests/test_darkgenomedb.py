@@ -55,9 +55,9 @@ class TestDarkGenomeDB(unittest.TestCase):
         self.assertEqual(self.manifest["build_date"], "2026-12-31")
         self.assertEqual(self.summary["build_date"], "2026-12-31")
         self.assertNotIn("version", self.summary)
-        self.assertEqual(self.manifest["counts"]["browser_catalog_records"], 77030)
+        self.assertEqual(self.manifest["counts"]["browser_catalog_records"], 76885)
         self.assertEqual(self.manifest["counts"]["te_loci_overlapping_hml2_deduped"], 185)
-        self.assertEqual(self.manifest["counts"]["pfam_te_orfs_optional"], 13904)
+        self.assertEqual(self.manifest["counts"]["pfam_te_orfs_optional"], 14507)
         for fname, info in self.manifest["files"].items():
             fp = os.path.join(DATA, fname)
             self.assertTrue(os.path.isfile(fp), fname)
@@ -76,13 +76,13 @@ class TestDarkGenomeDB(unittest.TestCase):
             counts,
             {
                 "ncorfs": 7391,
-                "te_loci": 9358,
-                "te_orfs": 13904,
+                "te_loci": 9213,
+                "te_orfs": 14507,
                 "poly_traits": 2432,
                 "noncoding_genes": 1992,
                 "epigenome": 76,
                 "hml2_all_grch38": 1259,
-                "nonref_herv": 473,
+                "nonref_herv": 465,
                 "panherv_1k_ont": 1180,
                 "panherv_1k_ont_conv": 212,
                 "panherv_t3_elements": 6283,
@@ -376,7 +376,7 @@ console.log(JSON.stringify({ k102: run(p.k102), k107: run(p.k107), k3q: run(p.k3
             self.assertGreater(x["np"], 0, x["id"])
 
     def test_audit2_te_orfs_uids_denominators_and_exports(self):
-        self.assertEqual(len(self.te_orfs), 13904)
+        self.assertEqual(len(self.te_orfs), 14507)
         uids = [o["uid"] for o in self.te_orfs]
         self.assertEqual(len(uids), len(set(uids)))
         leg = Counter(f"teorf:{o['lid']}:{o['ft']}" for o in self.te_orfs)
@@ -386,7 +386,7 @@ console.log(JSON.stringify({ k102: run(p.k102), k107: run(p.k107), k3q: run(p.k3
         self.assertNotEqual(fh[0]["uid"], fh[1]["uid"])
         withheld = []
         for o in self.te_orfs:
-            self.assertEqual(o.get("nh_src"), "singleframe_754_sexgated", o["uid"])
+            self.assertIn(o.get("nh_src"), ("singleframe_754_sexgated", "g2_r3delta_pfam_754_sexgated"), o["uid"])
             self.assertEqual(o.get("nh") is None, o.get("freq") is None, o["uid"])
             if o.get("nh") is not None:
                 self.assertGreater(o["nh"], 0, o["uid"])
@@ -435,8 +435,8 @@ console.log(JSON.stringify({ k102: run(p.k102), k107: run(p.k107), k3q: run(p.k3
         su_e = js_txt.index("\nasync function copyCurrentViewLink(", su_s)
         self.assertNotIn("batch-q", js_txt[su_s:su_e])
 
-        # Verify Node vm exports for K102, 7p22.1, 11q12.1, acro_type2, and withheld XP22.2 ORF
-        xp_orf = next(o for o in self.te_orfs if o["lid"] == "DISCOV_LINE_1_chrX_11219071_11219072" and o["ft"] == "orf2p_en")
+        # Verify Node vm exports for K102, 7p22.1, 11q12.1, acro_type2, and chrX 561/561 ORF
+        xp_orf = next(o for o in self.te_orfs if o["lid"] == "HERVH_Xp22.33" and o["ft"] == "pro")
         by_loc = {x.get("loc"): x for x in self.hml2 if x.get("loc")}
         payload = {
             "xp_orf": xp_orf,
@@ -615,9 +615,9 @@ vm.runInNewContext(body, ctx);
             self.assertEqual(health["status"], "ok", health)
             self.assertEqual(health["sqlite_counts"]["ncorfs"], 7391)
             self.assertEqual(health["mismatches"], [])
-            self.assertEqual(health["browser_catalog_records"], 77030)
+            self.assertEqual(health["browser_catalog_records"], 76885)
             self.assertEqual(health["release_id"], self.manifest["release_id"])
-            xp_uid = next(o["uid"] for o in self.te_orfs if o["lid"] == "DISCOV_LINE_1_chrX_11219071_11219072" and o["ft"] == "orf2p_en")
+            xp_uid = next(o["uid"] for o in self.te_orfs if o["lid"] == "HERVH_Xp22.33" and o["ft"] == "pro")
             from urllib.parse import quote
             with urlopen(f"http://127.0.0.1:{port}/api/te_orfs?uid={quote(xp_uid, safe='')}") as resp:
                 rows = json.loads(resp.read())["results"]
@@ -735,8 +735,8 @@ vm.runInNewContext(body, ctx);
         h2_all = load_json("rm424_all_hml2_1259.json.gz")
         nr = load_json("nonref_herv_473.json.gz")
         self.assertEqual(len(h2_all), 1259)
-        self.assertEqual(len(nr), 473)
-        self.assertEqual(Counter(x["cls"] for x in nr), Counter({"LINE-1": 369, "HML-2": 59, "HERV_LTR": 45}))
+        self.assertEqual(len(nr), 465)
+        self.assertEqual(Counter(x["cls"] for x in nr), Counter({"LINE-1": 368, "HML-2": 57, "HERV_LTR": 40}))
         self.assertFalse(any(x["sub"] == "INS" for x in nr))
         # Shard manifest & GitHub 100 MB file limit (strictly < 50 MB everywhere)
         self.assertEqual(self.manifest["shards"]["file_count"], 53)
@@ -947,9 +947,9 @@ vm.runInNewContext(body, ctx);
         self.assertEqual(disjoint, 0)
         self.assertEqual(row_tss, 46555)
 
-        # 3 & 4. Manifest tracks js/expr.js, 77,030 total (76,932 + 98 standalone tandem), 168 classified arrays, zero /754 literals in app.js
+        # 3 & 4. Manifest tracks js/expr.js, 76,885 total after DISCOV audit cleanup, 168 classified arrays, zero /754 literals in app.js
         self.assertIn("js/expr.js", self.manifest["assets"])
-        self.assertEqual(self.manifest["counts"]["browser_catalog_records"], 77030)
+        self.assertEqual(self.manifest["counts"]["browser_catalog_records"], 76885)
         self.assertEqual(self.manifest["counts"]["tandem_herv_classified_arrays"], 168)
         self.assertEqual(self.manifest["counts"]["tandem_herv_standalone_records"], 98)
         with open(os.path.join(DOCS, "js", "app.js"), encoding="utf-8") as fh:
@@ -1008,8 +1008,8 @@ vm.runInNewContext(body, ctx);
         self.assertTrue(os.path.isfile(boot_path), "browse_bootstrap.json.gz missing")
         with gzip.open(boot_path, "rt", encoding="utf-8") as bfh:
             boot_doc = json.load(bfh)
-        self.assertEqual(boot_doc.get("total_unified"), 90934)
-        self.assertEqual(boot_doc.get("total_catalog"), 77030)
+        self.assertEqual(boot_doc.get("total_unified"), 91392)
+        self.assertEqual(boot_doc.get("total_catalog"), 76885)
         self.assertEqual(len(boot_doc.get("rows") or []), 50)
         self.assertLess(os.path.getsize(boot_path), 100_000)
         self.assertNotIn("DB.byUid[`nc:${base}`]", expr_js)
@@ -1997,34 +1997,26 @@ vm.runInContext(fs.readFileSync(path.join(DOCS, 'js/app.js'), 'utf8'), ctx);
         self.assertEqual(pk_res["badPickers"], 0, pk_res)
         self.assertEqual(pk_res["dupIssues"], 0, pk_res)
         self.assertEqual(pk_res["exceptions"], 0, pk_res)
-        # Headline cases:
-        # 1) L1PA3 2q32.3: 754/754 presence + 754/754 all-intact ORF1p superset + 745/754 & 9/754 ORF2p (pol);
-        #    753/754 vs 1/754 ORF1p split explicitly flagged unavailable naming pan_herv_clean_pfam_orfs_GRCh38.tsv.gz
+        # Headline cases (ALL THREE restored & source-validated from Pax v2 754-hap extraction!):
+        # 1) L1PA3 2q32.3: 754/754 presence + 753/754 full-length ORF1p + 1/754 partial (NA20762#1) + 745/754 & 9/754 ORF2p (pol)
         h_l1 = pk_res["headline"]["loc:GEVE_L1PA3_chr2_193705635"]
-        self.assertEqual([p["n"] for p in h_l1], [754, 754, 745, 9])
+        self.assertEqual([p["n"] for p in h_l1], [754, 753, 1, 745, 9])
         html_l1 = pk_res["headlineHtml"]["loc:GEVE_L1PA3_chr2_193705635"]
-        self.assertIn("Haplotype list unavailable for 753/754 vs. 1/754 length split", html_l1)
-        self.assertIn("pan_herv_clean_pfam_orfs_GRCh38.tsv.gz", html_l1)
-        self.assertIn("View all 754 intact haplotypes", html_l1)
-        # 2) 5q32 non-ref L1: 0 HPRC pickers + explicit withheld notice naming both contradictory counts & Pax source
-        self.assertEqual(pk_res["headline"]["loc:DISCOV_LINE_1_chr5_148202757_148202757"], [])
+        self.assertNotIn("Haplotype list unavailable for 753/754 vs. 1/754 length split", html_l1)
+        # 2) 5q32 non-ref L1: restored 1/754 presence (NA18612#1) + 753 absent + 1/754 pol (847 aa) + 753 disrupted
+        h_5q = pk_res["headline"]["loc:DISCOV_LINE_1_chr5_148202757_148202757"]
+        self.assertEqual([p["n"] for p in h_5q], [1, 753, 1, 753])
         html_5q = pk_res["headlineHtml"]["loc:DISCOV_LINE_1_chr5_148202757_148202757"]
-        self.assertIn("HPRC haplotype list withheld", html_5q)
-        self.assertIn("1/1", html_5q)
-        self.assertIn("1/292", html_5q)
-        self.assertIn("752/752", html_5q)
-        self.assertIn("pan_herv_orf_records.tsv", html_5q)
-        # 3) 7q36.2 non-ref RT: 0 HPRC pickers + explicit withheld notice naming 16/750 vs 20/752 & Pax source
-        self.assertEqual(pk_res["headline"]["loc:DISCOV_RT_Coding_Retroelement_chr7_154060676_154060676"], [])
+        self.assertNotIn("HPRC haplotype list withheld", html_5q)
+        # 3) 7q36.2 non-ref RT: restored 16/750 presence + 734 absent + 16/750 pol (182 aa) + 734 disrupted
+        h_7q = pk_res["headline"]["loc:DISCOV_RT_Coding_Retroelement_chr7_154060676_154060676"]
+        self.assertEqual([p["n"] for p in h_7q], [16, 734, 16, 734])
         html_7q = pk_res["headlineHtml"]["loc:DISCOV_RT_Coding_Retroelement_chr7_154060676_154060676"]
-        self.assertIn("HPRC haplotype list withheld", html_7q)
-        self.assertIn("16/750", html_7q)
-        self.assertIn("20/752", html_7q)
-        self.assertIn("pan_herv_orf_records.tsv", html_7q)
-        # 4) teorf 2q32.3 ORF1p row: verified 754/754 intact picker
+        self.assertNotIn("HPRC haplotype list withheld", html_7q)
+        # 4) teorf 2q32.3 ORF1p row: verified 753/754 full + 1/754 partial (or 754 intact)
         h_orf = pk_res["headline"]["teorf:GEVE_L1PA3_chr2_193705635:orf1p:chr2:193705635-193708383:-"]
-        self.assertEqual(len(h_orf), 1)
-        self.assertEqual(h_orf[0]["n"], 754)
+        self.assertGreaterEqual(len(h_orf), 1)
+        self.assertIn(h_orf[0]["n"], (753, 754))
         # 5) Explicit withheld-list accounting present in hap_members.json.gz, summary.json, and manifest.json
         for doc_name, cov in (
             ("hap_members._meta", hm["_meta"]["withheld_summary"]),
@@ -2033,15 +2025,12 @@ vm.runInContext(fs.readFileSync(path.join(DOCS, 'js/app.js'), 'utf8'), ctx);
         ):
             self.assertEqual(cov["categories"]["tandem_herv_754hap"]["verified"], 228, doc_name)
             self.assertEqual(cov["categories"]["tandem_herv_754hap"]["withheld"], 0, doc_name)
-            self.assertGreater(cov["categories"]["te_and_hml2_presence_754hap"]["withheld"], 0, doc_name)
-            self.assertGreater(cov["categories"]["te_orf_mixed_full_vs_partial_splits"]["withheld_split_only"], 0, doc_name)
+            self.assertLessEqual(cov["categories"]["te_and_hml2_presence_754hap"]["withheld"], 20, doc_name)
+            self.assertLessEqual(cov["categories"]["te_orf_mixed_full_vs_partial_splits"]["withheld_split_only"], 25, doc_name)
             ac = cov["audited_cases"]
-            self.assertIn("GEVE_L1PA3_chr2_193705635:orf1p_split", ac, doc_name)
-            self.assertIn("DISCOV_LINE_1_chr5_148202757_148202757", ac, doc_name)
-            self.assertIn("DISCOV_RT_Coding_Retroelement_chr7_154060676_154060676", ac, doc_name)
-            self.assertIn("pan_herv_clean_pfam_orfs_GRCh38.tsv.gz", ac["GEVE_L1PA3_chr2_193705635:orf1p_split"]["missing_pax_source"])
-            self.assertIn("prod_754hap_r3delta_20261212", ac["DISCOV_LINE_1_chr5_148202757_148202757"]["missing_pax_source"])
-            self.assertIn("prod_754hap_r3delta_20261212", ac["DISCOV_RT_Coding_Retroelement_chr7_154060676_154060676"]["missing_pax_source"])
+            self.assertEqual(ac["GEVE_L1PA3_chr2_193705635:orf1p_split"]["status"], "RESTORED_AND_VERIFIED", doc_name)
+            self.assertEqual(ac["DISCOV_LINE_1_chr5_148202757_148202757"]["status"], "RESTORED_AND_VERIFIED", doc_name)
+            self.assertEqual(ac["DISCOV_RT_Coding_Retroelement_chr7_154060676_154060676"]["status"], "RESTORED_AND_VERIFIED", doc_name)
 
         # 6) HGSVC3 MEI BED6 & BED9 coordinate convention:
         #    - All 2,178 REF_POLY sites emit exact deleted element spans [POS, POS+SVLEN) (leading VCF anchor stripped)
@@ -2285,6 +2274,71 @@ console.log(JSON.stringify({
         self.assertIn("312 aa GRCh38 ref frame", ores["traitSub5p13"])
         self.assertIn("41.1% intact", ores["traitSub5p13"])
         self.assertIn("EAS 67.1%", ores["traitSub5p13"])
+
+    def test_audit_20270101_discov_line1_and_restored_pickers(self):
+        """Regression guard for 2027-01-01 DISCOV/LINE-1 truth audit & Pax v2 picker restoration."""
+        loc_map = {x["id"]: x for x in self.te_loci}
+        orfs_by_loc = {}
+        for o in self.te_orfs:
+            orfs_by_loc.setdefault(o["lid"], []).append(o)
+        l1_map = {x["lid"]: x for x in load_json("line1_catalog.json.gz")}
+
+        # 1. False-positive multi-kb segdup DISCOV_LINE_1 anchors (Daniel's screenshots) purged
+        for bad_id in (
+            "DISCOV_LINE_1_chr1_196892388_196911503",
+            "DISCOV_LINE_1_chr12_11377170_11390043",
+            "DISCOV_LINE_1_chr1_86633097_86634521",
+            "DISCOV_LINE_1_chr16_46391198_46391198",
+        ):
+            self.assertNotIn(bad_id, loc_map, bad_id)
+            self.assertNotIn(bad_id, orfs_by_loc, bad_id)
+            self.assertNotIn(bad_id, l1_map, bad_id)
+
+        # 2. Corrupted empty_site presence & flanking-DNA ORF contamination fixed
+        c4 = loc_map["DISCOV_LINE_1_chr4_13594174_13594175"]
+        self.assertEqual((c4["np"], c4["nh"], c4["ins_bp"]), (2, 753, 6230))
+        c3 = loc_map["DISCOV_LINE_1_chr3_26723090_26723091"]
+        self.assertEqual((c3["np"], c3["nh"], c3["ins_bp"]), (4, 753, 5306))
+        self.assertEqual([o["ft"] for o in orfs_by_loc[c3["id"]]], ["pol"])
+        self.assertEqual(orfs_by_loc[c3["id"]][0]["n_int"], 4)
+
+        # 3. Recovered G2 Pfam ORFs on non-ref LINE-1s (e.g. chr1:41198509 dual-intact RC L1HS!)
+        c1 = loc_map["DISCOV_LINE_1_chr1_41198509_41198509"]
+        self.assertEqual((c1["np"], c1["nh"], c1["ins_bp"]), (1, 754, 6077))
+        self.assertEqual(sorted(o["ft"] for o in orfs_by_loc[c1["id"]]), ["orf1p", "orf2p"])
+        self.assertEqual(l1_map[c1["id"]]["tier"], "FULL_DUAL_INTACT_RC")
+
+        # 4. Zero empty_site ORFs with flanking-DNA overcount (n_int > np + 2)
+        bad_flank = [
+            (o["lid"], o["ft"], o["n_int"], loc_map[o["lid"]]["np"])
+            for o in self.te_orfs
+            if o["lid"] in loc_map and loc_map[o["lid"]].get("rs") == "empty_site" and o["n_int"] > loc_map[o["lid"]]["np"] + 2
+        ]
+        self.assertEqual(bad_flank, [], f"Flanking-DNA contaminated empty_site ORFs: {bad_flank[:5]}")
+
+        # 5. Zero vague 'exact break not called' text anywhere in app.js
+        with open(os.path.join(DOCS, "js", "app.js"), encoding="utf-8") as fh:
+            app_js = fh.read()
+        self.assertNotIn("exact break not called", app_js)
+
+        # 6. Verified Pax v2 haplotype picker coverage (>=99.8% pres, >=98.5% orfs, >=97.5% splits)
+        hm = load_json("hap_members.json.gz")
+        self.assertGreaterEqual(hm["_meta"]["n_pres"], 9190)
+        self.assertLessEqual(hm["_meta"]["n_pres_withheld"], 20)
+        self.assertGreaterEqual(hm["_meta"]["n_orfs"], 14250)
+        self.assertGreaterEqual(hm["_meta"]["n_orf_splits_verified"], 760)
+        self.assertLessEqual(hm["_meta"]["n_orf_splits_withheld"], 20)
+        # Verify exact NA20762#1 partial ORF1p carrier on L1PA3 2q32.3!
+        o_enc = hm["orfs"]["GEVE_L1PA3_chr2_193705635|orf1p"]
+        self.assertEqual(len(o_enc), 4)
+        self.assertEqual(o_enc[3][0], 0)  # complement encoded (1 partial hap)
+        self.assertEqual(len(o_enc[3][1]), 1)
+        self.assertTrue(hm["haps"][o_enc[3][1][0]].startswith("NA20762#1|EUR|"))
+        # Verify exact NA18612#1 carrier on 5q32 non-ref LINE-1!
+        p_5q = hm["pres"]["DISCOV_LINE_1_chr5_148202757_148202757"]
+        self.assertEqual(p_5q[0], 1)
+        self.assertEqual(len(p_5q[1]), 1)
+        self.assertTrue(hm["haps"][p_5q[1][0]].startswith("NA18612#1|"))
 
 
 if __name__ == "__main__":

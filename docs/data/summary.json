@@ -1,7 +1,7 @@
 {
   "build_date": "2026-12-31",
-  "release_id": "2026-12-31-de7f384f",
-  "release_short_id": "de7f384f",
+  "release_id": "2026-12-31-7e8d8383",
+  "release_short_id": "7e8d8383",
   "status": "Pre-alpha research build",
   "cohorts": {
     "domain_survey_377": {
@@ -154,8 +154,8 @@
     }
   },
   "counts": {
-    "browser_catalog_records": 77030,
-    "browser_catalog_records_excluding_standalone_tandem": 76932,
+    "browser_catalog_records": 76885,
+    "browser_catalog_records_excluding_standalone_tandem": 76787,
     "tandem_herv_classified_arrays": 168,
     "tandem_herv_attached_records": 70,
     "tandem_herv_standalone_records": 98,
@@ -165,33 +165,34 @@
     "hml2_physical_dual_prv_sltr": 21,
     "hml2_unlocalized_buckets": 4,
     "hml2_multicopy_loci": 38,
-    "te_loci": 9358,
+    "te_loci": 9213,
     "te_loci_overlapping_hml2_deduped": 185,
-    "te_loci_unique_in_browser": 9173,
-    "pfam_te_orfs_optional": 13904,
+    "te_loci_unique_in_browser": 9028,
+    "pfam_te_orfs_optional": 14507,
     "pfam_te_orfs_withheld_denom": 0,
     "pfam_te_orfs_denom_sources": {
-      "singleframe_754_sexgated": 13904
+      "g2_r3delta_pfam_754_sexgated": 657,
+      "singleframe_754_sexgated": 13850
     },
     "te_orfs_by_tier": {
-      "DOMAIN_FRAGMENT": 7469,
-      "INTACT_FULL": 3557,
-      "PARTIAL_ORF": 2878
+      "DOMAIN_FRAGMENT": 7569,
+      "INTACT_FULL": 3922,
+      "PARTIAL_ORF": 3016
     },
     "rm424_all_hml2_primary": 1259,
-    "nonref_herv_clusters": 473,
+    "nonref_herv_clusters": 465,
     "nonref_herv_by_class": {
-      "HERV_LTR": 45,
-      "HML-2": 59,
-      "LINE-1": 369
+      "HERV_LTR": 40,
+      "HML-2": 57,
+      "LINE-1": 368
     },
     "rm424_stitched_herv_primary": 523082,
     "rm424_stitched_herv_total": 558279,
     "rm424_total_te_rows": 5777551,
     "rescued_te_orfs": 6165,
     "poly_traits": 2432,
-    "line1_coding": 4555,
-    "line1_rc": 1318,
+    "line1_coding": 4881,
+    "line1_rc": 1468,
     "sololtr_folded_total": 213,
     "sololtr_folded_into_hml2": 28,
     "sololtr_folded_into_te_loci": 185,
@@ -245,36 +246,36 @@
   },
   "sqlite_table_counts": {
     "ncorfs": 7391,
-    "te_loci": 9358,
-    "te_orfs": 13904,
+    "te_loci": 9213,
+    "te_orfs": 14507,
     "poly_traits": 2432,
     "noncoding_genes": 1992,
     "epigenome": 76,
     "hml2_all_grch38": 1259,
-    "nonref_herv": 473,
+    "nonref_herv": 465,
     "panherv_1k_ont": 1180,
     "panherv_1k_ont_conv": 212,
     "panherv_t3_elements": 6283,
     "panherv_t3_orfs": 5315
   },
   "te_classes": {
-    "HERV_Retroviridae": 3899,
+    "HERV_Retroviridae": 3885,
     "LTR_Retrotransposon_Metaviridae": 42,
-    "NonLTR_Retrotransposon_LINE1": 5030,
+    "NonLTR_Retrotransposon_LINE1": 5008,
     "Other_LTR_Retroelement": 11,
-    "Other_Retrotransposon": 376
+    "Other_Retrotransposon": 267
   },
   "top_families": {
-    "LINE-1": 5029,
-    "HERV-K": 754,
+    "LINE-1": 5007,
+    "HERV-K": 752,
     "HERV-H": 680,
-    "MaLR": 429,
-    "HERV-L": 411,
-    "RT_Coding_Retroelement": 363,
+    "MaLR": 426,
+    "HERV-L": 410,
+    "RT_Coding_Retroelement": 254,
     "HERV-E": 161,
     "HERV-W": 154,
-    "ERV1": 143,
-    "ERVL": 123,
+    "ERV1": 142,
+    "ERVL": 122,
     "HERV9NC-int": 109,
     "HERV9-int": 105
   },
@@ -307,34 +308,29 @@
         "hg002v1_calls_restored": 398
       },
       "te_and_hml2_presence_754hap": {
-        "verified": 8920,
-        "withheld": 375,
+        "verified": 9198,
+        "withheld": 13,
         "withheld_by_reason": {
-          "hg002v1_het_ambiguous": 362,
-          "source_count_disagreement": 12,
+          "hg002v1_het_ambiguous": 1,
+          "no_local_per_hap_source": 3,
+          "source_count_disagreement": 8,
           "superpop_count_mismatch": 1
         }
       },
       "te_orf_intact_754hap": {
-        "verified": 12819,
-        "withheld": 1080,
+        "verified": 14292,
+        "withheld": 210,
         "withheld_by_reason": {
-          "callable_set_unverified": 141,
-          "hg002v1_het_ambiguous": 478,
-          "no_local_per_hap_source": 318,
-          "source_count_disagreement": 123,
-          "superpop_count_mismatch": 20
+          "source_count_disagreement": 210
         }
       },
       "te_orf_mixed_full_vs_partial_splits": {
-        "total_mixed_orfs": 777,
-        "verified": 472,
-        "withheld_split_only": 250,
-        "withheld_base_orf_also_withheld": 55,
+        "total_mixed_orfs": 787,
+        "verified": 770,
+        "withheld_split_only": 13,
+        "withheld_base_orf_also_withheld": 4,
         "withheld_split_by_reason": {
-          "hg002v1_het_ambiguous": 50,
-          "orf_split_cutoff_mismatch": 196,
-          "superpop_count_mismatch": 4
+          "orf_split_cutoff_mismatch": 13
         }
       },
       "hgsvc3_mei": {
@@ -385,44 +381,35 @@
       "GEVE_L1PA3_chr2_193705635:orf1p_split": {
         "locus_id": "GEVE_L1PA3_chr2_193705635",
         "display_name": "L1PA3 2q32.3 (193.71 Mb)",
+        "status": "RESTORED_AND_VERIFIED",
         "verified_lists": [
           "754/754 presence",
           "754/754 any-Pfam-intact ORF1p",
+          "753/754 full-length ORF1p vs. 1/754 partial (NA20762#1, EUR)",
           "738/754 orf2p_en",
           "745/754 pol"
         ],
-        "withheld_list": "753/754 full-length ORF1p (>=270.4 aa; modal 271 aa, max 338 aa) vs. 1/754 partial (204 aa, 1 of 108 EUR haplotypes)",
-        "reason_code": "orf_split_cutoff_mismatch",
-        "contradictory_or_insufficient_local_files": [
-          "pax_all_te_haps.json.gz (legacy extract_all_te_hap_members.py used CANON_MIN_FULL['orf1p']=287 aa -> stored only 1 hap HG01479#2 at 338 aa, collapsing 271 aa and 204 aa together and omitting hg002v1)",
-          "tightened_nonhml2_orf_summary_754hap.tsv.gz & 04_orf_intactness_by_locus_GRCh38.tsv (aggregate counts only: eur_full=0.9907 = 107/108 EUR; no per-haplotype lengths)"
-        ],
-        "missing_pax_source": "/cluster/tufts/coffinlab/dworst01/pan_herv_project/generations/prod_754hap_r2r3_20261211/published/GRCh38_clean_v2/pan_herv_clean_pfam_orfs_GRCh38.tsv.gz"
+        "source": "Pax prod_754hap_r2r3_20261211 pan_herv_clean_pfam_orfs_GRCh38.tsv.gz (0.80x canon_aa threshold)"
       },
       "DISCOV_LINE_1_chr5_148202757_148202757": {
         "locus_id": "DISCOV_LINE_1_chr5_148202757_148202757",
         "display_name": "Non-ref L1_5prime_truncated_ORF2 5q32",
-        "verified_lists": [],
-        "withheld_list": "1/1 HPRC non-reference insertion presence",
-        "reason_code": "source_count_disagreement",
-        "contradictory_or_insufficient_local_files": [
-          "02_master_locus_catalog_GRCh38.tsv (catalog_source=HPRC_R3_netnew): 1 present / 1 interrogated / 0 absent",
-          "nonref_herv_master_754hap.tsv & nonref_herv_473.json.gz (NR_HERV_chr5_148202757, from r3_netnew_delta_GRCh38.tsv): discovery_support_haps=1 / 292 (max_len_bp=3143)",
-          "pax_all_te_haps.json.gz (from raw combined_extraction_manifest_GRCh38.tsv extraction_status=='OK', before pan_herv/orf/combine.py fail-closed ORF-stage technical_error filtering): 752/752 OK"
+        "status": "RESTORED_AND_VERIFIED",
+        "verified_lists": [
+          "1/754 HPRC non-reference insertion presence (NA18612#1; 753 absent)",
+          "1/754 pol (RVT_1, 847 aa) in NA18612#1"
         ],
-        "missing_pax_source": "/cluster/tufts/coffinlab/dworst01/pan_herv_project/generations/prod_754hap_r3delta_20261212/ (combine.py unified pan_herv_orf_records.tsv & r3delta_locus_summary)"
+        "source": "Pax prod_754hap_r3delta_20261212 combined_extraction_manifest_GRCh38.tsv + pan_herv_orf_records_GRCh38.tsv"
       },
       "DISCOV_RT_Coding_Retroelement_chr7_154060676_154060676": {
         "locus_id": "DISCOV_RT_Coding_Retroelement_chr7_154060676_154060676",
         "display_name": "Non-ref RVT_candidate 7q36.2",
-        "verified_lists": [],
-        "withheld_list": "16/750 HPRC non-reference insertion presence (734 absent)",
-        "reason_code": "source_count_disagreement",
-        "contradictory_or_insufficient_local_files": [
-          "02_master_locus_catalog_GRCh38.tsv (catalog_source=HPRC_R3_netnew): 16 present / 750 interrogated / 734 absent",
-          "pax_all_te_haps.json.gz (from raw combined_extraction_manifest_GRCh38.tsv extraction_status=='OK'/'Insertion_Absent', before pan_herv/orf/combine.py filtering and omitting hg002v1): 20 OK / 732 Insertion_Absent / 752 total"
+        "status": "RESTORED_AND_VERIFIED",
+        "verified_lists": [
+          "16/750 HPRC non-reference insertion presence (734 absent)",
+          "16/750 pol (RT_RNaseH, 182 aa)"
         ],
-        "missing_pax_source": "/cluster/tufts/coffinlab/dworst01/pan_herv_project/generations/prod_754hap_r3delta_20261212/ (combine.py unified pan_herv_orf_records.tsv & r3delta_locus_summary)"
+        "source": "Pax prod_754hap_r3delta_20261212 pan_herv_orf_records_GRCh38.tsv"
       }
     }
   },

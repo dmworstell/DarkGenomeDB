@@ -1,8 +1,8 @@
 {
   "resource": "DarkGenomeDB",
   "build_date": "2026-12-31",
-  "release_id": "2026-12-31-de7f384f",
-  "release_short_id": "de7f384f",
+  "release_id": "2026-12-31-7e8d8383",
+  "release_short_id": "7e8d8383",
   "status": "Pre-alpha research build",
   "license": {
     "code": "MIT",
@@ -159,8 +159,8 @@
     }
   },
   "counts": {
-    "browser_catalog_records": 77030,
-    "browser_catalog_records_excluding_standalone_tandem": 76932,
+    "browser_catalog_records": 76885,
+    "browser_catalog_records_excluding_standalone_tandem": 76787,
     "tandem_herv_classified_arrays": 168,
     "tandem_herv_attached_records": 70,
     "tandem_herv_standalone_records": 98,
@@ -170,33 +170,34 @@
     "hml2_physical_dual_prv_sltr": 21,
     "hml2_unlocalized_buckets": 4,
     "hml2_multicopy_loci": 38,
-    "te_loci": 9358,
+    "te_loci": 9213,
     "te_loci_overlapping_hml2_deduped": 185,
-    "te_loci_unique_in_browser": 9173,
-    "pfam_te_orfs_optional": 13904,
+    "te_loci_unique_in_browser": 9028,
+    "pfam_te_orfs_optional": 14507,
     "pfam_te_orfs_withheld_denom": 0,
     "pfam_te_orfs_denom_sources": {
-      "singleframe_754_sexgated": 13904
+      "g2_r3delta_pfam_754_sexgated": 657,
+      "singleframe_754_sexgated": 13850
     },
     "te_orfs_by_tier": {
-      "DOMAIN_FRAGMENT": 7469,
-      "INTACT_FULL": 3557,
-      "PARTIAL_ORF": 2878
+      "DOMAIN_FRAGMENT": 7569,
+      "INTACT_FULL": 3922,
+      "PARTIAL_ORF": 3016
     },
     "rm424_all_hml2_primary": 1259,
-    "nonref_herv_clusters": 473,
+    "nonref_herv_clusters": 465,
     "nonref_herv_by_class": {
-      "HERV_LTR": 45,
-      "HML-2": 59,
-      "LINE-1": 369
+      "HERV_LTR": 40,
+      "HML-2": 57,
+      "LINE-1": 368
     },
     "rm424_stitched_herv_primary": 523082,
     "rm424_stitched_herv_total": 558279,
     "rm424_total_te_rows": 5777551,
     "rescued_te_orfs": 6165,
     "poly_traits": 2432,
-    "line1_coding": 4555,
-    "line1_rc": 1318,
+    "line1_coding": 4881,
+    "line1_rc": 1468,
     "sololtr_folded_total": 213,
     "sololtr_folded_into_hml2": 28,
     "sololtr_folded_into_te_loci": 185,
@@ -254,34 +255,29 @@
         "hg002v1_calls_restored": 398
       },
       "te_and_hml2_presence_754hap": {
-        "verified": 8920,
-        "withheld": 375,
+        "verified": 9198,
+        "withheld": 13,
         "withheld_by_reason": {
-          "hg002v1_het_ambiguous": 362,
-          "source_count_disagreement": 12,
+          "hg002v1_het_ambiguous": 1,
+          "no_local_per_hap_source": 3,
+          "source_count_disagreement": 8,
           "superpop_count_mismatch": 1
         }
       },
       "te_orf_intact_754hap": {
-        "verified": 12819,
-        "withheld": 1080,
+        "verified": 14292,
+        "withheld": 210,
         "withheld_by_reason": {
-          "callable_set_unverified": 141,
-          "hg002v1_het_ambiguous": 478,
-          "no_local_per_hap_source": 318,
-          "source_count_disagreement": 123,
-          "superpop_count_mismatch": 20
+          "source_count_disagreement": 210
         }
       },
       "te_orf_mixed_full_vs_partial_splits": {
-        "total_mixed_orfs": 777,
-        "verified": 472,
-        "withheld_split_only": 250,
-        "withheld_base_orf_also_withheld": 55,
+        "total_mixed_orfs": 787,
+        "verified": 770,
+        "withheld_split_only": 13,
+        "withheld_base_orf_also_withheld": 4,
         "withheld_split_by_reason": {
-          "hg002v1_het_ambiguous": 50,
-          "orf_split_cutoff_mismatch": 196,
-          "superpop_count_mismatch": 4
+          "orf_split_cutoff_mismatch": 13
         }
       },
       "hgsvc3_mei": {
@@ -332,44 +328,35 @@
       "GEVE_L1PA3_chr2_193705635:orf1p_split": {
         "locus_id": "GEVE_L1PA3_chr2_193705635",
         "display_name": "L1PA3 2q32.3 (193.71 Mb)",
+        "status": "RESTORED_AND_VERIFIED",
         "verified_lists": [
           "754/754 presence",
           "754/754 any-Pfam-intact ORF1p",
+          "753/754 full-length ORF1p vs. 1/754 partial (NA20762#1, EUR)",
           "738/754 orf2p_en",
           "745/754 pol"
         ],
-        "withheld_list": "753/754 full-length ORF1p (>=270.4 aa; modal 271 aa, max 338 aa) vs. 1/754 partial (204 aa, 1 of 108 EUR haplotypes)",
-        "reason_code": "orf_split_cutoff_mismatch",
-        "contradictory_or_insufficient_local_files": [
-          "pax_all_te_haps.json.gz (legacy extract_all_te_hap_members.py used CANON_MIN_FULL['orf1p']=287 aa -> stored only 1 hap HG01479#2 at 338 aa, collapsing 271 aa and 204 aa together and omitting hg002v1)",
-          "tightened_nonhml2_orf_summary_754hap.tsv.gz & 04_orf_intactness_by_locus_GRCh38.tsv (aggregate counts only: eur_full=0.9907 = 107/108 EUR; no per-haplotype lengths)"
-        ],
-        "missing_pax_source": "/cluster/tufts/coffinlab/dworst01/pan_herv_project/generations/prod_754hap_r2r3_20261211/published/GRCh38_clean_v2/pan_herv_clean_pfam_orfs_GRCh38.tsv.gz"
+        "source": "Pax prod_754hap_r2r3_20261211 pan_herv_clean_pfam_orfs_GRCh38.tsv.gz (0.80x canon_aa threshold)"
       },
       "DISCOV_LINE_1_chr5_148202757_148202757": {
         "locus_id": "DISCOV_LINE_1_chr5_148202757_148202757",
         "display_name": "Non-ref L1_5prime_truncated_ORF2 5q32",
-        "verified_lists": [],
-        "withheld_list": "1/1 HPRC non-reference insertion presence",
-        "reason_code": "source_count_disagreement",
-        "contradictory_or_insufficient_local_files": [
-          "02_master_locus_catalog_GRCh38.tsv (catalog_source=HPRC_R3_netnew): 1 present / 1 interrogated / 0 absent",
-          "nonref_herv_master_754hap.tsv & nonref_herv_473.json.gz (NR_HERV_chr5_148202757, from r3_netnew_delta_GRCh38.tsv): discovery_support_haps=1 / 292 (max_len_bp=3143)",
-          "pax_all_te_haps.json.gz (from raw combined_extraction_manifest_GRCh38.tsv extraction_status=='OK', before pan_herv/orf/combine.py fail-closed ORF-stage technical_error filtering): 752/752 OK"
+        "status": "RESTORED_AND_VERIFIED",
+        "verified_lists": [
+          "1/754 HPRC non-reference insertion presence (NA18612#1; 753 absent)",
+          "1/754 pol (RVT_1, 847 aa) in NA18612#1"
         ],
-        "missing_pax_source": "/cluster/tufts/coffinlab/dworst01/pan_herv_project/generations/prod_754hap_r3delta_20261212/ (combine.py unified pan_herv_orf_records.tsv & r3delta_locus_summary)"
+        "source": "Pax prod_754hap_r3delta_20261212 combined_extraction_manifest_GRCh38.tsv + pan_herv_orf_records_GRCh38.tsv"
       },
       "DISCOV_RT_Coding_Retroelement_chr7_154060676_154060676": {
         "locus_id": "DISCOV_RT_Coding_Retroelement_chr7_154060676_154060676",
         "display_name": "Non-ref RVT_candidate 7q36.2",
-        "verified_lists": [],
-        "withheld_list": "16/750 HPRC non-reference insertion presence (734 absent)",
-        "reason_code": "source_count_disagreement",
-        "contradictory_or_insufficient_local_files": [
-          "02_master_locus_catalog_GRCh38.tsv (catalog_source=HPRC_R3_netnew): 16 present / 750 interrogated / 734 absent",
-          "pax_all_te_haps.json.gz (from raw combined_extraction_manifest_GRCh38.tsv extraction_status=='OK'/'Insertion_Absent', before pan_herv/orf/combine.py filtering and omitting hg002v1): 20 OK / 732 Insertion_Absent / 752 total"
+        "status": "RESTORED_AND_VERIFIED",
+        "verified_lists": [
+          "16/750 HPRC non-reference insertion presence (734 absent)",
+          "16/750 pol (RT_RNaseH, 182 aa)"
         ],
-        "missing_pax_source": "/cluster/tufts/coffinlab/dworst01/pan_herv_project/generations/prod_754hap_r3delta_20261212/ (combine.py unified pan_herv_orf_records.tsv & r3delta_locus_summary)"
+        "source": "Pax prod_754hap_r3delta_20261212 pan_herv_orf_records_GRCh38.tsv"
       }
     }
   },
@@ -379,7 +366,7 @@
     "hgsvc3_nonref_12612": "2-bp GRCh38 breakpoint-flanking window [POS-1, POS+1) straddling the 0-bp insertion site between 1-based POS and POS+1 for IGV/UCSC display (e.g., chr1-683234-INS-2747 -> chr1:683232-683234 = 2 bp; inserted length 2,747 bp is reported in catalog/TSV).",
     "other_nonref_insertions": "Follow each upstream catalog's GRCh38 breakpoint interval converted via [start-1, max(start, end)) (1-bp point marker when start == end, e.g., DISCOV_LINE_1_chr5_148202757_148202757 -> chr5:148202756-148202757 = 1 bp; 2-bp window when end == start + 1)."
   },
-  "deduplication_note": "Default browser catalog displays 77,030 catalog records (identifier-deduplicated across files, NOT a count of distinct genomic loci or rows in a single SQLite table, because a transcript, an overlapping TE, an ORF, and a regulatory annotation can share a physical interval): 314 HML-2 records (103 with structural summaries: 99 localized + 4 unlocalized buckets) + 9,173 TE loci (9,358 total minus 185 IDs overlapping hml2_322.json) + 14,790 MEIs + 1,918 miRNAs + 28,668 lncRNAs + 14,466 pseudogenes + 7,391 ncORF records (7,380 distinct IDs; 11 appear in two tracks) + 136 other ncRNAs (1,992 total minus 1,856 overlapping lncRNA/pseudogene tables) + 76 epigenome leads + 98 standalone classified tandem/segdup HERV arrays (168 total classified arrays minus 70 attached to overlapping GRCh38 HML-2/HERV records). The optional 13,904 per-ORF TE rows (te_orfs_16013.json.gz) are separate. All 213 records in sololtr_217.json are folded into hml2_322.json (28) and te_loci.json.gz (185).",
+  "deduplication_note": "Default browser catalog displays 76,885 catalog records (identifier-deduplicated across files, NOT a count of distinct genomic loci or rows in a single SQLite table, because a transcript, an overlapping TE, an ORF, and a regulatory annotation can share a physical interval): 314 HML-2 records (103 with structural summaries: 99 localized + 4 unlocalized buckets) + 9,028 TE loci (9,213 total minus 185 IDs overlapping hml2_322.json) + 14,790 MEIs + 1,918 miRNAs + 28,668 lncRNAs + 14,466 pseudogenes + 7,391 ncORF records (7,380 distinct IDs; 11 appear in two tracks) + 136 other ncRNAs (1,992 total minus 1,856 overlapping lncRNA/pseudogene tables) + 76 epigenome leads + 98 standalone classified tandem/segdup HERV arrays (168 total classified arrays minus 70 attached to overlapping GRCh38 HML-2/HERV records). The optional 14,507 per-ORF TE rows (te_orfs_16013.json.gz) are separate. All 213 records in sololtr_217.json are folded into hml2_322.json (28) and te_loci.json.gz (185).",
   "orf_calling_rules": {
     "hml2_rebuild_754": "Sole authoritative HML-2 coding/structure caller across all 754 HPRC Release 2-3 haplotypes (377 donors; A=754, X=561, Y=190): orf_analysis_rec8467.py (corrected Rec exon-2 boundary 8410..8467, 318 nt / 105 aa + *; Type 1 pol 874 aa / env 581 aa; Intact and Intact_FS_End counted intact matching v3r1) paired with DNA-verified structure classification against type2_KCON.fa (full-length prv >= 6,000 bp internal; delp 2,000..5,999 bp with >= 2 LTR blocks; rem 2,000..5,999 bp with <= 1 LTR block; frag 250..1,999 bp; sltr >= 400 bp LTR; mc >= 2 copies). Separate routes_sc (single-copy full-length provirus), routes_mc, routes_delp_rem, and routes_copy counts are retained.",
     "domain_survey_377": "Non-HML-2 strict-ATG (met_to_stop) ORFs >= 100 aa matching a Pfam-A domain (HMMER) in each phased haplotype, re-aggregated in one strictly sex-gated 754-haplotype frame (singleframe_754_sexgated; A=754, X=561, Y=190; split hg002v1#mat and hg002v1#pat normalized to HG002). All 261 legacy automated HML-2 Pfam rows and 13 pure cross-sex artifact rows were removed (archived in rebuild_20261217_audit_removed_orfs.json.gz; 0 withheld denom_mismatch_hg002_split; n_int <= nh guaranteed). Each row carries canonical-length/domain tiers (INTACT_FULL, PARTIAL_ORF, DOMAIN_FRAGMENT) in addition to n_int and n_res (eff_ref == 0 or >= 1.15x eff_ref and +30 aa).",
@@ -1759,17 +1746,17 @@
   },
   "sqlite": {
     "path": "api/darkgenomedb.sqlite",
-    "bytes": 17760256,
-    "sha256": "ae3e258762698ef2a66777934b6193100584401dd1ae638bf877619f4f83ed1b",
+    "bytes": 17952768,
+    "sha256": "501ce439ac7749868d79dd7afc40fcf14b0d95b2fa4041f0927445aabebb7bba",
     "table_counts": {
       "ncorfs": 7391,
-      "te_loci": 9358,
-      "te_orfs": 13904,
+      "te_loci": 9213,
+      "te_orfs": 14507,
       "poly_traits": 2432,
       "noncoding_genes": 1992,
       "epigenome": 76,
       "hml2_all_grch38": 1259,
-      "nonref_herv": 473,
+      "nonref_herv": 465,
       "panherv_1k_ont": 1180,
       "panherv_1k_ont_conv": 212,
       "panherv_t3_elements": 6283,
@@ -1794,19 +1781,19 @@
   "assets": {
     "index.html": {
       "bytes": 86932,
-      "sha256": "4b53d70a593c79e9ff1bc9e3bceedaca178666e21cf71e7162617f59a03d1deb"
+      "sha256": "2756f17777b78c4c3dcf8488d6332a513a1dd2910454af6792c1efce86ce9342"
     },
     "css/style.css": {
       "bytes": 57330,
       "sha256": "a1aeb147ce3945073e409ae387aaceb0cba425daefdf7d6e057f59c3844416e9"
     },
     "js/app.js": {
-      "bytes": 1030413,
-      "sha256": "479a40f0e4e546b08c0847fd5b981a82ba2ceb2c9ee7c5be3faf13fe9a9c9121"
+      "bytes": 1031770,
+      "sha256": "a711051eef2814e1d28dffac775f1d367c957dd361a36cba8669086fcc58fdab"
     },
     "js/expr.js": {
       "bytes": 253253,
-      "sha256": "52fe5f53aba22d66c4f8514fc40e48373d5f3b04b1ca5ea277ad907a13270abd"
+      "sha256": "2eddea4b6aaa9189521c1b3c535df1944b571511fa6e62f42000552c04e7d6a7"
     }
   },
   "files": {
@@ -1814,8 +1801,8 @@
       "record_unit": "record",
       "count": null,
       "source_and_release": "DarkGenomeDB data bundle",
-      "bytes": 12091,
-      "sha256": "6b2c99555e9550e3245811afbb2b3dbe295bfe66dde8d9acc75554a6fffd704a"
+      "bytes": 14989,
+      "sha256": "6ca7304d8fba744c3060a19e32cf51aaf3839b06e4187142db2622824c81fd56"
     },
     "cytobands_hg38.json": {
       "record_unit": "GRCh38 cytoband interval",
@@ -1876,16 +1863,16 @@
     "hap_members.json.gz": {
       "record_unit": "exact per-haplotype sample membership index",
       "count": 877,
-      "source_and_release": "Source-validated per-haplotype carrier/state/SV/ORF sample lists across HML-2 (121 loci), 8,920 verified GRCh38 TE/HML-2 presence loci (375 explicitly withheld), 12,819 verified Pfam ORFs (1,080 explicitly withheld; 472 mixed full/partial splits verified, 250 split lists withheld), 1,004 HPRC Rel. 2 SV loci, 2,098 polymorphic trait loci, and 228/228 tandem HERV arrays (incl. 398 restored HG002 calls)",
-      "bytes": 1275584,
-      "sha256": "7870972d411c8053b3d9d7b59903e6254621b9b15a00dc37763b8437b1e385a1"
+      "source_and_release": "Source-validated per-haplotype carrier/state/SV/ORF sample lists across HML-2 (121 loci), 9,198 verified GRCh38 TE/HML-2 presence loci (13 explicitly withheld), 14,292 verified Pfam ORFs (210 explicitly withheld; 770 mixed full/partial splits verified, 13 split lists withheld), 1,004 HPRC Rel. 2 SV loci, 2,098 polymorphic trait loci, and 228/228 tandem HERV arrays (incl. 398 restored HG002 calls)",
+      "bytes": 1430904,
+      "sha256": "6d00d4207978bf4b458bf5d4cdf0eac551a039b61c94c1ffd1e21bc7e54092d5"
     },
     "hap_members_mei.json.gz": {
       "record_unit": "exact per-haplotype HGSVC3 MEI membership index",
       "count": 14790,
       "source_and_release": "Lazy-loaded per-haplotype carrier/empty sample lists across all 14,790 HGSVC3 Alu, SVA, and LINE-1 MEIs",
       "bytes": 350271,
-      "sha256": "be287b2a357ab9d5c15cabefc560e3f5147fcdbee9572f352f41ef845e09d385"
+      "sha256": "2df4c986d475d5a8b6c5adb62194bbf5dd344030639e3d8a071a37002542a1b0"
     },
     "hml2_322.json": {
       "record_unit": "HML-2 catalog record",
@@ -1917,10 +1904,10 @@
     },
     "line1_catalog.json.gz": {
       "record_unit": "LINE-1 locus",
-      "count": 4555,
+      "count": 4881,
       "source_and_release": "Pan-HERV HPRC Rel. 2-3 LINE-1 catalog (1,318 dual-intact RC)",
-      "bytes": 131932,
-      "sha256": "b3b21caad2cc7b1bbefbc8c0a9dcd2da4925b311b3a14b59c32fef8663553ba2"
+      "bytes": 142201,
+      "sha256": "4f237febdd1472a70fa9f808ee115f42180c88d20698071201beaec2daf28b58"
     },
     "lncrna_te_exons.json.gz": {
       "record_unit": "lncRNA gene",
@@ -1966,10 +1953,10 @@
     },
     "nonref_herv_473.json.gz": {
       "record_unit": "non-reference retroelement insertion cluster",
-      "count": 473,
-      "source_and_release": "Deduplicated non-reference clusters across 6 sources (HML-2: 59, other HERV/LTR: 45, net-new Rel. 3 LINE-1: 369)",
-      "bytes": 16312,
-      "sha256": "768a2a5a791acef229bf754ce96d7c85832a6550aff72cfc215388b4faba10a9"
+      "count": 465,
+      "source_and_release": "Deduplicated non-reference clusters across 6 sources (HML-2: 57, other HERV/LTR: 40, net-new Rel. 3 LINE-1: 368)",
+      "bytes": 16034,
+      "sha256": "41e4112611cd91cdc30f0a4baff9f9a3d573710d6eb28ab8240f10eff1dac12b"
     },
     "ont1019_donor_states.json.gz": {
       "record_unit": "1000G ONT (1,019 donors) per-donor genotype index",
@@ -2066,8 +2053,8 @@
       "record_unit": "summary document",
       "count": 1,
       "source_and_release": "DarkGenomeDB build 2026-12-31 (generated from live docs/data/)",
-      "bytes": 25586,
-      "sha256": "13ab61ea2df51a6c0f4d33977da24fedf67f0e9ae3b6ed25d9af6a2614ef8e34"
+      "bytes": 23733,
+      "sha256": "4ef14127741dc4375e8b93dd07172593584b0b590822412e0a5ab0c6b8d7dab6"
     },
     "tandem_754hap_allele_catalog.tsv.gz": {
       "record_unit": "754-haplotype tandem HERV structural allele",
@@ -2099,17 +2086,17 @@
     },
     "te_loci.json.gz": {
       "record_unit": "TE structural locus (pre-dedup)",
-      "count": 9358,
+      "count": 9213,
       "source_and_release": "RepeatMasker + retro.hg38.v1 + HPRC Rel. 2-3 (185 solo-LTRs folded in; 185 IDs overlap hml2_322.json; ghost CHM13-coord 8q24.3c removed)",
-      "bytes": 610629,
-      "sha256": "86746bcf38e8bb4d05ba9558202ab5cc19ef8ff74e821ed51060faec57e9ef0e"
+      "bytes": 588279,
+      "sha256": "09faaaad7fef7cb9e3daebf935b2413478c9364502db7d61d682b7aa2d457bbc"
     },
     "te_orfs_16013.json.gz": {
       "record_unit": "Pfam-verified non-HML-2 TE ATG-ORF (optional layer)",
-      "count": 13904,
+      "count": 14507,
       "source_and_release": "Pan-HERV HPRC Rel. 2-3 (377 donors / sex-gated 754 haps: A=754, X=561, Y=190; min 100 aa strict-ATG + Pfam with canonical-length tiers; HML-2 & cross-sex artifacts removed; filename retains legacy 16013)",
-      "bytes": 852724,
-      "sha256": "cfbd0f079ecf65167ba7c1f1cbacfded223dbead65f118e36617ae024e2e4507"
+      "bytes": 877313,
+      "sha256": "56b0f26bc2d672334b6e45897a199b54442ba68ce4409ba84748c68fb8392118"
     },
     "te_sunburst_nets.json.gz": {
       "record_unit": "TE sequence diversity & superpopulation sunburst network",
