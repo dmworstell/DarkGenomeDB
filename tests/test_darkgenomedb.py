@@ -55,9 +55,9 @@ class TestDarkGenomeDB(unittest.TestCase):
         self.assertEqual(self.manifest["build_date"], "2026-12-31")
         self.assertEqual(self.summary["build_date"], "2026-12-31")
         self.assertNotIn("version", self.summary)
-        self.assertEqual(self.manifest["counts"]["browser_catalog_records"], 76885)
+        self.assertEqual(self.manifest["counts"]["browser_catalog_records"], 76879)
         self.assertEqual(self.manifest["counts"]["te_loci_overlapping_hml2_deduped"], 185)
-        self.assertEqual(self.manifest["counts"]["pfam_te_orfs_optional"], 14507)
+        self.assertEqual(self.manifest["counts"]["pfam_te_orfs_optional"], 14506)
         for fname, info in self.manifest["files"].items():
             fp = os.path.join(DATA, fname)
             self.assertTrue(os.path.isfile(fp), fname)
@@ -76,13 +76,13 @@ class TestDarkGenomeDB(unittest.TestCase):
             counts,
             {
                 "ncorfs": 7391,
-                "te_loci": 9213,
-                "te_orfs": 14507,
+                "te_loci": 9208,
+                "te_orfs": 14506,
                 "poly_traits": 2432,
                 "noncoding_genes": 1992,
                 "epigenome": 76,
                 "hml2_all_grch38": 1259,
-                "nonref_herv": 465,
+                "nonref_herv": 463,
                 "panherv_1k_ont": 1180,
                 "panherv_1k_ont_conv": 212,
                 "panherv_t3_elements": 6283,
@@ -376,11 +376,11 @@ console.log(JSON.stringify({ k102: run(p.k102), k107: run(p.k107), k3q: run(p.k3
             self.assertGreater(x["np"], 0, x["id"])
 
     def test_audit2_te_orfs_uids_denominators_and_exports(self):
-        self.assertEqual(len(self.te_orfs), 14507)
+        self.assertEqual(len(self.te_orfs), 14506)
         uids = [o["uid"] for o in self.te_orfs]
         self.assertEqual(len(uids), len(set(uids)))
         leg = Counter(f"teorf:{o['lid']}:{o['ft']}" for o in self.te_orfs)
-        self.assertEqual(sum(1 for c in leg.values() if c > 1), 8)
+        self.assertEqual(sum(1 for c in leg.values() if c > 1), 9)
         fh = [o for o in self.te_orfs if o["lid"] == "HERVFH21_1p36.31" and o["ft"] == "gag"]
         self.assertEqual(len(fh), 2)
         self.assertNotEqual(fh[0]["uid"], fh[1]["uid"])
@@ -615,7 +615,7 @@ vm.runInNewContext(body, ctx);
             self.assertEqual(health["status"], "ok", health)
             self.assertEqual(health["sqlite_counts"]["ncorfs"], 7391)
             self.assertEqual(health["mismatches"], [])
-            self.assertEqual(health["browser_catalog_records"], 76885)
+            self.assertEqual(health["browser_catalog_records"], 76879)
             self.assertEqual(health["release_id"], self.manifest["release_id"])
             xp_uid = next(o["uid"] for o in self.te_orfs if o["lid"] == "HERVH_Xp22.33" and o["ft"] == "pro")
             from urllib.parse import quote
@@ -735,8 +735,8 @@ vm.runInNewContext(body, ctx);
         h2_all = load_json("rm424_all_hml2_1259.json.gz")
         nr = load_json("nonref_herv_473.json.gz")
         self.assertEqual(len(h2_all), 1259)
-        self.assertEqual(len(nr), 465)
-        self.assertEqual(Counter(x["cls"] for x in nr), Counter({"LINE-1": 368, "HML-2": 57, "HERV_LTR": 40}))
+        self.assertEqual(len(nr), 463)
+        self.assertEqual(Counter(x["cls"] for x in nr), Counter({"LINE-1": 368, "HML-2": 57, "HERV_LTR": 34, "HERV-E": 2, "HML-3": 1, "HERV-I": 1}))
         self.assertFalse(any(x["sub"] == "INS" for x in nr))
         # Shard manifest & GitHub 100 MB file limit (strictly < 50 MB everywhere)
         self.assertEqual(self.manifest["shards"]["file_count"], 53)
@@ -949,9 +949,9 @@ vm.runInNewContext(body, ctx);
 
         # 3 & 4. Manifest tracks js/expr.js, 76,885 total after DISCOV audit cleanup, 168 classified arrays, zero /754 literals in app.js
         self.assertIn("js/expr.js", self.manifest["assets"])
-        self.assertEqual(self.manifest["counts"]["browser_catalog_records"], 76885)
+        self.assertEqual(self.manifest["counts"]["browser_catalog_records"], 76879)
         self.assertEqual(self.manifest["counts"]["tandem_herv_classified_arrays"], 168)
-        self.assertEqual(self.manifest["counts"]["tandem_herv_standalone_records"], 98)
+        self.assertEqual(self.manifest["counts"]["tandem_herv_standalone_records"], 97)
         with open(os.path.join(DOCS, "js", "app.js"), encoding="utf-8") as fh:
             app_js = fh.read()
         with open(os.path.join(DOCS, "js", "expr.js"), encoding="utf-8") as fh:
@@ -1008,8 +1008,8 @@ vm.runInNewContext(body, ctx);
         self.assertTrue(os.path.isfile(boot_path), "browse_bootstrap.json.gz missing")
         with gzip.open(boot_path, "rt", encoding="utf-8") as bfh:
             boot_doc = json.load(bfh)
-        self.assertEqual(boot_doc.get("total_unified"), 91392)
-        self.assertEqual(boot_doc.get("total_catalog"), 76885)
+        self.assertEqual(boot_doc.get("total_unified"), 91385)
+        self.assertEqual(boot_doc.get("total_catalog"), 76879)
         self.assertEqual(len(boot_doc.get("rows") or []), 50)
         self.assertLess(os.path.getsize(boot_path), 100_000)
         self.assertNotIn("DB.byUid[`nc:${base}`]", expr_js)
@@ -1319,7 +1319,9 @@ console.log(JSON.stringify({ k1p: run(p.k1p), k11: run(p.k11) }));
         #     TSS flag exact parity (27,921), KCON crosswalk (104+1+12=117), keyboard rows, Back hash, index.html count
         self.assertEqual(subprocess.run(["node", "--check", os.path.join(DOCS, "js", "app.js")], capture_output=True).returncode, 0)
         self.assertEqual(subprocess.run(["node", "--check", os.path.join(DOCS, "js", "expr.js")], capture_output=True).returncode, 0)
-        self.assertIn("Two sources differ here:", sv2["k1p"])
+        self.assertNotIn("Two sources differ here:", sv2["k1p"])
+        self.assertIn("T1 Env 100%", sv2["k1p"])
+        self.assertIn("3' LTR", sv2["k1p"])
         self.assertIn("backbone/LTRs:", sv2["k1p"])
         self.assertIn("tabindex=\"0\" role=\"button\"", expr_js)
         self.assertIn("bindRowClickKey(", expr_js)
@@ -2226,6 +2228,7 @@ function extractFn(name) {
 const helpers = [
   'esc', 'trimText', 'humanizePfamDomains', 'isRestoredOrfTrait', 'fmtOnt1019Denom',
   'isOnt1019PolEnvFusion', 'getOnt1019OrfPairKey', 'fmtOnt1019OrfName',
+  'parseOnt1019DisrTokens',
   'buildPanHervT3Index', 'lookupOnt1019ForRecord', 'findMatchingOnt1019OrfForTrait',
   'renderOnt1019TraitSub', 'renderOnt1019OrfsBlock', 'renderSingleRouteBlock',
   'renderFrameshiftRoutesTable',
@@ -2257,7 +2260,7 @@ console.log(JSON.stringify({
   hasOntScopeNote: routes1q22.includes('reference-pinned single-frame ORF scans'),
   hasPolEnvInRoutes: routes1q22.includes('Pol-Env fusion'),
   hasAfrSpInRoutes: routes1q22.includes('AFR 36.3%'),
-  has434RefMax666: routes1q22.includes('434 aa ref (HPRC max 666 aa)'),
+  has434RefMax666: routes1q22.includes('434 aa ref') && routes1q22.includes('max 666 aa'),
   traitSub1q22,
   traitSub5p13,
 }));
@@ -2343,6 +2346,109 @@ console.log(JSON.stringify({
         self.assertEqual(p_5q[0], 1)
         self.assertEqual(len(p_5q[1]), 1)
         self.assertTrue(hm["haps"][p_5q[1][0]].startswith("NA18612#1|"))
+
+    def test_audit_20270102_cov_ont_table_schematics_and_classification(self):
+        """Regression guard for 2027-01-02 fixes: HML-2 cov/1p31.1b/10p12.1, readable ONT ORF table,
+        structural-state mini-schematics, Split-read QC labels, and 0 HERV_HMM_candidate remaining."""
+        h_by_id = {x["id"]: x for x in self.hml2}
+        # 1. HML-2 1p31.1b retains T1 Env & 3' LTR (6,373 bp cov, Δ2,807 pro+pol + Δ292 Type 1); 10p12.1 is solo_ltr in GRCh38
+        p1b = h_by_id["GEVE_HML-2_chr1_75377926"]
+        self.assertEqual(p1b["cov"], [[0, 3496], [6303, 6500], [6792, 9472]])
+        self.assertEqual(len(p1b["dels"]), 2)
+        p10 = h_by_id["DISCOV_HERV_K_chr10_26892758_26894437"]
+        self.assertEqual(p10["et"], "solo_ltr")
+        self.assertEqual(p10["cov"], [[0, 968]])
+        # Zero HML-2 proviruses trigger bogus refDelCohortIntact!
+        for r in self.hml2:
+            cov = r.get("cov") or []
+            rt = r.get("routes") or r.get("routes_all_prv") or r.get("routes_s8") or r.get("frag_routes")
+            if not rt or not cov or r.get("et") in ("empty_site", "solo_ltr", "HML2_SOLO_LTR"):
+                continue
+            is_t1 = r.get("pt") == "Type 1"
+            wins = {"gag": (1112, 3112), "pro": (2938, 3918), "pol": (3915, 6500 if is_t1 else 6749), "env": (6792 if is_t1 else 6451, 8550)}
+            for g, (w0, w1) in wins.items():
+                ov = sum(max(0, min(b, w1) - max(a, w0)) for a, b in cov)
+                self.assertFalse(ov / (w1 - w0) < 0.35 and (rt.get(g) or 0) > 0, (r.get("loc"), g))
+
+        # 2. Zero HERV_HMM_candidate loci remain; chr11 11q13.4 classified as HERV-E; Alu/AT false positives purged; RVT_candidate <= 30
+        rem_hmm = [r for r in self.te_loci if r.get("sub") == "HERV_HMM_candidate" or r.get("fam") == "HERV_ORF_Discovery"]
+        self.assertEqual(rem_hmm, [])
+        rem_rvt = [r for r in self.te_loci if r.get("sub") == "RVT_candidate" or r.get("fam") == "RT_Coding_Retroelement"]
+        self.assertLessEqual(len(rem_rvt), 30)
+        loc_map = {r["id"]: r for r in self.te_loci}
+        self.assertEqual(loc_map["DISCOV_HERV_ORF_Discovery_chr11_71903884_71903885"]["sub"], "HERVE-int")
+        self.assertEqual(loc_map["DISCOV_HERV_ORF_Discovery_chr13_41442561_41442562"]["sub"], "HERVE-int")
+        self.assertEqual(loc_map["DISCOV_HERV_ORF_Discovery_chr14_103240135_103240136"]["sub"], "HERVK9-int")
+        self.assertEqual(loc_map["DISCOV_HERV_ORF_Discovery_chr16_72074574_72074575"]["sub"], "HERVI-int")
+        for purged in (
+            "DISCOV_HERV_ORF_Discovery_chr3_128694886_128694887",
+            "DISCOV_HERV_ORF_Discovery_chr3_128695825_128695826",
+            "DISCOV_HERV_ORF_Discovery_chrX_95139565_95139566",
+            "DISCOV_HERV_ORF_Discovery_chr16_72075833_72075834",
+            "DISCOV_RT_Coding_Retroelement_chr18_1840279_1840279",
+        ):
+            self.assertNotIn(purged, loc_map, purged)
+
+        # 3. Frontend checks: readable ONT ORF table (zero dead T2_CONS_ATG rows / zero SOLO_LTR_CONVERSION raw tokens),
+        # structural-state mini-schematics restored, clean Split-read QC label, and cohort-scope notes on MEI & ncORF
+        with open(os.path.join(DOCS, "js", "app.js"), encoding="utf-8") as fh:
+            app_js = fh.read()
+        self.assertNotIn("Two sources differ here:", app_js)
+        self.assertIn("function renderHml2StateMiniSvg(", app_js)
+        self.assertIn("struct-state-grid", app_js)
+        self.assertIn("function parseOnt1019DisrTokens(", app_js)
+        self.assertIn("Split-read QC", app_js)
+        self.assertIn("Cohort scope: HGSVC3 long-read MEI callset", app_js)
+        self.assertIn("Cohort scope: HPRC Release 2 phased assemblies", app_js)
+
+        node_chk = r"""
+const fs = require('fs'), path = require('path'), zlib = require('zlib'), vm = require('vm');
+const docsDir = process.argv[1];
+const appSrc = fs.readFileSync(path.join(docsDir, 'js', 'app.js'), 'utf8');
+const ctx = { console, Math, Number, String, Array, Object, Set, Map, JSON, RegExp, Date };
+vm.createContext(ctx);
+const loadGz = rel => JSON.parse(zlib.gunzipSync(fs.readFileSync(path.join(docsDir, 'data', rel))).toString('utf8'));
+const hml2 = JSON.parse(fs.readFileSync(path.join(docsDir, 'data', 'hml2_322.json'), 'utf8'));
+const t3 = loadGz('panherv_1k_ont_tier3_1019.json.gz');
+function extractFn(name) {
+  const re = new RegExp(`function ${name}\\b`);
+  const m = re.exec(appSrc);
+  if (!m) throw new Error('missing ' + name);
+  let i = m.index, d = 0, st = false;
+  for (; i < appSrc.length; i++) {
+    if (appSrc[i] === '{') { d++; st = true; }
+    else if (appSrc[i] === '}') { d--; if (st && d === 0) return appSrc.slice(m.index, i + 1); }
+  }
+  throw new Error('unclosed ' + name);
+}
+const fns = ['esc', 'trimText', 'humanizePfamDomains', 'fmtOnt1019Denom', 'isOnt1019PolEnvFusion',
+  'fmtOnt1019OrfName', 'parseOnt1019DisrTokens', 'buildPanHervT3Index', 'lookupOnt1019ForRecord',
+  'renderOnt1019OrfsBlock', 'renderHml2StateMiniSvg'];
+vm.runInContext('var DB = {};\n' + fns.map(extractFn).join('\n'), ctx);
+ctx.DB.panHervT3 = t3;
+ctx.DB.panHervT3Idx = ctx.buildPanHervT3Index(t3);
+const x1p = hml2.find(x => x.id === 'GEVE_HML-2_chr1_75377926');
+const html1p = ctx.renderOnt1019OrfsBlock({ kind: 'hml2', subId: x1p.id, name: 'HML-2 1p31.1b', chrom: x1p.c, start: x1p.s, end: x1p.e, raw: x1p });
+const miniD = ctx.renderHml2StateMiniSvg('D', x1p);
+const miniS = ctx.renderHml2StateMiniSvg('S', x1p);
+console.log(JSON.stringify({
+  hasRawSoloToken: html1p.includes('SOLO_LTR_CONVERSION'),
+  hasRawT2Orf: html1p.includes('t2_orf_'),
+  hasCleanStartLost: html1p.includes('Start lost (7)'),
+  hasCleanFsChip: html1p.includes('−58 bp FS aa 21 (3)'),
+  hasCleanStopChip: html1p.includes('Stop aa 393 (2)'),
+  hasAncRow: html1p.includes('ont-orf-anc-row'),
+  hasOmittedNote: html1p.includes('5 targets with 0 intact haplotypes omitted'),
+  miniDOk: miniD.includes('<svg') && miniD.includes('#d97706'),
+  miniSOk: miniS.includes('<svg') && miniS.includes('LTR'),
+}));
+"""
+        ev = subprocess.run(["node", "-e", node_chk, DOCS], capture_output=True, text=True, check=True)
+        res = json.loads(ev.stdout)
+        self.assertFalse(res["hasRawSoloToken"], res)
+        self.assertFalse(res["hasRawT2Orf"], res)
+        for k in ("hasCleanStartLost", "hasCleanFsChip", "hasCleanStopChip", "hasAncRow", "hasOmittedNote", "miniDOk", "miniSOk"):
+            self.assertTrue(res[k], (k, res))
 
 
 if __name__ == "__main__":

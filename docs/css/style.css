@@ -769,7 +769,7 @@ table.hide-col-reg th.col-reg, table.hide-col-reg td.col-reg { display: none; }
 .sheet-body { padding: 16px 22px 34px; overflow-y: auto; overflow-x: hidden; flex: 1; min-width: 0; }
 .sheet-body .table-surface { overflow-x: auto; max-width: 100%; -webkit-overflow-scrolling: touch; }
 .sheet-body .depth-details, .sheet-body .depth-details-body { max-width: 100%; min-width: 0; }
-.sheet-sec { margin-bottom: 20px; scroll-margin-top: 12px; }
+.sheet-sec { margin-bottom: 20px; scroll-margin-top: 16px; }
 .sheet-sec h4 {
   margin: 0 0 9px; font-size: 14px; font-weight: 700;
   color: var(--ink); border-bottom: 1px solid var(--line); padding-bottom: 5px;
@@ -795,6 +795,46 @@ table.hide-col-reg th.col-reg, table.hide-col-reg td.col-reg { display: none; }
 .cohort-details { margin: -10px 0 18px; }
 .depth-sec-toggle { margin: 0 0 16px; }
 .unk-note { color: var(--muted); font-size: 11.5px; border-bottom: 1px dotted var(--line-strong); cursor: help; white-space: nowrap; }
+
+.struct-state-grid {
+  display: grid; grid-template-columns: repeat(auto-fill, minmax(146px, 1fr));
+  gap: 6px; margin-top: 8px;
+}
+.struct-state-card {
+  display: flex; flex-direction: column; gap: 3px; text-align: left;
+  padding: 6px 7px; background: #fbfcfd; border: 1px solid var(--line);
+  border-radius: 3px; font: inherit; color: var(--ink);
+}
+button.struct-state-card { cursor: pointer; transition: border-color 0.12s ease, background 0.12s ease; }
+button.struct-state-card:hover { border-color: var(--accent, #0b57a4); background: #f4f8fc; }
+.struct-state-card svg { width: 100%; height: 22px; display: block; }
+.struct-state-card-meta {
+  display: flex; justify-content: space-between; align-items: baseline; gap: 4px;
+  font-size: 11px; line-height: 1.25;
+}
+.struct-state-card-lbl { font-weight: 700; color: var(--ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.struct-state-card-val { font-family: var(--mono); font-size: 10.5px; color: var(--muted); white-space: nowrap; }
+
+.ont-orf-disr-summary { font-size: 11.5px; color: var(--ink); line-height: 1.35; }
+.ont-orf-chips { display: flex; flex-wrap: wrap; gap: 3px 4px; margin-top: 4px; }
+.ont-orf-chip {
+  display: inline-block; padding: 1px 5px; border-radius: 2px;
+  background: #f1f5f9; border: 1px solid #cbd5e1; color: #334155;
+  font-family: var(--mono); font-size: 10.4px; line-height: 1.35; white-space: nowrap;
+}
+.ont-orf-anc-row td {
+  padding: 4px 8px 7px !important; background: #f8fafc;
+  border-top: 0 !important; font-size: 11px; color: var(--muted);
+}
+.ont-orf-anc-bar {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px;
+}
+.ont-orf-sp-pill {
+  display: inline-flex; align-items: center; gap: 3px;
+  font-family: var(--mono); font-size: 10.5px; color: var(--ink);
+  background: #ffffff; border: 1px solid #e2e8f0; border-radius: 2px; padding: 1px 5px;
+}
+.ont-orf-sp-dot { width: 6px; height: 6px; border-radius: 50%; flex-shrink: 0; }
 
 .ref-list { display: flex; flex-direction: column; gap: 5px; margin: 0; padding: 0; list-style: none; }
 .ref-list li { font-size: 13px; line-height: 1.4; }
