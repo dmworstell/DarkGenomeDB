@@ -2316,10 +2316,14 @@ console.log(JSON.stringify({
         ]
         self.assertEqual(bad_flank, [], f"Flanking-DNA contaminated empty_site ORFs: {bad_flank[:5]}")
 
-        # 5. Zero vague 'exact break not called' text anywhere in app.js
+        # 5. Zero vague 'exact break not called' text anywhere in app.js & HML-2 tandem arrays preset filters all 39 multi-copy HML-2 loci
         with open(os.path.join(DOCS, "js", "app.js"), encoding="utf-8") as fh:
             app_js = fh.read()
         self.assertNotIn("exact break not called", app_js)
+        self.assertIn("mode: 'facet_filter'", app_js)
+        self.assertIn("cats: ['hml2'],\n    feats: ['cnv']", app_js)
+        mc_hml2 = [x for x in self.hml2 if ((x.get("cnv") or {}).get("mc", 0) > 0) or ((x.get("cnv") or {}).get("max_cp", 0) > 1) or ((x.get("r754") or {}).get("mc", 0) > 0) or ((x.get("r754") or {}).get("max_cp", 0) > 1)]
+        self.assertEqual(len(mc_hml2), 39)
 
         # 6. Verified Pax v2 haplotype picker coverage (>=99.8% pres, >=98.5% orfs, >=97.5% splits)
         hm = load_json("hap_members.json.gz")

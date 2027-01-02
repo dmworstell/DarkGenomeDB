@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>DarkGenomeDB — Human Dark-Genome Pangenome Atlas</title>
   <link rel="icon" type="image/svg+xml" href="img/favicon.svg" />
-  <link rel="stylesheet" href="css/style.css?r=7e8d8383" />
+  <link rel="stylesheet" href="css/style.css?r=bb2dd39e" />
 </head>
 <body>
 <svg xmlns="http://www.w3.org/2000/svg" style="display:none" aria-hidden="true">
@@ -228,7 +228,7 @@
               <div>
                 <h1 id="portal-title">Human Dark-Genome Pangenome Catalog</h1>
                 <div class="ctx-meta">
-                  <span id="load-note">Pre-alpha research build (2026-12-31) &middot; <a href="data/manifest.json" target="_blank" rel="noopener">manifest.json</a> &middot; 77,030 catalog records &middot; GRCh38 / T2T-CHM13 &middot; HPRC Rel. 2&ndash;3 (377 / 292 / 231 donors) &middot; 1000G ONT (1,019 donors) &middot; Fiber-seq FIRE &middot; HGSVC3</span>
+                  <span id="load-note">Pre-alpha research build (2026-12-31) &middot; <a href="data/manifest.json" target="_blank" rel="noopener">manifest.json</a> &middot; 76,885 catalog records &middot; GRCh38 / T2T-CHM13 &middot; HPRC Rel. 2&ndash;3 (377 / 292 / 231 donors) &middot; 1000G ONT (1,019 donors) &middot; Fiber-seq FIRE &middot; HGSVC3</span>
                   <span class="sep-dot">&middot;</span>
                   <span>Try: <button type="button" class="act-link" onclick="loadExampleSet('hml2_1q22')">HML-2 1q22</button><span class="sep-dot">&middot;</span><button type="button" class="act-link" onclick="loadExampleSet('tandem_herv')">Tandem HERVs</button><span class="sep-dot">&middot;</span><button type="button" class="act-link" onclick="openPanHerv1kOntBrowser('tier3_elements')">1000G ONT HERVs (1,019 donors)</button></span>
                   <details class="inline-menu" id="examples-menu">
@@ -244,7 +244,7 @@
                       <button type="button" onclick="loadExampleSet('fiberseq_open');closeInlineMenus()">HPRC Fiber-seq FIRE open HERVs</button>
                       <button type="button" onclick="loadExampleSet('tandem_herv');closeInlineMenus()">Polymorphic tandem HERVs (all clades, 754 haps)</button>
                       <button type="button" onclick="window.openNonhervRepeatsBrowser&&window.openNonhervRepeatsBrowser();closeInlineMenus()">Non-HERV TE repeats &amp; SVA VNTRs (22,928)</button>
-                      <button type="button" onclick="loadExampleSet('arrays');closeInlineMenus()">HML-2 tandem arrays (CNV)</button>
+                      <button type="button" onclick="loadExampleSet('arrays');closeInlineMenus()">HML-2 tandem arrays &amp; CNV (all 39 multi-copy loci)</button>
                       <button type="button" onclick="loadExampleSet('alu_sva_reg');closeInlineMenus()">Alu / SVA enhancers</button>
                       <button type="button" onclick="loadExampleSet('rna_te');closeInlineMenus()">TE-exon lncRNAs &amp; miRNAs</button>
                       <button type="button" onclick="loadExampleSet('hml2_t1_t2');closeInlineMenus()">HML-2 Type 1 vs. Type 2</button>
@@ -578,7 +578,7 @@
               </tr>
               <tr>
                 <td><strong>Tandem arrays &amp; multi-copy CNV loci</strong></td>
-                <td class="note-line">38 multi-copy HML-2 loci including 7p22.1, 1p31.1b, acrocentric arrays, 8p23.1, and Yq11.23 copy distributions</td>
+                <td class="note-line">39 multi-copy HML-2 loci including 7p22.1, 1p31.1b, acrocentric arrays, 8p23.1, Yp11.2, and Yq11.23 copy distributions</td>
                 <td style="white-space:nowrap;"><button class="btn btn-sm" onclick="exportSlice('cnv','tsv')">TSV</button> <button class="btn btn-sm" onclick="exportSlice('cnv','csv')">CSV</button> <button class="btn btn-sm" onclick="exportSlice('cnv','bed')">BED6</button></td>
               </tr>
               <tr>
@@ -697,7 +697,7 @@
               </table>
             </div>
             <p class="note-line" style="margin:0 0 10px;line-height:1.5;">
-              <strong>Distinct measures:</strong> Reference annotation, insertion presence, proviral structure, and intact coding sequence are distinct measures and are kept in separate export columns. Default browser total is <strong>77,030 catalog records</strong> (identifier-deduplicated across files, including <code>98</code> standalone classified tandem/segdup HERV arrays; <code>185</code> HML-2 IDs also in <code>te_loci.json.gz</code> are counted once; a transcript, overlapping TE, ORF, and regulatory annotation can share a physical interval, so this is not a count of distinct genomic loci or rows in a single SQLite table; <code>13,904</code> optional non-HML-2 ORF rows are separate). Full RM 4.2.4 / patched CONS-Dfam_4.0 genome-wide shards (<code>523,082</code> primary stitched HERV/LTRs; <code>5,777,551</code> TE rows) live under <code>data/shards/</code> (every file &lt; 7 MB; indexed in <code>manifest.json</code>).
+              <strong>Distinct measures:</strong> Reference annotation, insertion presence, proviral structure, and intact coding sequence are distinct measures and are kept in separate export columns. Default browser total is <strong>76,885 catalog records</strong> (identifier-deduplicated across files, including <code>98</code> standalone classified tandem/segdup HERV arrays; <code>185</code> HML-2 IDs also in <code>te_loci.json.gz</code> are counted once; a transcript, overlapping TE, ORF, and regulatory annotation can share a physical interval, so this is not a count of distinct genomic loci or rows in a single SQLite table; <code>14,507</code> optional non-HML-2 ORF rows are separate). Full RM 4.2.4 / patched CONS-Dfam_4.0 genome-wide shards (<code>523,082</code> primary stitched HERV/LTRs; <code>5,777,551</code> TE rows) live under <code>data/shards/</code> (every file &lt; 7 MB; indexed in <code>manifest.json</code>).
             </p>
             <div class="code-block" style="margin-bottom:14px;">python3 api/server.py --port 8010
 curl "http://127.0.0.1:8010/api/health"   # live SQLite COUNT(*) vs manifest.json
@@ -764,7 +764,7 @@ curl "http://127.0.0.1:8010/api/panherv_1k_ont?flag=HUMAN_SPECIFIC_CONCORDANT_YO
   </footer>
 
   <div id="pan-tip" class="pan-tip" role="tooltip" aria-hidden="true"></div>
-  <script src="js/app.js?r=7e8d8383"></script>
-  <script src="js/expr.js?r=7e8d8383"></script>
+  <script src="js/app.js?r=bb2dd39e"></script>
+  <script src="js/expr.js?r=bb2dd39e"></script>
 </body>
 </html>

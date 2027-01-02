@@ -259,27 +259,39 @@ const EXAMPLE_SETS = {
   ctx_switch: { mode: 'mech_filter', val: 'ctx_switch' },
   host_pc_exon: { mode: 'mech_filter', val: 'host_pc' },
   fiberseq_open: {
-    mode: 'batch',
-    text: 'HML-2_3q12.3\nHML-2_22q11.23\nHML-2_8p23.1c\nHML-2_14q11.2\nHML-2_4p16.3b\nHML-2_1q22\nHML-2_1p31.1a',
+    mode: 'facet_filter',
+    cats: ['hml2', 'herv'],
+    feats: ['fire'],
+    sort: 'fire:-1',
+    openGroup: 'facet-grp-reg',
   },
   tandem_herv: {
     mode: 'tandem_filter',
   },
   arrays: {
-    mode: 'batch',
-    text: 'HML-2_7p22.1\nHML-2_1p31.1b\nHML-2_21p13\nHML-2_15p13a\nHML-2_12q24.33\nHML-2_13p13',
+    mode: 'facet_filter',
+    cats: ['hml2'],
+    feats: ['cnv'],
+    sort: 'tandem_max:-1',
+    openGroup: 'facet-grp-reg',
   },
   alu_sva_reg: {
-    mode: 'batch',
-    text: 'chr20-34205640-INS-329\nchr16-67479903-DEL-318\nchr2-101740139-DEL-315\nchr20-38423497-INS-3701\nchr12-66133856-DEL-2241',
+    mode: 'facet_filter',
+    cats: ['alu', 'sva'],
+    feats: ['ccre'],
+    openGroup: 'facet-grp-reg',
   },
   rna_te: {
-    mode: 'batch',
-    text: 'BANCR\nUCA1\nHULC\nLINC-ROR\nLINC00520\nPVT1\nhsa-mir-4727\nhsa-mir-1302-2\nhsa-mir-548b',
+    mode: 'facet_filter',
+    cats: ['lncrna', 'mirna'],
+    feats: ['te_exon'],
+    openGroup: 'facet-grp-reg',
   },
   hml2_t1_t2: {
-    mode: 'batch',
-    text: 'HML-2_1q22\nHML-2_7p22.1\nK113\nHML-2_22q11.21\nHML-2_3q27.2\nHML-2_11q22.1',
+    mode: 'facet_filter',
+    cats: ['hml2'],
+    feats: ['hml2_t1', 'hml2_t2'],
+    openGroup: 'facet-grp-reg',
   },
   bed: {
     mode: 'batch',
@@ -304,7 +316,7 @@ function trimText(s, max = 50) {
 }
 
 const PAN_BUILD_DATE = '2026-12-31';
-const PAN_RELEASE_ID = '2026-12-31-7e8d8383';
+const PAN_RELEASE_ID = '2026-12-31-bb2dd39e';
 const PAN_UNLOC_MSG = 'Unlocalized group. Locus frequency unavailable.';
 
 function isChm13OnlyRec(r) {
@@ -1856,8 +1868,15 @@ async function buildUnifiedIndex(ncorfs, noncoding, loci, teorfs, traits, sololt
     const cnv = x.cnv || null;
     const isUnloc = isUnlocalizedBucket(cnv, x);
     const rt = x.routes || null;
-    const hasCnv = Boolean(cnv && (cnv.mc > 0 || cnv.max_cp > 1));
-    const isArray = Boolean(cnv && (cnv.mc >= 5 || cnv.max_cp >= 3 || (cnv.dist && cnv.dist.length > 0)));
+    const r754Mc = Number(x.r754?.mc || 0);
+    const r754MaxCp = Number(x.r754?.max_cp || 0);
+    const cnvMc = Math.max(Number(cnv?.mc || 0), r754Mc);
+    const cnvMaxCp = Math.max(Number(cnv?.max_cp || 0), r754MaxCp);
+    const cnvAf = (cnv?.el > 0 && cnv.mc > 0)
+      ? (cnv.mc / cnv.el)
+      : ((x.r754?.el > 0 && r754Mc > 0) ? (r754Mc / x.r754.el) : 0);
+    const hasCnv = Boolean((cnv && (cnv.mc > 0 || cnv.max_cp > 1)) || r754Mc > 0 || r754MaxCp > 1);
+    const isArray = Boolean((cnv && (cnv.mc >= 5 || cnv.max_cp >= 3 || (cnv.dist && cnv.dist.length > 0))) || r754Mc >= 5 || r754MaxCp >= 3);
     const pfFrac = exactFreq(x.np, x.nh, x.pf);
     const pf = pfFrac != null ? pfFrac * 100 : null;
     const hasPolySv = Array.isArray(x.polyltr_sv) && x.polyltr_sv[1] > 0 && x.polyltr_sv[0] > 0;
@@ -1880,9 +1899,13 @@ async function buildUnifiedIndex(ncorfs, noncoding, loci, teorfs, traits, sololt
       const obsN = cnv.grp_obs ?? x.np ?? 0;
       const mcBit = cnv.mc > 0 ? ` · ${cnv.mc} haplotypes with multiple records (max ${cnv.max_cp}x)` : '';
       how = `${PAN_UNLOC_MSG} ${obsN} observed haplotypes${mcBit}`;
-    } else if (isArray && cnv) {
-      const den = cnv.el || cnv.kn;
-      how = `Tandem array: ${cnv.mc}/${den} (${den ? ((cnv.mc / den) * 100).toFixed(1) : '0.0'}%) multi-copy haps (up to ${cnv.max_cp}x)`;
+    } else if (isArray && (cnv || r754Mc > 0)) {
+      const useS5 = Boolean(cnv && cnv.mc > 0);
+      const mcCnt = useS5 ? cnv.mc : r754Mc;
+      const den = useS5 ? (cnv.el || cnv.kn) : (x.r754?.el || x.r754?.kn || 0);
+      const maxC = useS5 ? cnv.max_cp : r754MaxCp;
+      const srcTag = useS5 ? '' : ' (377-donor)';
+      how = `Tandem array: ${mcCnt}/${den} (${den ? ((mcCnt / den) * 100).toFixed(1) : '0.0'}%) multi-copy haps${srcTag} (up to ${maxC}x)`;
     } else if (isEmptyRef && (x.src !== 'HML2_CURATED_S5' || x.et === 'empty_site')) {
       const insTag = x.ins_bp > 0 ? `+${x.ins_bp >= 1000 ? (x.ins_bp / 1000).toFixed(1) + ' kb' : x.ins_bp + ' bp'} ` : '';
       const isNonRefSolo = x.et === 'empty_site' && !(x.prv > 0) && !(x.r754?.prv > 0) && !(x.r754?.mc > 0) && (x.sltr > 0 || x.r754?.sltr > 0 || Boolean(x.sl));
@@ -2007,7 +2030,7 @@ async function buildUnifiedIndex(ncorfs, noncoding, loci, teorfs, traits, sololt
       globalFreq: isUnloc ? null : (tr ? exactTraitAf(tr) : (x.sl?.af ?? pfFrac ?? null)),
       afr: isUnloc ? null : (tr ? tr.afr : (x.afr ?? x.sl?.afr ?? null)), amr: isUnloc ? null : (tr ? tr.amr : (x.sl?.amr ?? null)), eas: isUnloc ? null : (tr ? tr.eas : (x.eas ?? x.sl?.eas ?? null)), eur: isUnloc ? null : (tr ? tr.eur : (x.eur ?? x.sl?.eur ?? null)), sas: isUnloc ? null : (tr ? tr.sas : (x.sl?.sas ?? null)),
       tagSnp: tr?.tag || gList[0]?.rsid || '', tagR2: tr?.r2 ?? gList[0]?.r2 ?? null,
-      hasCnv, isArray, cnv, isUnlocalized: isUnloc,
+      hasCnv, isArray, cnv, cnvMc, cnvMaxCp, cnvAf, isUnlocalized: isUnloc,
       untagged: tr ? tr.ttier === 'UNTAGGED' : false,
       hasGwas: Boolean(x.gwas || gList.length || (tr && (tr.ngw || tr.nqtl))),
       isQuiet: false, isActiveL1: false,
@@ -3160,7 +3183,7 @@ function applyBrowseBootstrap(boot) {
 function ensureBrowseBootstrapIfEmpty() {
   if (fullCatalogLoaded || catalogBootstrapOnly || DB.unified.length) return Promise.resolve(false);
   if (_bootstrapFetchPromise) return _bootstrapFetchPromise;
-  _bootstrapFetchPromise = fetchJsonMaybeGz('data/browse_bootstrap.json.gz?r=7e8d8383', { immediate: true })
+  _bootstrapFetchPromise = fetchJsonMaybeGz('data/browse_bootstrap.json.gz?r=bb2dd39e', { immediate: true })
     .then(boot => {
       if (!fullCatalogLoaded && !DB.unified.length && getActiveTabId() === 'browse' && browseView === 'elements' && !activeLookupMode) {
         return applyBrowseBootstrap(boot);
@@ -3175,20 +3198,20 @@ function ensureDetailData() {
   if (detailDataLoaded) return Promise.resolve();
   if (detailDataPromise) return detailDataPromise;
   detailDataPromise = Promise.all([
-    fetchJsonMaybeGz('data/donors_377.json?r=7e8d8383'),
-    fetchJsonMaybeGz('data/fasta_catalog.json?r=7e8d8383'),
-    fetchJsonMaybeGz('data/hap_diversity.json.gz?r=7e8d8383'),
-    fetchJsonMaybeGz('data/hml2_gtex_burn2022.json.gz?r=7e8d8383').catch(() => null),
-    fetchJsonMaybeGz('data/hml2_depth_cnv.json?r=7e8d8383').catch(() => ({})),
-    fetchJsonMaybeGz('data/segdup_depth_cnv.json.gz?r=7e8d8383').catch(() => ({ _meta: {}, loci: {} })),
-    fetchJsonMaybeGz('data/te_cons_profiles.json.gz?r=7e8d8383').catch(() => ({ cons: {}, loci: {} })),
-    fetchJsonMaybeGz('data/te_evolution_age.json.gz?r=7e8d8383').catch(() => ({ _meta: {}, loci: {}, by_id: {} })),
-    fetchJsonMaybeGz('data/te_sunburst_nets.json.gz?r=7e8d8383').catch(() => ({ _meta: {}, loci: {}, by_id: {} })),
-    fetchJsonMaybeGz('data/hap_members.json.gz?r=7e8d8383').catch(() => null),
-    fetchJsonMaybeGz('data/provirus_expr_mech.json.gz?r=7e8d8383').catch(() => ({ _meta: {}, loci: {} })),
-    fetchJsonMaybeGz('data/panherv_1k_ont_1019.json.gz?r=7e8d8383').catch(() => null),
-    fetchJsonMaybeGz('data/panherv_1k_ont_tier3_1019.json.gz?r=7e8d8383').catch(() => null),
-    fetchJsonMaybeGz('data/ont1019_donor_states.json.gz?r=7e8d8383').catch(() => null),
+    fetchJsonMaybeGz('data/donors_377.json?r=bb2dd39e'),
+    fetchJsonMaybeGz('data/fasta_catalog.json?r=bb2dd39e'),
+    fetchJsonMaybeGz('data/hap_diversity.json.gz?r=bb2dd39e'),
+    fetchJsonMaybeGz('data/hml2_gtex_burn2022.json.gz?r=bb2dd39e').catch(() => null),
+    fetchJsonMaybeGz('data/hml2_depth_cnv.json?r=bb2dd39e').catch(() => ({})),
+    fetchJsonMaybeGz('data/segdup_depth_cnv.json.gz?r=bb2dd39e').catch(() => ({ _meta: {}, loci: {} })),
+    fetchJsonMaybeGz('data/te_cons_profiles.json.gz?r=bb2dd39e').catch(() => ({ cons: {}, loci: {} })),
+    fetchJsonMaybeGz('data/te_evolution_age.json.gz?r=bb2dd39e').catch(() => ({ _meta: {}, loci: {}, by_id: {} })),
+    fetchJsonMaybeGz('data/te_sunburst_nets.json.gz?r=bb2dd39e').catch(() => ({ _meta: {}, loci: {}, by_id: {} })),
+    fetchJsonMaybeGz('data/hap_members.json.gz?r=bb2dd39e').catch(() => null),
+    fetchJsonMaybeGz('data/provirus_expr_mech.json.gz?r=bb2dd39e').catch(() => ({ _meta: {}, loci: {} })),
+    fetchJsonMaybeGz('data/panherv_1k_ont_1019.json.gz?r=bb2dd39e').catch(() => null),
+    fetchJsonMaybeGz('data/panherv_1k_ont_tier3_1019.json.gz?r=bb2dd39e').catch(() => null),
+    fetchJsonMaybeGz('data/ont1019_donor_states.json.gz?r=bb2dd39e').catch(() => null),
   ]).then(([donors, fasta, hapDiv, hml2Gtex, hml2DepthCnv, segdupDepthCnv, consProfiles, teEvo, teSunburst, hapMembers, provMech, panHerv1k, panHervT3, ont1019Donors]) => {
     DB.donors = donors;
     DB.fasta = fasta;
@@ -3258,22 +3281,22 @@ function ensureFullCatalog(isBackgroundExpr = false) {
   fullCatalogPromise = (async () => {
     try {
       const [cytobands, ncorfs, noncoding, loci, teorfs, traits, epigenome, gwas, hml2, line1, meis, mirnas, lncrnas, pseudos, fiberFire, tandemDoc] = await Promise.all([
-        fetchJsonMaybeGz('data/cytobands_hg38.json?r=7e8d8383', fOpts),
-        fetchJsonMaybeGz('data/ncorfs.json.gz?r=7e8d8383', fOpts),
-        fetchJsonMaybeGz('data/noncoding_1992.json.gz?r=7e8d8383', fOpts),
-        fetchJsonMaybeGz('data/te_loci.json.gz?r=7e8d8383', fOpts),
-        fetchJsonMaybeGz('data/te_orfs_16013.json.gz?r=7e8d8383', fOpts),
-        fetchJsonMaybeGz('data/poly_traits.json.gz?r=7e8d8383', fOpts),
-        fetchJsonMaybeGz('data/epigenome_76.json?r=7e8d8383', fOpts),
-        fetchJsonMaybeGz('data/gwas_qtl_441.json?r=7e8d8383', fOpts),
-        fetchJsonMaybeGz('data/hml2_322.json?r=7e8d8383', fOpts),
-        fetchJsonMaybeGz('data/line1_catalog.json.gz?r=7e8d8383', fOpts),
-        fetchJsonMaybeGz('data/mei_alu_sva.json.gz?r=7e8d8383', fOpts),
-        fetchJsonMaybeGz('data/mirnas_1918.json.gz?r=7e8d8383', fOpts),
-        fetchJsonMaybeGz('data/lncrna_te_exons.json.gz?r=7e8d8383', fOpts),
-        fetchJsonMaybeGz('data/pseudogenes_te.json.gz?r=7e8d8383', fOpts),
-        fetchJsonMaybeGz('data/fiberseq_fire.json.gz?r=7e8d8383', fOpts).catch(() => ({ _meta: {}, loci: {} })),
-        fetchJsonMaybeGz('data/tandem_754hap_locus_summary.json.gz?r=7e8d8383', fOpts).catch(() => ({ loci: [] })),
+        fetchJsonMaybeGz('data/cytobands_hg38.json?r=bb2dd39e', fOpts),
+        fetchJsonMaybeGz('data/ncorfs.json.gz?r=bb2dd39e', fOpts),
+        fetchJsonMaybeGz('data/noncoding_1992.json.gz?r=bb2dd39e', fOpts),
+        fetchJsonMaybeGz('data/te_loci.json.gz?r=bb2dd39e', fOpts),
+        fetchJsonMaybeGz('data/te_orfs_16013.json.gz?r=bb2dd39e', fOpts),
+        fetchJsonMaybeGz('data/poly_traits.json.gz?r=bb2dd39e', fOpts),
+        fetchJsonMaybeGz('data/epigenome_76.json?r=bb2dd39e', fOpts),
+        fetchJsonMaybeGz('data/gwas_qtl_441.json?r=bb2dd39e', fOpts),
+        fetchJsonMaybeGz('data/hml2_322.json?r=bb2dd39e', fOpts),
+        fetchJsonMaybeGz('data/line1_catalog.json.gz?r=bb2dd39e', fOpts),
+        fetchJsonMaybeGz('data/mei_alu_sva.json.gz?r=bb2dd39e', fOpts),
+        fetchJsonMaybeGz('data/mirnas_1918.json.gz?r=bb2dd39e', fOpts),
+        fetchJsonMaybeGz('data/lncrna_te_exons.json.gz?r=bb2dd39e', fOpts),
+        fetchJsonMaybeGz('data/pseudogenes_te.json.gz?r=bb2dd39e', fOpts),
+        fetchJsonMaybeGz('data/fiberseq_fire.json.gz?r=bb2dd39e', fOpts).catch(() => ({ _meta: {}, loci: {} })),
+        fetchJsonMaybeGz('data/tandem_754hap_locus_summary.json.gz?r=bb2dd39e', fOpts).catch(() => ({ loci: [] })),
       ]);
       const cytoIdx = buildCytobandIndex(cytobands);
       const yc = makeYieldCtrl(() => (catalogYieldUrgent ? { budgetMs: 12, delayMs: 0 } : { budgetMs: 8, delayMs: 8 }));
@@ -3424,7 +3447,7 @@ async function init() {
 
   if (isPlainBrowseLanding) {
     try {
-      const boot = await fetchJsonMaybeGz('data/browse_bootstrap.json.gz?r=7e8d8383', { immediate: true });
+      const boot = await fetchJsonMaybeGz('data/browse_bootstrap.json.gz?r=bb2dd39e', { immediate: true });
       if (applyBrowseBootstrap(boot)) {
         // Yield a frame so Chrome paints the exact first 50 rows and facet totals before starting background load
         await new Promise(r => (typeof requestAnimationFrame === 'function' ? requestAnimationFrame(() => setTimeout(r, 0)) : setTimeout(r, 0)));
@@ -4035,6 +4058,29 @@ function loadExampleSet(key) {
     applySortPreset('tandem_max:-1');
     return;
   }
+  if (ex.mode === 'facet_filter') {
+    toggleBatchDrawer(false);
+    activeLookupMode = false;
+    document.getElementById('single-q').value = '';
+    document.getElementById('lookup-results').style.display = 'none';
+    resetBrowseFilters(false);
+    if (Array.isArray(ex.cats) && ex.cats.length) {
+      const cSet = new Set(ex.cats);
+      document.querySelectorAll('.b-cat-box').forEach(cb => { cb.checked = cSet.has(cb.value); });
+    }
+    if (Array.isArray(ex.feats) && ex.feats.length) {
+      const fSet = new Set(ex.feats);
+      document.querySelectorAll('.b-feat-box').forEach(cb => { cb.checked = fSet.has(cb.value); });
+    }
+    if (ex.openGroup) document.getElementById(ex.openGroup)?.setAttribute('open', '');
+    syncAllMasterCheckboxes();
+    if (ex.sort) {
+      applySortPreset(ex.sort);
+    } else {
+      renderBrowse();
+    }
+    return;
+  }
   if (ex.mode === 'mech_filter') {
     toggleBatchDrawer(false);
     activeLookupMode = false;
@@ -4423,9 +4469,23 @@ function sortRecords(arr, st) {
     } else if (col === 'note') {
       cmp = ((b.ntf || 0) - (a.ntf || 0)) || (b.hasCcre ? 1 : 0) - (a.hasCcre ? 1 : 0) || (a.note || '').localeCompare(b.note || '');
     } else if (col === 'tandem_max') {
-      cmp = ((a.hasTandem ? 1 : 0) - (b.hasTandem ? 1 : 0)) || ((a.tandemMaxN ?? 0) - (b.tandemMaxN ?? 0)) || ((a.hasTandemPoly ? 1 : 0) - (b.hasTandemPoly ? 1 : 0)) || ((a.tandemAf ?? 0) - (b.tandemAf ?? 0)) || b.name.localeCompare(a.name);
+      const aHas = (a.hasTandem || a.hasCnv) ? 1 : 0;
+      const bHas = (b.hasTandem || b.hasCnv) ? 1 : 0;
+      const aMax = Math.max(a.tandemMaxN ?? 0, a.cnvMaxCp ?? 0);
+      const bMax = Math.max(b.tandemMaxN ?? 0, b.cnvMaxCp ?? 0);
+      const aMc = a.cnvMc ?? 0;
+      const bMc = b.cnvMc ?? 0;
+      const aAf = Math.max(a.tandemAf ?? 0, a.cnvAf ?? 0);
+      const bAf = Math.max(b.tandemAf ?? 0, b.cnvAf ?? 0);
+      cmp = (aHas - bHas) || (aMax - bMax) || (aMc - bMc) || ((a.hasTandemPoly ? 1 : 0) - (b.hasTandemPoly ? 1 : 0)) || (aAf - bAf) || b.name.localeCompare(a.name);
     } else if (col === 'tandem_af') {
-      cmp = ((a.hasTandem ? 1 : 0) - (b.hasTandem ? 1 : 0)) || ((a.hasTandemPoly ? 1 : 0) - (b.hasTandemPoly ? 1 : 0)) || ((a.tandemAf ?? -1) - (b.tandemAf ?? -1)) || ((a.tandemMaxN ?? 0) - (b.tandemMaxN ?? 0)) || b.name.localeCompare(a.name);
+      const aHas = (a.hasTandem || a.hasCnv) ? 1 : 0;
+      const bHas = (b.hasTandem || b.hasCnv) ? 1 : 0;
+      const aAf = Math.max(a.tandemAf ?? -1, a.cnvAf ?? -1);
+      const bAf = Math.max(b.tandemAf ?? -1, b.cnvAf ?? -1);
+      const aMax = Math.max(a.tandemMaxN ?? 0, a.cnvMaxCp ?? 0);
+      const bMax = Math.max(b.tandemMaxN ?? 0, b.cnvMaxCp ?? 0);
+      cmp = (aHas - bHas) || ((a.hasTandemPoly ? 1 : 0) - (b.hasTandemPoly ? 1 : 0)) || (aAf - bAf) || (aMax - bMax) || b.name.localeCompare(a.name);
     } else if (col === 'partial') {
       cmp = ((a.partialScore ?? -1) - (b.partialScore ?? -1)) || ((a.codingScore ?? -1) - (b.codingScore ?? -1)) || b.name.localeCompare(a.name);
     } else if (col === 'intact') {
@@ -8272,7 +8332,7 @@ function initOnt1019Donors(raw) {
 function ensureMeiHapMembers() {
   if (DB.hapMembersMei) return Promise.resolve(DB.hapMembersMei);
   if (meiHapPromise) return meiHapPromise;
-  meiHapPromise = fetchJsonMaybeGz('data/hap_members_mei.json.gz?r=7e8d8383')
+  meiHapPromise = fetchJsonMaybeGz('data/hap_members_mei.json.gz?r=bb2dd39e')
     .then(raw => {
       DB.hapMembersMei = initHapMembers(raw);
       return DB.hapMembersMei;
@@ -15776,13 +15836,13 @@ function buildPanHervT3Index(doc) {
 function ensurePanHerv1kOntData() {
   const p2 = DB.panHerv1kOnt
     ? Promise.resolve(DB.panHerv1kOnt)
-    : fetchJsonMaybeGz('data/panherv_1k_ont_1019.json.gz?r=7e8d8383').catch(() => null).then(d => {
+    : fetchJsonMaybeGz('data/panherv_1k_ont_1019.json.gz?r=bb2dd39e').catch(() => null).then(d => {
         if (d) { DB.panHerv1kOnt = d; DB.panHerv1kOntIdx = buildPanHerv1kOntIndex(d); }
         return d;
       });
   const p3 = DB.panHervT3
     ? Promise.resolve(DB.panHervT3)
-    : fetchJsonMaybeGz('data/panherv_1k_ont_tier3_1019.json.gz?r=7e8d8383').catch(() => null).then(d => {
+    : fetchJsonMaybeGz('data/panherv_1k_ont_tier3_1019.json.gz?r=bb2dd39e').catch(() => null).then(d => {
         if (d) { DB.panHervT3 = d; DB.panHervT3Idx = buildPanHervT3Index(d); }
         return d;
       });

@@ -1,8 +1,8 @@
 {
   "resource": "DarkGenomeDB",
   "build_date": "2026-12-31",
-  "release_id": "2026-12-31-7e8d8383",
-  "release_short_id": "7e8d8383",
+  "release_id": "2026-12-31-bb2dd39e",
+  "release_short_id": "bb2dd39e",
   "status": "Pre-alpha research build",
   "license": {
     "code": "MIT",
@@ -1780,20 +1780,20 @@
   },
   "assets": {
     "index.html": {
-      "bytes": 86932,
-      "sha256": "2756f17777b78c4c3dcf8488d6332a513a1dd2910454af6792c1efce86ce9342"
+      "bytes": 86969,
+      "sha256": "1c927f3b0d6242e866ee3e05c85ccceae9fb9a0fba7099ed9e5d8b4f19d66380"
     },
     "css/style.css": {
       "bytes": 57330,
       "sha256": "a1aeb147ce3945073e409ae387aaceb0cba425daefdf7d6e057f59c3844416e9"
     },
     "js/app.js": {
-      "bytes": 1031770,
-      "sha256": "a711051eef2814e1d28dffac775f1d367c957dd361a36cba8669086fcc58fdab"
+      "bytes": 1033908,
+      "sha256": "deab59f251ac27c99acb7f3c7c0fde975b10f5c377b94149bec3e2405b4f97e6"
     },
     "js/expr.js": {
       "bytes": 253253,
-      "sha256": "2eddea4b6aaa9189521c1b3c535df1944b571511fa6e62f42000552c04e7d6a7"
+      "sha256": "b0f1e40960b42f4b98d4cce503eb6ef62bf1e19850342456b85a1b90325b495f"
     }
   },
   "files": {
@@ -1801,8 +1801,8 @@
       "record_unit": "record",
       "count": null,
       "source_and_release": "DarkGenomeDB data bundle",
-      "bytes": 14989,
-      "sha256": "6ca7304d8fba744c3060a19e32cf51aaf3839b06e4187142db2622824c81fd56"
+      "bytes": 14991,
+      "sha256": "b7f364828219d763130a2625160f3b73026fa4bf4ff026b676992131cb8db92a"
     },
     "cytobands_hg38.json": {
       "record_unit": "GRCh38 cytoband interval",
@@ -2054,7 +2054,7 @@
       "count": 1,
       "source_and_release": "DarkGenomeDB build 2026-12-31 (generated from live docs/data/)",
       "bytes": 23733,
-      "sha256": "4ef14127741dc4375e8b93dd07172593584b0b590822412e0a5ab0c6b8d7dab6"
+      "sha256": "1217014bb5cb404debb164df133eb9bb6216a35eac7a03a3588ad73c32eac49a"
     },
     "tandem_754hap_allele_catalog.tsv.gz": {
       "record_unit": "754-haplotype tandem HERV structural allele",
