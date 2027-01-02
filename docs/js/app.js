@@ -316,7 +316,7 @@ function trimText(s, max = 50) {
 }
 
 const PAN_BUILD_DATE = '2026-12-31';
-const PAN_RELEASE_ID = '2026-12-31-a4fb5718';
+const PAN_RELEASE_ID = '2026-12-31-1f6b1beb';
 const PAN_UNLOC_MSG = 'Unlocalized group. Locus frequency unavailable.';
 
 function isChm13OnlyRec(r) {
@@ -3183,7 +3183,7 @@ function applyBrowseBootstrap(boot) {
 function ensureBrowseBootstrapIfEmpty() {
   if (fullCatalogLoaded || catalogBootstrapOnly || DB.unified.length) return Promise.resolve(false);
   if (_bootstrapFetchPromise) return _bootstrapFetchPromise;
-  _bootstrapFetchPromise = fetchJsonMaybeGz('data/browse_bootstrap.json.gz?r=a4fb5718', { immediate: true })
+  _bootstrapFetchPromise = fetchJsonMaybeGz('data/browse_bootstrap.json.gz?r=1f6b1beb', { immediate: true })
     .then(boot => {
       if (!fullCatalogLoaded && !DB.unified.length && getActiveTabId() === 'browse' && browseView === 'elements' && !activeLookupMode) {
         return applyBrowseBootstrap(boot);
@@ -3198,21 +3198,21 @@ function ensureDetailData() {
   if (detailDataLoaded) return Promise.resolve();
   if (detailDataPromise) return detailDataPromise;
   detailDataPromise = Promise.all([
-    fetchJsonMaybeGz('data/donors_377.json?r=a4fb5718'),
-    fetchJsonMaybeGz('data/fasta_catalog.json?r=a4fb5718'),
-    fetchJsonMaybeGz('data/hap_diversity.json.gz?r=a4fb5718'),
-    fetchJsonMaybeGz('data/hml2_gtex_burn2022.json.gz?r=a4fb5718').catch(() => null),
-    fetchJsonMaybeGz('data/hml2_depth_cnv.json?r=a4fb5718').catch(() => ({})),
-    fetchJsonMaybeGz('data/segdup_depth_cnv.json.gz?r=a4fb5718').catch(() => ({ _meta: {}, loci: {} })),
-    fetchJsonMaybeGz('data/te_cons_profiles.json.gz?r=a4fb5718').catch(() => ({ cons: {}, loci: {} })),
-    fetchJsonMaybeGz('data/te_evolution_age.json.gz?r=a4fb5718').catch(() => ({ _meta: {}, loci: {}, by_id: {} })),
-    fetchJsonMaybeGz('data/te_sunburst_nets.json.gz?r=a4fb5718').catch(() => ({ _meta: {}, loci: {}, by_id: {} })),
-    fetchJsonMaybeGz('data/hap_members.json.gz?r=a4fb5718').catch(() => null),
-    fetchJsonMaybeGz('data/provirus_expr_mech.json.gz?r=a4fb5718').catch(() => ({ _meta: {}, loci: {} })),
-    fetchJsonMaybeGz('data/panherv_1k_ont_1019.json.gz?r=a4fb5718').catch(() => null),
-    fetchJsonMaybeGz('data/panherv_1k_ont_tier3_1019.json.gz?r=a4fb5718').catch(() => null),
-    fetchJsonMaybeGz('data/ont1019_donor_states.json.gz?r=a4fb5718').catch(() => null),
-    fetchJsonMaybeGz('data/ont1019_hml2_kcon_routes.json.gz?r=a4fb5718').catch(() => null),
+    fetchJsonMaybeGz('data/donors_377.json?r=1f6b1beb'),
+    fetchJsonMaybeGz('data/fasta_catalog.json?r=1f6b1beb'),
+    fetchJsonMaybeGz('data/hap_diversity.json.gz?r=1f6b1beb'),
+    fetchJsonMaybeGz('data/hml2_gtex_burn2022.json.gz?r=1f6b1beb').catch(() => null),
+    fetchJsonMaybeGz('data/hml2_depth_cnv.json?r=1f6b1beb').catch(() => ({})),
+    fetchJsonMaybeGz('data/segdup_depth_cnv.json.gz?r=1f6b1beb').catch(() => ({ _meta: {}, loci: {} })),
+    fetchJsonMaybeGz('data/te_cons_profiles.json.gz?r=1f6b1beb').catch(() => ({ cons: {}, loci: {} })),
+    fetchJsonMaybeGz('data/te_evolution_age.json.gz?r=1f6b1beb').catch(() => ({ _meta: {}, loci: {}, by_id: {} })),
+    fetchJsonMaybeGz('data/te_sunburst_nets.json.gz?r=1f6b1beb').catch(() => ({ _meta: {}, loci: {}, by_id: {} })),
+    fetchJsonMaybeGz('data/hap_members.json.gz?r=1f6b1beb').catch(() => null),
+    fetchJsonMaybeGz('data/provirus_expr_mech.json.gz?r=1f6b1beb').catch(() => ({ _meta: {}, loci: {} })),
+    fetchJsonMaybeGz('data/panherv_1k_ont_1019.json.gz?r=1f6b1beb').catch(() => null),
+    fetchJsonMaybeGz('data/panherv_1k_ont_tier3_1019.json.gz?r=1f6b1beb').catch(() => null),
+    fetchJsonMaybeGz('data/ont1019_donor_states.json.gz?r=1f6b1beb').catch(() => null),
+    fetchJsonMaybeGz('data/ont1019_hml2_kcon_routes.json.gz?r=1f6b1beb').catch(() => null),
   ]).then(([donors, fasta, hapDiv, hml2Gtex, hml2DepthCnv, segdupDepthCnv, consProfiles, teEvo, teSunburst, hapMembers, provMech, panHerv1k, panHervT3, ont1019Donors, ont1019Kcon]) => {
     DB.donors = donors;
     DB.fasta = fasta;
@@ -3283,22 +3283,22 @@ function ensureFullCatalog(isBackgroundExpr = false) {
   fullCatalogPromise = (async () => {
     try {
       const [cytobands, ncorfs, noncoding, loci, teorfs, traits, epigenome, gwas, hml2, line1, meis, mirnas, lncrnas, pseudos, fiberFire, tandemDoc] = await Promise.all([
-        fetchJsonMaybeGz('data/cytobands_hg38.json?r=a4fb5718', fOpts),
-        fetchJsonMaybeGz('data/ncorfs.json.gz?r=a4fb5718', fOpts),
-        fetchJsonMaybeGz('data/noncoding_1992.json.gz?r=a4fb5718', fOpts),
-        fetchJsonMaybeGz('data/te_loci.json.gz?r=a4fb5718', fOpts),
-        fetchJsonMaybeGz('data/te_orfs_16013.json.gz?r=a4fb5718', fOpts),
-        fetchJsonMaybeGz('data/poly_traits.json.gz?r=a4fb5718', fOpts),
-        fetchJsonMaybeGz('data/epigenome_76.json?r=a4fb5718', fOpts),
-        fetchJsonMaybeGz('data/gwas_qtl_441.json?r=a4fb5718', fOpts),
-        fetchJsonMaybeGz('data/hml2_322.json?r=a4fb5718', fOpts),
-        fetchJsonMaybeGz('data/line1_catalog.json.gz?r=a4fb5718', fOpts),
-        fetchJsonMaybeGz('data/mei_alu_sva.json.gz?r=a4fb5718', fOpts),
-        fetchJsonMaybeGz('data/mirnas_1918.json.gz?r=a4fb5718', fOpts),
-        fetchJsonMaybeGz('data/lncrna_te_exons.json.gz?r=a4fb5718', fOpts),
-        fetchJsonMaybeGz('data/pseudogenes_te.json.gz?r=a4fb5718', fOpts),
-        fetchJsonMaybeGz('data/fiberseq_fire.json.gz?r=a4fb5718', fOpts).catch(() => ({ _meta: {}, loci: {} })),
-        fetchJsonMaybeGz('data/tandem_754hap_locus_summary.json.gz?r=a4fb5718', fOpts).catch(() => ({ loci: [] })),
+        fetchJsonMaybeGz('data/cytobands_hg38.json?r=1f6b1beb', fOpts),
+        fetchJsonMaybeGz('data/ncorfs.json.gz?r=1f6b1beb', fOpts),
+        fetchJsonMaybeGz('data/noncoding_1992.json.gz?r=1f6b1beb', fOpts),
+        fetchJsonMaybeGz('data/te_loci.json.gz?r=1f6b1beb', fOpts),
+        fetchJsonMaybeGz('data/te_orfs_16013.json.gz?r=1f6b1beb', fOpts),
+        fetchJsonMaybeGz('data/poly_traits.json.gz?r=1f6b1beb', fOpts),
+        fetchJsonMaybeGz('data/epigenome_76.json?r=1f6b1beb', fOpts),
+        fetchJsonMaybeGz('data/gwas_qtl_441.json?r=1f6b1beb', fOpts),
+        fetchJsonMaybeGz('data/hml2_322.json?r=1f6b1beb', fOpts),
+        fetchJsonMaybeGz('data/line1_catalog.json.gz?r=1f6b1beb', fOpts),
+        fetchJsonMaybeGz('data/mei_alu_sva.json.gz?r=1f6b1beb', fOpts),
+        fetchJsonMaybeGz('data/mirnas_1918.json.gz?r=1f6b1beb', fOpts),
+        fetchJsonMaybeGz('data/lncrna_te_exons.json.gz?r=1f6b1beb', fOpts),
+        fetchJsonMaybeGz('data/pseudogenes_te.json.gz?r=1f6b1beb', fOpts),
+        fetchJsonMaybeGz('data/fiberseq_fire.json.gz?r=1f6b1beb', fOpts).catch(() => ({ _meta: {}, loci: {} })),
+        fetchJsonMaybeGz('data/tandem_754hap_locus_summary.json.gz?r=1f6b1beb', fOpts).catch(() => ({ loci: [] })),
       ]);
       const cytoIdx = buildCytobandIndex(cytobands);
       const yc = makeYieldCtrl(() => (catalogYieldUrgent ? { budgetMs: 12, delayMs: 0 } : { budgetMs: 8, delayMs: 8 }));
@@ -3449,7 +3449,7 @@ async function init() {
 
   if (isPlainBrowseLanding) {
     try {
-      const boot = await fetchJsonMaybeGz('data/browse_bootstrap.json.gz?r=a4fb5718', { immediate: true });
+      const boot = await fetchJsonMaybeGz('data/browse_bootstrap.json.gz?r=1f6b1beb', { immediate: true });
       if (applyBrowseBootstrap(boot)) {
         // Yield a frame so Chrome paints the exact first 50 rows and facet totals before starting background load
         await new Promise(r => (typeof requestAnimationFrame === 'function' ? requestAnimationFrame(() => setTimeout(r, 0)) : setTimeout(r, 0)));
@@ -8431,7 +8431,7 @@ function initOnt1019Donors(raw) {
 function ensureMeiHapMembers() {
   if (DB.hapMembersMei) return Promise.resolve(DB.hapMembersMei);
   if (meiHapPromise) return meiHapPromise;
-  meiHapPromise = fetchJsonMaybeGz('data/hap_members_mei.json.gz?r=a4fb5718')
+  meiHapPromise = fetchJsonMaybeGz('data/hap_members_mei.json.gz?r=1f6b1beb')
     .then(raw => {
       DB.hapMembersMei = initHapMembers(raw);
       return DB.hapMembersMei;
@@ -8443,7 +8443,7 @@ function ensureMeiHapMembers() {
 function ensureMeiHprcR2() {
   if (DB.meiHprcR2) return Promise.resolve(DB.meiHprcR2);
   if (meiHprcPromise) return meiHprcPromise;
-  meiHprcPromise = fetchJsonMaybeGz('data/mei_hprc_r2_genotypes.json.gz?r=a4fb5718')
+  meiHprcPromise = fetchJsonMaybeGz('data/mei_hprc_r2_genotypes.json.gz?r=1f6b1beb')
     .then(raw => {
       DB.meiHprcR2 = raw || { _meta: {}, loci: {} };
       return DB.meiHprcR2;
@@ -8458,7 +8458,7 @@ function ensureMeiHprcR2() {
 function ensureNcorf1kg() {
   if (DB.ncorf1kg) return Promise.resolve(DB.ncorf1kg);
   if (ncorf1kgPromise) return ncorf1kgPromise;
-  ncorf1kgPromise = fetchJsonMaybeGz('data/ncorf_1kg3202_genotypes.json.gz?r=a4fb5718')
+  ncorf1kgPromise = fetchJsonMaybeGz('data/ncorf_1kg3202_genotypes.json.gz?r=1f6b1beb')
     .then(raw => {
       DB.ncorf1kg = raw || { _meta: {}, orfs: {} };
       return DB.ncorf1kg;
@@ -16105,13 +16105,13 @@ function buildPanHervT3Index(doc) {
 function ensurePanHerv1kOntData() {
   const p2 = DB.panHerv1kOnt
     ? Promise.resolve(DB.panHerv1kOnt)
-    : fetchJsonMaybeGz('data/panherv_1k_ont_1019.json.gz?r=a4fb5718').catch(() => null).then(d => {
+    : fetchJsonMaybeGz('data/panherv_1k_ont_1019.json.gz?r=1f6b1beb').catch(() => null).then(d => {
         if (d) { DB.panHerv1kOnt = d; DB.panHerv1kOntIdx = buildPanHerv1kOntIndex(d); }
         return d;
       });
   const p3 = DB.panHervT3
     ? Promise.resolve(DB.panHervT3)
-    : fetchJsonMaybeGz('data/panherv_1k_ont_tier3_1019.json.gz?r=a4fb5718').catch(() => null).then(d => {
+    : fetchJsonMaybeGz('data/panherv_1k_ont_tier3_1019.json.gz?r=1f6b1beb').catch(() => null).then(d => {
         if (d) { DB.panHervT3 = d; DB.panHervT3Idx = buildPanHervT3Index(d); }
         return d;
       });

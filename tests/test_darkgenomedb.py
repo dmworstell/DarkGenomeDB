@@ -2465,6 +2465,17 @@ console.log(JSON.stringify({
         self.assertEqual(alu11["nh"], 466)
         self.assertGreater(alu11["np"], 250)
 
+        nc_1kg = load_json("ncorf_1kg3202_genotypes.json.gz")
+        self.assertGreaterEqual(len(nc_1kg.get("orfs", {})), 7300)
+        self.assertLessEqual(nc_1kg["_meta"]["hprc_concordance_mae_pct"], 1.5)
+        self.assertGreaterEqual(nc_1kg["_meta"]["track_concordance"]["Aim (a) HPRC Non-Ref ORF"]["r"], 0.95)
+        rp4 = nc_1kg["orfs"].get("A1|RP4-566L20.1|102aa")
+        self.assertIsNotNone(rp4)
+        self.assertEqual(rp4["nh"], 6404)
+        self.assertAlmostEqual(rp4["pct"], 38.65, delta=1.0)
+        self.assertGreater(rp4["afr"], 70.0)
+        self.assertLess(rp4["eur"], 25.0)
+
         # Verify live Node VM rendering of 1000G ONT KCON column, ancestry pills, and top lesions on 7p22.1 & 11q22.1
         node_chk = r"""
 const fs = require('fs'), path = require('path'), zlib = require('zlib'), vm = require('vm');

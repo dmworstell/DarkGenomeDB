@@ -1,8 +1,8 @@
 {
   "resource": "DarkGenomeDB",
   "build_date": "2026-12-31",
-  "release_id": "2026-12-31-a4fb5718",
-  "release_short_id": "a4fb5718",
+  "release_id": "2026-12-31-1f6b1beb",
+  "release_short_id": "1f6b1beb",
   "status": "Pre-alpha research build",
   "license": {
     "code": "MIT",
@@ -1784,7 +1784,7 @@
   "assets": {
     "index.html": {
       "bytes": 86969,
-      "sha256": "5d4fdad57027f38accd99e9fc29de6dcee086f34cb5d7ced10aeca639536d5c0"
+      "sha256": "836ca570555a5bfb5718799d0317499ffc48f4620b9c718f8990aba82650bec2"
     },
     "css/style.css": {
       "bytes": 59289,
@@ -1792,11 +1792,11 @@
     },
     "js/app.js": {
       "bytes": 1055452,
-      "sha256": "799af083668c48c56e72701ebecdf7800aec604a794569a1fe55aa3b0256662a"
+      "sha256": "99949465a78e6885d3fdb40af9403d83fc2fc051d5dab4ca86d7ff9a2fca7908"
     },
     "js/expr.js": {
       "bytes": 253253,
-      "sha256": "006910c92f9ed5d23ebc13533270013e656bfecf496e1c9dbfa9faf76201b3cc"
+      "sha256": "58ce59b8cddf62eb3d84dd0c7c62517ee3813a896a7e293e9817bdcb2f640c6a"
     }
   },
   "files": {
@@ -1940,6 +1940,13 @@
       "bytes": 64691,
       "sha256": "6ecb12adee220e2c83e35008761b816c2bc25d2ad4176845d2d0cff2a5030e3a"
     },
+    "ncorf_1kg3202_genotypes.json.gz": {
+      "record_unit": "1000 Genomes (3,202 donors) phased ncORF cross-genotypes",
+      "count": 7364,
+      "source_and_release": "Direct phased exon haplotype reconstruction and translation of DarkGenomeDB non-TE ncORFs across 3,202 high-coverage 1000 Genomes Project NYGC donors (6,404 phased haplotypes; full AFR/AMR/EAS/EUR/SAS frequencies & Fst)",
+      "bytes": 45396,
+      "sha256": "f7a8e22b41e74d50aad51b3e877bb91fe743ff6fa252798110d1bde45bc98955"
+    },
     "ncorfs.json.gz": {
       "record_unit": "non-canonical ORF track record",
       "count": 7391,
@@ -2071,7 +2078,7 @@
       "count": 1,
       "source_and_release": "DarkGenomeDB build 2026-12-31 (generated from live docs/data/)",
       "bytes": 23771,
-      "sha256": "3d1dbe2f5f539c4b8aa6dd80203b5d1a27c22c05bb212c2ec630aa5e0a76b0b3"
+      "sha256": "4a8601bf007c6cfb0f175756469f8652442767e0a2d864903706be57e4b8e108"
     },
     "tandem_754hap_allele_catalog.tsv.gz": {
       "record_unit": "754-haplotype tandem HERV structural allele",
