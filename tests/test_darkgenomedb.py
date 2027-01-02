@@ -1724,7 +1724,7 @@ console.log(JSON.stringify(ctx.out));
             self.assertNotIn("NaN", joined, f"Rendered NaN in rec {idx}")
             for bad in ("Vienna", "Tier 1", "Tier 2", "Tier 3", "Option B+", "1,019 / 2,038", "TANDEM_2x", "FULL_PROVIRUS"):
                 self.assertNotIn(bad, joined, f"Unformatted jargon/code '{bad}' leaked in rec {idx}")
-        self.assertIn("1000G ONT long-read ORF scan", outs[0]["orfs"])
+        self.assertIn("1000G ONT long-read single-frame ORF scan", outs[0]["orfs"])
         self.assertIn("Type 2", outs[1]["sub"])
         self.assertIn("Multi-state", outs[2]["prob"])
         # chrY must report male donors without doubling to 2x diploid haps
@@ -2188,6 +2188,103 @@ console.log(JSON.stringify({ badRef, badNr, bed6: files['test_mei_hg38.bed'].tri
         self.assertEqual(rtl_rec["tpm"]["fid"], 20859)
         self.assertNotIn("L1ME3G", rtl_rec["tpm"]["fname"])
         self.assertTrue(any("L1ME3G" in o["fname"] for o in rtl_rec.get("ov_rep") or []))
+
+    def test_ont1019_orf_and_route_integration(self):
+        """Regression guard for full 1000G ONT ORF, ancestry, trait, and HML-2 377-donor route integration."""
+        with open(os.path.join(DOCS, "js", "app.js"), encoding="utf-8") as fh:
+            app_js = fh.read()
+        # 1. What varies here combined HML-2 & polymorphic branches must wire up ontLive.orfRowsByKey
+        self.assertIn("usedOntOrfKeys.add(gKey);", app_js)
+        self.assertIn("usedOntPolyOrfKeys.add(fk);", app_js)
+        self.assertNotIn("hprcOrfKeysPoly.size === 0", app_js)
+        # 2. Canonical translation & frameshift routes integrates 377-donor column + ONT scope note
+        self.assertIn("HPRC 377-donor (n=${n7})", app_js)
+        self.assertIn("1000G ONT ran reference-pinned single-frame ORF scans rather than KCON frameshift/splice calling", app_js)
+        # 3. Fusion Pol-Env naming, Polymorphic event ONT pairing, and ORF ancestry pairing exist
+        self.assertIn("function isOnt1019PolEnvFusion(o)", app_js)
+        self.assertIn("return 'Pol-Env fusion';", app_js)
+        self.assertIn("renderOnt1019TraitSub(r, tr)", app_js)
+        self.assertIn("appendOnt1019AncestryToSection(hprcPopHtml, r, tr)", app_js)
+
+        # 4. Live JS evaluation check on 1q22 and 5p13.3 data objects
+        node_chk = r"""
+const fs = require('fs');
+const path = require('path');
+const zlib = require('zlib');
+const vm = require('vm');
+const docsDir = process.argv[1];
+const appSrc = fs.readFileSync(path.join(docsDir, 'js', 'app.js'), 'utf8');
+const ctx = { console, Math, Number, String, Array, Object, Set, Map, JSON, RegExp, Date, encodeURIComponent, decodeURIComponent };
+ctx.window = ctx;
+ctx.document = { getElementById: () => null, querySelector: () => null, querySelectorAll: () => [], addEventListener: () => {} };
+vm.createContext(ctx);
+const loadGz = rel => JSON.parse(zlib.gunzipSync(fs.readFileSync(path.join(docsDir, 'data', rel))).toString('utf8'));
+const hml2 = JSON.parse(fs.readFileSync(path.join(docsDir, 'data', 'hml2_322.json'), 'utf8'));
+const t3 = loadGz('panherv_1k_ont_tier3_1019.json.gz');
+const traits = loadGz('poly_traits.json.gz');
+// Extract needed helpers cleanly
+function extractFn(name) {
+  const re = new RegExp(`function ${name}\\b`);
+  const m = re.exec(appSrc);
+  if (!m) throw new Error('missing ' + name);
+  let i = m.index, d = 0, st = false;
+  for (; i < appSrc.length; i++) {
+    if (appSrc[i] === '{') { d++; st = true; }
+    else if (appSrc[i] === '}') { d--; if (st && d === 0) return appSrc.slice(m.index, i + 1); }
+  }
+  throw new Error('unclosed ' + name);
+}
+const helpers = [
+  'esc', 'trimText', 'humanizePfamDomains', 'isRestoredOrfTrait', 'fmtOnt1019Denom',
+  'isOnt1019PolEnvFusion', 'getOnt1019OrfPairKey', 'fmtOnt1019OrfName',
+  'buildPanHervT3Index', 'lookupOnt1019ForRecord', 'findMatchingOnt1019OrfForTrait',
+  'renderOnt1019TraitSub', 'renderOnt1019OrfsBlock', 'renderSingleRouteBlock',
+  'renderFrameshiftRoutesTable',
+];
+vm.runInContext(
+  'var DB = {};\n' + helpers.map(extractFn).join('\n'),
+  ctx
+);
+ctx.DB.panHervT3 = t3;
+ctx.DB.panHervT3Idx = ctx.buildPanHervT3Index(t3);
+const x1q22 = hml2.find(x => x.id === 'GEVE_HML-2_chr1_155627590');
+const r1q22 = { kind: 'hml2', subId: x1q22.id, name: 'HML-2 1q22', chrom: x1q22.c, start: x1q22.s, end: x1q22.e, raw: x1q22 };
+const tr1q22 = traits.find(t => t.lid === 'GEVE_HML-2_chr1_155627590' && t.ft === 'gag');
+const x5p13 = hml2.find(x => x.id === 'GEVE_HML-2_chr5_30487569');
+const r5p13 = { kind: 'hml2', subId: x5p13.id, name: 'HML-2 5p13.3', chrom: x5p13.c, start: x5p13.s, end: x5p13.e, raw: x5p13 };
+const tr5p13Env = traits.find(t => t.lid === 'GEVE_HML-2_chr5_30487569' && t.ft === 'env');
+
+const ontBlock1q22 = ctx.renderOnt1019OrfsBlock(r1q22);
+const routes1q22 = ctx.renderFrameshiftRoutesTable(x1q22.routes, x1q22.pt, x1q22, ontBlock1q22, true);
+const traitSub1q22 = ctx.renderOnt1019TraitSub(r1q22, tr1q22);
+const traitSub5p13 = ctx.renderOnt1019TraitSub(r5p13, tr5p13Env);
+const t3Orfs1q22 = ctx.lookupOnt1019ForRecord(r1q22).t3Orfs;
+const polEnvO = t3Orfs1q22.find(o => o.oid === 'T3ORF_00222');
+console.log(JSON.stringify({
+  polEnvName: ctx.fmtOnt1019OrfName(polEnvO.ft, polEnvO.dom),
+  polEnvPairKey: ctx.getOnt1019OrfPairKey(polEnvO),
+  has751Col: routes1q22.includes('HPRC 377-donor (n=751)'),
+  has286Gag: routes1q22.includes('<strong>286</strong> / 751'),
+  hasOntScopeNote: routes1q22.includes('reference-pinned single-frame ORF scans'),
+  hasPolEnvInRoutes: routes1q22.includes('Pol-Env fusion'),
+  hasAfrSpInRoutes: routes1q22.includes('AFR 36.3%'),
+  has434RefMax666: routes1q22.includes('434 aa ref (HPRC max 666 aa)'),
+  traitSub1q22,
+  traitSub5p13,
+}));
+"""
+        ev_o = subprocess.run(["node", "-e", node_chk, DOCS], capture_output=True, text=True, check=True)
+        ores = json.loads(ev_o.stdout)
+        self.assertEqual(ores["polEnvName"], "Pol-Env fusion")
+        self.assertEqual(ores["polEnvPairKey"], "pol")
+        for k in ("has751Col", "has286Gag", "hasOntScopeNote", "hasPolEnvInRoutes", "hasAfrSpInRoutes", "has434RefMax666"):
+            self.assertTrue(ores[k], (k, ores))
+        self.assertIn("434 aa GRCh38 ref frame", ores["traitSub1q22"])
+        self.assertIn("59.4% intact", ores["traitSub1q22"])
+        self.assertIn("EAS 83.0%", ores["traitSub1q22"])
+        self.assertIn("312 aa GRCh38 ref frame", ores["traitSub5p13"])
+        self.assertIn("41.1% intact", ores["traitSub5p13"])
+        self.assertIn("EAS 67.1%", ores["traitSub5p13"])
 
 
 if __name__ == "__main__":
